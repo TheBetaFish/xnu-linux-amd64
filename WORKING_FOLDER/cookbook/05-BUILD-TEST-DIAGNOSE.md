@@ -128,3 +128,7 @@ Keep the candidate and integrated source identities separate. Build against the 
 ### Exercise: distinguish a software frame from the hardware return
 
 Read the actual producer and consumer of a saved register word, including architectural fixed bits and separate general-register results. A minimal correction preserves the other validation predicates and does not change the original saved image. Compare a negative fixture, the changed function and the next owner boot; they answer different questions. Measure terminal readiness separately from shell exit and resource withdrawal. [R112 report](../../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
+
+### Exercise: a timeout is not a slow kernel
+
+Verify the actual producer, match condition, completion and error cases before correcting a readiness dependency. Preserve the original deadline for configurations that need it. Measure complete first command response and prompt with explicit start boundaries. [R112 case](../../research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md).

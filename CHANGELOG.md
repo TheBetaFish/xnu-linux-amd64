@@ -1,5 +1,9 @@
 # Changelog
 
+## December 14, 2026: R112 optimized terminal
+
+The optimized R112 development image reaches a complete Darwin prompt 12.448396 seconds after GRUB selection, executes a real command and displays the next prompt at 12.787253 seconds in one private Intel QEMU/KVM run. Both former thirty-second IOKit waits are absent. Linux remains running beneath XNU through FKI; actual project-owned PID 1, Mach IPC, PTY and HFS+ file access remain functional. These are host receive times from GRUB selection in KVM, not physical power-on or macOS desktop times. The earlier 69.284564-second banner used a different start and end boundary. No exact speedup ratio or physical performance claim. The original automatic timeline rejected a host PTY CR translation; a separate byte-checked replay of the retained raw serial stream confirms the exact response and prompt. Shell exit 0 and QEMU SIGINT/rc0 were observed; controlled FKI drain remains unverified. [Report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md).
+
 ## December 14, 2026: R112, first functional Fusion Darwin terminal
 
 GNU GRUB starts Linux. Linux and FKI bring up Monterey XNU. Darwin mounts its HFS+ root, runs a project-owned PID 1, completes a Mach IPC round trip and starts a real pseudoterminal. The shell accepts commands, executes child processes, reads files and exits with status zero. This is a private Intel QEMU/KVM development result, not a physical-PC qualification, Apple launchd, a Fusion desktop or an installable release. The shell banner appeared at 69.284564 seconds from Linux start. Two known waits account for 60.053535 seconds; 9.231029 seconds is an arithmetic remainder, not a measured optimized boot. The target is 8 to 15 seconds to a usable Darwin terminal on suitable physical hardware. [Report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).

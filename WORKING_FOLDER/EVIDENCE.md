@@ -29,3 +29,7 @@ Verify the mounted filesystem and the actual init loader separately from the fir
 ## R112: verify the process, not just the screen
 
 Pin the exact image and root. Identify the actual PID 1 check, bidirectional Mach reply, PTY master/slave operations, fork and exec, independent command results and exit status. A duplicated console echo does not prove a nonce response. A shell exit does not establish host resource drain. Preserve both the successful result and outer timeout. [Case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
+
+## R112: measure the actual response
+
+Retain an invalid measurement record. Compare the entire raw serial stream with the timed transport, establish the exact transformation and replay the real command recognizer against original bytes and timestamps. Do not generalize a transport correction into acceptance of arbitrary malformed output. [Case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md).

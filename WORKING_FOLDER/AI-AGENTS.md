@@ -41,3 +41,7 @@ The maintainer assigns a coherent functional dependency, not an arbitrary number
 ## R112: focused implementation, independent review
 
 The maintainer ran the boot. Claude supplied the corrections, GPT verified the actual linked code and retained test identities, and Astra supplied a separate optimization analysis. Keep one integration writer; change only the demonstrated dependency, preserve rejected inputs, and do not present modeled tests as runtime qualification. [Case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
+
+## R112 optimization handoff
+
+The maintainer reports three implementation revisions, with Astra and Claude working alternately. Claude Opus supplied the implementation revisions; Astra prepared and reviewed the task, and GPT performed integration and independent evidence review. Miko ran the image build and KVM test. Keep implementation, review, measured outcome and future work separate. [Report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md).

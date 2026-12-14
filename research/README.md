@@ -1,6 +1,6 @@
 # Research journal
 
-The research journal records the original test environment and measured boundary of each result. For the current candidate, use [R112 first functional Fusion Darwin terminal](2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md) and [Current Status](../README.md#current-status). The [December 10 build](2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md) has its own standalone observation.
+The research journal records the original test environment and measured boundary of each result. For the current candidate, use [R112 optimized Fusion Darwin terminal](2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md) and [Current Status](../README.md#current-status). The [December 10 build](2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md) has its own standalone observation.
 
 ## DP361 interim update (December 5, 2026)
 

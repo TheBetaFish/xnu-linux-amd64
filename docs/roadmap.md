@@ -5,15 +5,15 @@
 
 ## Two development paths
 
-The first physical Fusion target is the Core i5-7500T. Hosted shares the common Monterey candidate and FKI interfaces, and can test Linux services independently on an existing distribution. Standalone runs provide separate XNU regression coverage. R112 establishes the first scoped Fusion terminal in private KVM. Neither deployment path has complete physical or production qualification.
+The first physical Fusion target is the Core i5-7500T. Hosted shares the common Monterey candidate and FKI interfaces, and can test Linux services independently on an existing distribution. Standalone runs provide separate XNU regression coverage. R112 establishes a scoped Fusion terminal in private KVM; the optimized successor reaches a real command response and prompt in 12.787253 s. Neither deployment path has complete physical or production qualification.
 
-1. **Preserve R112.** Retain the working private Fusion terminal, exact artifacts, original failures and verified build recipes.
-2. **Consolidate and optimize.** Resolve actual IONVRAM and IOBSD readiness dependencies, separate test-only instrumentation and measure real command response. Aim for 8-15 seconds on suitable physical PCs; this is not yet measured.
+1. **Preserve optimized Nova.** Retain both R112 working terminal builds, original failures and recipes.
+2. **Complete validation.** Both IOKit waits are resolved in the tested development path; KVM measurement is 12.787253 s to command response and prompt. Complete controlled withdrawal, production profile and physical timing independently.
 3. **Qualify lifecycle and hardware.** Verify controlled stop/drain, Intel and AMD execution, Hosted, memory, SMP and storage.
-4. **Replay the standalone desktop workload.** Demonstrate display and input through FKI, then investigate genuine GPU and Metal acceleration. Do not relabel standalone screenshots.
-5. **Qualify deployment paths independently.** Verify real Intel/AMD hardware, lifecycle and Hosted runtime. Continue to version-matched Recovery/BaseSystem and then complete macOS userspace only with the required evidence, licenses and independent inputs.
+4. **XNU Fusion Astra 1.** Integrate compatible Recovery media and original userspace; verify real graphics, input, storage, networking and then hardware Metal acceleration. Keep the standalone control distinct.
+5. **Installation and distribution.** Qualify the ISO builder, explicitly selected target disk, automatic installer continuation and independent cold boot from SSD/NVMe, on separately qualified BIOS and UEFI paths. Publish complete corresponding source and reproducible instructions with any binary distribution; exclude proprietary Apple inputs.
 
-[Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md) · [Hardware matrix](hardware-compatibility.md) · [Distribution policy](../LICENSES/README.md).
+[Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md) · [Hardware matrix](hardware-compatibility.md) · [Distribution policy](../LICENSES/README.md).
 
 <a id="current-research-boundary-dp136"></a>
 

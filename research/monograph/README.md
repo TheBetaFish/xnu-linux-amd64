@@ -1,6 +1,6 @@
 # Research monograph
 
-The chapters below follow the decisions and failures in journal order. The dated reports record later changes to the shared XNU kernel. For the current candidate, use [R112 first functional Fusion Darwin terminal](../2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md) and [Current Status](../../README.md#current-status). The [December 10 build](../2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md) has its own standalone observation.
+The chapters below follow the decisions and failures in journal order. The dated reports record later changes to the shared XNU kernel. For the current candidate, use [R112 optimized Fusion Darwin terminal](../2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md) and [Current Status](../../README.md#current-status). The [December 10 build](../2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md) has its own standalone observation.
 
 ## DP361 interim update (December 5, 2026)
 
@@ -189,3 +189,7 @@ The standalone desktop provides a known Darwin workload. The private Fusion runs
 ## R112: from the first init loader to an interactive process
 
 The first working Fusion terminal follows three independent corrections to the actual map and user-return contracts: writable scratch data must stay NX; software nesting markers belong in logical XNU tables, not hardware copies; and a software saved flags image is not identical to the architectural return frame. The owner boot demonstrates process execution, Mach messages, PTY and HFS+ file access. The shell exits normally; the outer guest timeout and the remaining IOKit waits are retained. [R112 report](../2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
+
+## R112: remove the two service waits
+
+The optimized R112 development image reaches a complete Darwin prompt 12.448396 seconds after GRUB selection, executes a real command and displays the next prompt at 12.787253 seconds in one private Intel QEMU/KVM run. Both former thirty-second IOKit waits are absent. Linux remains running beneath XNU through FKI; actual project-owned PID 1, Mach IPC, PTY and HFS+ file access remain functional. The original automatic timeline rejected a host PTY CR translation; a separate byte-checked replay of the retained raw serial stream confirms the exact response and prompt. Shell exit 0 and QEMU SIGINT/rc0 were observed; controlled FKI drain remains unverified. A successful empty match must be distinguished from a failed or incomplete match. The verified no-NVRAM platform retains a real RTC and ordinary deadlines for other configurations. [Engineering account](../2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md).

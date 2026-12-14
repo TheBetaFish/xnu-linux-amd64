@@ -23,3 +23,7 @@ The [recovery inventory](RECOVERY.md) now carries the exact ordered DP296 input 
 ## R112 retained construction chain
 
 The first working Fusion terminal has a preserved internal chain of pinned parent builds, affected-object changes, binding generation, source overlays, component checks and owner receipts. The public report identifies the artifacts and dependencies; private binaries, logs and the internal cookbook are not released. Independent fresh source reproduction remains a separate task. [R112 evidence](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
+
+## Optimized R112
+
+The cleanup and wait corrections were reviewed as separable changes and combined for an owner build. Six XNU objects changed; actual linked image and binding were regenerated. Keep old and new identities, negative test receipts and exact replay conditions. The public report records the retained chain, not an independently complete clean build kit. [Report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md).

@@ -106,3 +106,5 @@ This page is the baseline and index, not a replacement for the older DP chronolo
 - [December 14: Fusion mounts Darwin root and reaches the first init program](reports/2026-12-14-fusion-darwin-root-and-init-loader.md). Unnumbered functional continuation after R111; no completed Fusion userspace.
 
 - [December 14: R112, first functional Fusion Darwin terminal](reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
+
+- [December 14: R112 optimized Fusion terminal, 12.787 seconds](reports/2026-12-14-fusion-optimized-terminal-r112.md).
