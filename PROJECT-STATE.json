@@ -590,11 +590,21 @@
       "runtime_scope": "SEAL and HFS root observed; no successful CPL3, PID1 or desktop.",
       "last_numbered_result": 111,
       "new_result_number": null
+    },
+    "fusion_r112": {
+      "status": "PASS_SCOPED_PRIVATE_KVM_DARWIN_TERMINAL",
+      "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md",
+      "shell_exit_status": 0,
+      "qemu_rc": 124,
+      "controlled_drain": "HOLD",
+      "production_direct": "HOLD",
+      "physical": "HOLD",
+      "hosted": "HOLD"
     }
   },
-  "next": "Resolve the observed task-map PMAP publication refusal during first init loading with unchanged protections. Demonstrate actual CPL3, development PID 1, Mach IPC, PTY and terminal before consolidating and optimizing the working baseline. Production DIRECT remains held.",
+  "next": "Preserve and consolidate R112; correct the two service-readiness waits, separate development diagnostics and tests, and measure actual terminal readiness. Qualify controlled withdrawal, Hosted and physical Intel/AMD execution independently. Production DIRECT remains HOLD.",
   "references": {
-    "current_report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md",
+    "current_report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md",
     "build_report": "research/2026-11/checkpoint-613-620.md",
     "qualification_matrix": "docs/qualification-matrix.md",
     "roadmap": "docs/roadmap.md",
@@ -765,7 +775,7 @@
       "replacement_startup": "CP974 and CP982 scoped ordinary Broadwell-v2 TCG UP, both hosts; actual provider and psynch qualification HOLD",
       "latest_scoped_candidate": "DP361 scoped integrated kernel baseline: identical 1,114-input builds on both hosts, with owned PID 1 under Intel Broadwell-v2 and AMD EPYC-Milan-v1 QEMU TCG UP. Complete hosted, physical, original launchd and clean-source qualification remain HOLD.",
       "latest_standalone_scoped_component": "December 12 R94: same standalone DP361 ISO, Intel/AMD TCG, 15/15 TTY checks each and real two-window development desktop. Direct GRUB/XNU, not FKI.",
-      "latest_fusion_scoped_observation": "December 14: private Intel KVM SEAL, HFS root and init-loader attempt; new PMAP EACCES. No successful PID1 or CPL3."
+      "latest_fusion_scoped_observation": "R112 private Intel KVM: owned Darwin PID 1, Mach IPC, PTY, interactive shell and HFS reads; exit 0. Physical and complete product qualification remain HOLD."
     },
     "hosted_monterey": {
       "status": "HOLD",
@@ -837,10 +847,11 @@
       }
     ],
     "report_date": "2026-12-14",
-    "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md",
+    "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md",
     "index": "research/2026-12/dp361-interim/README.md",
-    "report_id": "2026-12-14-fusion-darwin-root-and-init-loader",
-    "standalone_development_desktop": "R94 observed on Intel/AMD TCG; not complete Hosted PC desktop."
+    "report_id": "2026-12-14-fusion-first-darwin-terminal-r112",
+    "standalone_development_desktop": "R94 observed on Intel/AMD TCG; not complete Hosted PC desktop.",
+    "fusion_development_terminal": "R112 scoped private Intel KVM. Not complete desktop or original launchd."
   },
   "product": {
     "name": "XNULINUX",
@@ -853,19 +864,24 @@
   },
   "current_status": {
     "date": "2026-12-14",
-    "title": "Fusion mounts Darwin root and reaches the first init program",
-    "summary": "Two owner-built private Intel KVM runs reach SEAL and the Darwin HFS root. The later run passes the prior MAPS stop and reaches the init loader; PMAP rejects the next publication. No successful Fusion PID 1, terminal, physical boot or release yet.",
-    "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md",
+    "title": "R112: Fusion reaches its first functional Darwin terminal",
+    "summary": "GNU GRUB starts Linux. Linux and FKI bring up Monterey XNU. Darwin mounts its HFS+ root, runs a project-owned PID 1, completes a Mach IPC round trip and starts a real pseudoterminal. The shell accepts commands, executes child processes, reads files and exits with status zero. This is a private Intel QEMU/KVM development result, not a physical-PC qualification, Apple launchd, a Fusion desktop or an installable release.",
+    "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md",
     "evidence": [
       {
-        "area": "Fusion GRUB/KVM",
-        "environment": "Two private owner Intel KVM runs",
-        "result": "SEAL and Darwin HFS root observed; later run reaches init loader after prior MAPS stop. PMAP EACCES remains open; no CPL3 execution confirmed."
+        "area": "Fusion GRUB/KVM (R112)",
+        "environment": "Private owner Intel KVM, two Linux vCPUs, one XNU BSP",
+        "result": "Owned PID 1, Mach IPC, PTY, fork/exec, id/pwd/ls/HFS file read, prompt and shell exit 0. Outer timeout 124; controlled drain and exact echo nonce not confirmed."
       },
       {
-        "area": "R111 and earlier offline memory regression",
-        "environment": "Private retained trace and offline component evidence",
-        "result": "R111 correlated the prior commpage data mapping with the refused publication; earlier NX controls remain historical. No attribution of the new PMAP stop."
+        "area": "Memory and user-return correction",
+        "environment": "Retained source, binary and independent component tests",
+        "result": "Temporary data NX, nested PDPTE metadata and fixed RFLAGS bit corrected. Prior rejected runtime entry/frame not captured; actual next boot reached terminal."
+      },
+      {
+        "area": "Boot latency",
+        "environment": "R112 Linux-relative timestamps",
+        "result": "The shell banner appeared at 69.284564 seconds from Linux start. Two known waits account for 60.053535 seconds; 9.231029 seconds is an arithmetic remainder, not a measured optimized boot. The target is 8 to 15 seconds to a usable Darwin terminal on suitable physical hardware."
       },
       {
         "area": "Standalone Darwin terminal",
@@ -889,9 +905,9 @@
       }
     ],
     "remaining": [
-      "Resolve the observed task-map PMAP publication refusal during first init loading with unchanged protections. Demonstrate actual CPL3, development PID 1, Mach IPC, PTY and terminal before consolidating and optimizing the working baseline.",
-      "Qualify shared user entry/return and resource lifetime, independent Intel/AMD, Hosted and physical execution.",
-      "Consolidate and profile real hardware before advancing to Recovery and full macOS userspace."
+      "Preserve and consolidate R112; correct the two service-readiness waits, separate development diagnostics and tests, and measure actual terminal readiness. Qualify controlled withdrawal, Hosted and physical Intel/AMD execution independently. Production DIRECT remains HOLD.",
+      "Verify resource lifetime and independent Intel/AMD, Hosted and physical execution.",
+      "Measure actual boot latency, scale memory and CPU, improve storage and investigate real hardware Metal. Recovery and full macOS remain later work."
     ],
     "hardware": [
       {
@@ -946,13 +962,13 @@
     "kernel": {
       "version": "8020.140.41",
       "source_commit": "27b03b360a988dfd3dfdf34262bb0042026747cc",
-      "sha256": "8db720188cea64d9e5f701d21525e4676999935f573918f2b25a2a147952baf0",
+      "sha256": "950dcd930ab2bdf3f0128639bfda8d7bc61b4a51e9d65a4e457024ae5942adb7",
       "objects": 1118,
       "retained_objects": 1117,
       "bytes": 19330608,
       "external_names": 23339,
       "undefined_symbols": 0,
-      "scope": "Current private timer Mach-O; retained count compares the timer relink with its immediate commpage parent, not the historical DP361 standalone image."
+      "scope": "Current private R112 Mach-O; 1,117 retained inputs relative to immediate timer parent. Standalone DP361 has separate identity."
     },
     "linux_target": "7.3.5-lqx2-p01-dev",
     "fki_abi": 5,
@@ -981,15 +997,15 @@
       },
       "identities": "The retained fki_sha256, loader_sha256, public_firmware_sha256 and component_evidence_sha256 describe the earlier stock-target component report only. No loadable FKI/loader pair or firmware package is asserted for bsp-vm."
     },
-    "latest_candidate": "December 14 CPL3 boundary revision 2 owner build",
-    "candidate_receipt_sha256": "b308e9600dc2176204c20f2e8f4c47a4cbc00de2c238feb5d2a620da4b13fa93",
-    "resident_loader_object_sha256": "0b18041b631f804ed58cabb4c9c66fd29d36985eaf50ea480e2db32d19b7a917",
+    "latest_candidate": "R112 first functional Fusion Darwin terminal",
+    "candidate_receipt_sha256": "d3b02c2482b4f561160672a732ba96047e1e2eb0e37684deb3970a96c9829192",
+    "resident_loader_object_sha256": "a225b2eba557c084f9d91e237edeee57f65c03656c3f3ad050ee5fbf131b8725",
     "new_module_linked": true,
     "previous_execution_root_report": "research/2026-12/dp361-interim/reports/2026-12-11-linux-owned-execution-root.md",
     "accepted_result_scope": "Earlier accepted Linux-owned execution-root baseline; current candidate receipt recorded separately.",
-    "owner_linux_image_sha256": "018276b1f7142bb55e010819a7a3fdceac7a97a7acb6d301e8a7a96d43db2aea",
+    "owner_linux_image_sha256": "c605196cae2b1c6f9c8e8c0d72b81370e16c0541d642ef73e23bffc7846eafba",
     "owner_linux_symvers_sha256": "2387044d6e3480c562ae42e5ffc27797de66109f1c2cfd87a11c183f46c8a7fb",
-    "owner_build_review_sha256": "faa8e907c17690b6921143a64b8d9506466c8a0d6240b580ea61359e03f9e73e",
+    "owner_build_review_sha256": "eb60722c9c4c33b16b9a3946dfccf169afa23ba02ccde4103096891804844be1",
     "hosted_module_pair_linked": true,
     "standalone_desktop_observed": true,
     "standalone_desktop_scope": "Direct GRUB/XNU, DP361 TCG, development PID1, serial software display, scripted XCB input. Not a Fusion or Hosted boot.",
@@ -1012,29 +1028,35 @@
       "report": "research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md"
     },
     "fusion_runtime": {
-      "status": "HOLD_INIT_PMAP_PUBLICATION",
-      "through_result": 111,
+      "status": "PASS_SCOPED_INTERACTIVE_DARWIN_TERMINAL",
+      "through_result": 112,
       "environment": "private GRUB/KVM",
-      "provider_tree_sha256": "02e38dd23416bce5494724b08f0f4a6145098393931df75cdaaf3eea90d11e0b",
-      "module_sha256": "fc46c796e134cb9cc085bf3251b99cae837d1d676a17f8405d951fab25ac7d05",
-      "iso_sha256": "c0092ba2e27702a9b115c091ffddc7cdc36bd10d55695c20c88e6d2b15f9c78d",
+      "provider_tree_sha256": "ed77b37bdaa402adf2bc49adcf58fa0497c744d50b068db6b372b4a630712414",
+      "module_sha256": "0388bb03cd340bc8d2ac7d2bf2e0984383bba8be5ae3304e88e91f57ccf86365",
+      "iso_sha256": "6516816cd311ce97e70939990f3246462b47670ba564c2173a607bbe9cd2146a",
       "observed_xnu_startup": true,
       "seal_observed": true,
       "darwin_root_observed": true,
-      "pid1_observed": false,
-      "pty_observed": false,
+      "pid1_observed": true,
+      "pty_observed": true,
       "desktop_observed": false,
       "production_direct": "HOLD",
-      "candidate_ready": false,
+      "candidate_ready": true,
       "init_loader_attempt_observed": true,
       "previous_maps_stop_absent": true,
-      "cpl3_observed": false,
-      "first_stop": {
-        "opcode": "XNUPMAP1",
-        "sequence": 78382,
-        "revision": 6856,
-        "errno": "EACCES"
-      }
+      "cpl3_observed": true,
+      "first_stop": null,
+      "mach_ipc_observed": true,
+      "shell_observed": true,
+      "hfs_file_read_observed": true,
+      "shell_exit_status": 0,
+      "qemu_rc": 124,
+      "controlled_drain_proven": false,
+      "exact_echo_nonce_proven": false,
+      "boot_evidence_manifest_sha256": "d3b02c2482b4f561160672a732ba96047e1e2eb0e37684deb3970a96c9829192",
+      "shell_banner_seconds": 69.284564,
+      "known_wait_seconds": 60.053535,
+      "arithmetic_remainder_seconds": 9.231029
     },
     "previous_late_startup": {
       "report": "research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md",
@@ -1050,6 +1072,10 @@
         "scope": "R110 observed Fusion Mach-O; retained_objects counts slots identified as R94 in the ordered manifest, not a comparison with R109. Standalone DP361 kernel has separate identity."
       },
       "scope": "Historical R110 observation; superseded as the current frontier."
-    }
+    },
+    "milestone_notes": [
+      "The shell banner appeared at 69.284564 seconds from Linux start. Two known waits account for 60.053535 seconds; 9.231029 seconds is an arithmetic remainder, not a measured optimized boot. The target is 8 to 15 seconds to a usable Darwin terminal on suitable physical hardware.",
+      "The actual shell exit succeeded; the outer QEMU session ended by timeout. Controlled withdrawal and drain, physical Intel/AMD and Hosted execution, and the Fusion graphical desktop remain to be qualified."
+    ]
   }
 }

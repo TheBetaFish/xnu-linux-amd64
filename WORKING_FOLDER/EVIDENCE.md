@@ -25,3 +25,7 @@ Separate a build, pre-entry resource failure, guest startup fault, offline regre
 ## From root mount to process execution
 
 Verify the mounted filesystem and the actual init loader separately from the first user instruction. Retain the exact image and final run manifest. A new failure after a real milestone is not a completed boot; a suspected producer is not an observed call stack. [Case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).
+
+## R112: verify the process, not just the screen
+
+Pin the exact image and root. Identify the actual PID 1 check, bidirectional Mach reply, PTY master/slave operations, fork and exec, independent command results and exit status. A duplicated console echo does not prove a nonce response. A shell exit does not establish host resource drain. Preserve both the successful result and outer timeout. [Case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).

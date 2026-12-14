@@ -1,5 +1,9 @@
 # Changelog
 
+## December 14, 2026: R112, first functional Fusion Darwin terminal
+
+GNU GRUB starts Linux. Linux and FKI bring up Monterey XNU. Darwin mounts its HFS+ root, runs a project-owned PID 1, completes a Mach IPC round trip and starts a real pseudoterminal. The shell accepts commands, executes child processes, reads files and exits with status zero. This is a private Intel QEMU/KVM development result, not a physical-PC qualification, Apple launchd, a Fusion desktop or an installable release. The shell banner appeared at 69.284564 seconds from Linux start. Two known waits account for 60.053535 seconds; 9.231029 seconds is an arithmetic remainder, not a measured optimized boot. The target is 8 to 15 seconds to a usable Darwin terminal on suitable physical hardware. [Report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
+
 ## December 14, 2026: Fusion mounts Darwin root and reaches the first init program
 
 Two verified owner KVM runs reach SEAL and Darwin HFS root; the later run reaches init loading and stops at a new PMAP EACCES. No Fusion user instruction or release confirmed. [Report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).

@@ -5,15 +5,15 @@
 
 ## Two development paths
 
-The first physical Fusion target is the Core i5-7500T. Hosted shares the common Monterey candidate and FKI interfaces, and can test Linux services independently on an existing distribution. Standalone runs provide separate XNU regression coverage. Neither deployment path has a qualified dual-kernel boot.
+The first physical Fusion target is the Core i5-7500T. Hosted shares the common Monterey candidate and FKI interfaces, and can test Linux services independently on an existing distribution. Standalone runs provide separate XNU regression coverage. R112 establishes the first scoped Fusion terminal in private KVM. Neither deployment path has complete physical or production qualification.
 
-1. **Preserve the working Fusion baseline.** SEAL and Darwin HFS root were observed in private Intel KVM; the init loader has been reached.
-2. **Resolve the first init PMAP publication.** Demonstrate actual user execution, development PID 1, Mach IPC, PTY and shell while retaining the existing protections.
-3. **Replay the standalone desktop workload.** Demonstrate display and input through the shared FKI implementation, not by relabeling standalone screenshots.
-4. **Consolidate and optimize.** Separate test-only instrumentation, supply real platform readiness services, measure boot latency and scale memory, CPU and storage on the reference PCs. Native-like 8-16 second startup and genuine hardware Metal support are goals, not measured claims.
+1. **Preserve R112.** Retain the working private Fusion terminal, exact artifacts, original failures and verified build recipes.
+2. **Consolidate and optimize.** Resolve actual IONVRAM and IOBSD readiness dependencies, separate test-only instrumentation and measure real command response. Aim for 8-15 seconds on suitable physical PCs; this is not yet measured.
+3. **Qualify lifecycle and hardware.** Verify controlled stop/drain, Intel and AMD execution, Hosted, memory, SMP and storage.
+4. **Replay the standalone desktop workload.** Demonstrate display and input through FKI, then investigate genuine GPU and Metal acceleration. Do not relabel standalone screenshots.
 5. **Qualify deployment paths independently.** Verify real Intel/AMD hardware, lifecycle and Hosted runtime. Continue to version-matched Recovery/BaseSystem and then complete macOS userspace only with the required evidence, licenses and independent inputs.
 
-[Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md) · [Hardware matrix](hardware-compatibility.md) · [Distribution policy](../LICENSES/README.md).
+[Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md) · [Hardware matrix](hardware-compatibility.md) · [Distribution policy](../LICENSES/README.md).
 
 <a id="current-research-boundary-dp136"></a>
 

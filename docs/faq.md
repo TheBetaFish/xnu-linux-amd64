@@ -26,7 +26,7 @@ The standalone track uses QEMU for controlled kernel experiments. A QEMU guest c
 
 ## What does PID 1 actually mean here?
 
-In the standalone console captures, PID 1 was a project-owned test program installed at `/sbin/launchd`. The December 11 component build produced `wait4path`, a helper from an open launchd release. It was extracted from an HFS+ disk with the expected permissions and identical bytes. The shared candidate has yet to start Darwin or a real launchd. [Standalone captures](../research/2026-12/dp361-interim/README.md) · [Open component test](../research/2026-12/dp361-interim/reports/2026-12-11-shared-monterey-component-verification.md)
+In the standalone console captures, PID 1 was a project-owned test program installed at `/sbin/launchd`. The December 11 component build produced `wait4path`, a helper from an open launchd release. It was extracted from an HFS+ disk with the expected permissions and identical bytes. R112 now runs the project-owned PID 1 and interactive Darwin terminal through Fusion in a private Intel KVM guest. Original Apple launchd remains unqualified. [R112 report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md). [Standalone captures](../research/2026-12/dp361-interim/README.md) · [Open component test](../research/2026-12/dp361-interim/reports/2026-12-11-shared-monterey-component-verification.md)
 
 ## Can I run macOS applications today?
 

@@ -19,3 +19,7 @@ A previously verified object may be reused only within its established scope. Ke
 The December 10 integration compiled 183 affected or new units and linked 1,118 objects, including 935 verified retained objects. The complete incremental link and target module builds are recorded separately from the standalone guest observation. Missing generated inputs and unavailable build tools remain explicit limitations. This report is not a publicly distributed clean-source build kit. [Shared Monterey build evidence](../research/2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md).
 
 The [recovery inventory](RECOVERY.md) now carries the exact ordered DP296 input identities and normalized command vectors. This does not remove the clean-source and license HOLDs.
+
+## R112 retained construction chain
+
+The first working Fusion terminal has a preserved internal chain of pinned parent builds, affected-object changes, binding generation, source overlays, component checks and owner receipts. The public report identifies the artifacts and dependencies; private binaries, logs and the internal cookbook are not released. Independent fresh source reproduction remains a separate task. [R112 evidence](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).

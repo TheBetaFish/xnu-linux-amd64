@@ -18,7 +18,7 @@ A PC is a perfectly good computer. Why make it pretend to be a Mac? XNULINUX x86
 
 ## Current Status
 
-**December 14, 2026.** Fusion has mounted its first Darwin HFS root through Linux and FKI in an isolated owner KVM guest. The next build advanced beyond the previous MAPS stop and reached the first init program loader. A PMAP publication is now rejected during initial process preparation. This is a real functional milestone, not a working Fusion desktop or release.
+**December 14, 2026 | R112.** GNU GRUB starts Linux. Linux and FKI bring up Monterey XNU. Darwin mounts its HFS+ root, runs a project-owned PID 1, completes a Mach IPC round trip and starts a real pseudoterminal. The shell accepts commands, executes child processes, reads files and exits with status zero. This is a private Intel QEMU/KVM development result, not a physical-PC qualification, Apple launchd, a Fusion desktop or an installable release. The shell banner appeared at 69.284564 seconds from Linux start. Two known waits account for 60.053535 seconds; 9.231029 seconds is an arithmetic remainder, not a measured optimized boot. The target is 8 to 15 seconds to a usable Darwin terminal on suitable physical hardware.
 
 ![Darwin terminal and file browser, actual standalone guest output](docs/evidence/screenshots/dp361-darwin-desktop-file-read.png)
 
@@ -26,11 +26,11 @@ The image above remains the R94 standalone control, not today's Fusion output.
 
 | Environment | Evidence |
 | --- | --- |
-| Fusion private GRUB/KVM | Original Monterey startup, SEAL, HFS root and init loader attempt. Actual CPL3 and PID 1 execution remain open. |
+| Fusion private GRUB/KVM | R112: actual Darwin PID 1, Mach IPC, PTY, interactive shell, HFS+ file access and shell session exit 0. Outer QEMU timeout; controlled drain unqualified. |
 | Standalone Darwin | Intel/AMD TCG: real PTY shell and two-window development desktop, 14 verified frames. |
 | Hosted and physical PC | Separate runtime qualification remains open. |
 
-**Next:** Resolve the observed task-map PMAP publication refusal during first init loading with unchanged protections. Demonstrate actual CPL3, development PID 1, Mach IPC, PTY and terminal before consolidating and optimizing the working baseline. [Engineering report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md) · [Standalone desktop report](research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) · [Qualification matrix](docs/qualification-matrix.md#current-status) · [Machine-readable status](PROJECT-STATE.json).
+**Next:** Preserve and consolidate R112; correct the two service-readiness waits, separate development diagnostics and tests, and measure actual terminal readiness. Qualify controlled withdrawal, Hosted and physical Intel/AMD execution independently. Production DIRECT remains HOLD. [Engineering report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md) · [Standalone desktop report](research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) · [Qualification matrix](docs/qualification-matrix.md#current-status) · [Machine-readable status](PROJECT-STATE.json).
 
 <a id="intended-architecture"></a>
 <a id="project-philosophy"></a>
@@ -89,7 +89,7 @@ Liam Proven covered the original ARM64 project for *The Register* on December 3,
 
 ## Research update
 
-The [December 14 Fusion root and init loader report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md) records the new functional boundary. The [December 13 report](research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md) preserves the earlier startup observations.
+The [R112 first Fusion Darwin terminal report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md) records the new functional milestone. The [earlier December 14 root and init loader report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md) preserves the preceding failed boundary. The [December 13 report](research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md) preserves the earlier startup observations.
 
 The [December 12 desktop report](research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) records actual standalone Darwin terminal and desktop execution plus the R93 and R95 provider builds. The [earlier BSP execution report](research/2026-12/dp361-interim/reports/2026-12-12-monterey-bsp-execution-boundary.md) preserves the earlier boundary.
 

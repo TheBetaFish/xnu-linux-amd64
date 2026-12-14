@@ -124,3 +124,7 @@ If uncertainty persists, use [Recipe 06](06-MULTIPLE-AGENTS.md). If verified, pr
 ## Exercise: a module build is not an execution test
 
 Keep the candidate and integrated source identities separate. Build against the installed target headers, preserve actual MODPOST output, and compare results from cloud and local hosts without assuming interchangeable binaries. Check the same data contract independently and preserve the failing input before fixing it. A clean module build does not qualify the kernel lifecycle. [DP361 results 88-90](../../research/2026-12/dp361-interim/reports/2026-12-09-shared-monterey-module-integration.md).
+
+### Exercise: distinguish a software frame from the hardware return
+
+Read the actual producer and consumer of a saved register word, including architectural fixed bits and separate general-register results. A minimal correction preserves the other validation predicates and does not change the original saved image. Compare a negative fixture, the changed function and the next owner boot; they answer different questions. Measure terminal readiness separately from shell exit and resource withdrawal. [R112 report](../../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).

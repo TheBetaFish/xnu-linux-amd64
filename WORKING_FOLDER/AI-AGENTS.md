@@ -37,3 +37,7 @@ Group existing evidence by subsystem and give each review a dependency-closed ta
 ## Targeted implementation and review
 
 The maintainer assigns a coherent functional dependency, not an arbitrary number of small tests. Claude implements in a separate candidate, GPT reviews the actual change and the maintainer runs the image and boot. Prefer existing supported mechanisms, ordinary required protections and the simplest correct design. [December 14 case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).
+
+## R112: focused implementation, independent review
+
+The maintainer ran the boot. Claude supplied the corrections, GPT verified the actual linked code and retained test identities, and Astra supplied a separate optimization analysis. Keep one integration writer; change only the demonstrated dependency, preserve rejected inputs, and do not present modeled tests as runtime qualification. [Case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).

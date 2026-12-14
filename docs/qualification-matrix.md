@@ -2,7 +2,7 @@
 
 ## Current Status
 
-December 14: private owner Intel GRUB/KVM now reaches SEAL, mounts Darwin HFS root and reaches the init loader. The earlier MAPS refusal is absent in the later run; PMAP EACCES is the new boundary. Actual Fusion PID 1, CPL3 execution, PTY and desktop remain open. R94 is the separate standalone control; Hosted and physical qualification and production DIRECT remain held. [Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).
+GNU GRUB starts Linux. Linux and FKI bring up Monterey XNU. Darwin mounts its HFS+ root, runs a project-owned PID 1, completes a Mach IPC round trip and starts a real pseudoterminal. The shell accepts commands, executes child processes, reads files and exits with status zero. This is a private Intel QEMU/KVM development result, not a physical-PC qualification, Apple launchd, a Fusion desktop or an installable release. Shell exit 0; outer QEMU timeout 124. Controlled stop and drain, physical Fusion, independent Hosted, original Apple userspace and distribution remain held. [Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
 
 The earlier eleven-import build and R99-R110 development path remain historical. The new private owner build verifies its six-import loader contract without changing the distribution or production admission status.
 

@@ -104,3 +104,5 @@ This page is the baseline and index, not a replacement for the older DP chronolo
 - [December 13: Fusion reaches late Monterey startup, R105-R110](reports/2026-12-13-fusion-late-monterey-startup.md).
 
 - [December 14: Fusion mounts Darwin root and reaches the first init program](reports/2026-12-14-fusion-darwin-root-and-init-loader.md). Unnumbered functional continuation after R111; no completed Fusion userspace.
+
+- [December 14: R112, first functional Fusion Darwin terminal](reports/2026-12-14-fusion-first-darwin-terminal-r112.md).

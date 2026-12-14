@@ -31,3 +31,5 @@ The following captures are from ordinary Intel-model GNU GRUB research runs, not
 - [R105-R110 Fusion startup](../../research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md): reviewed receipt and serial digests, six private owner-run observations; no new executable or raw private log distribution.
 
 - [December 14 Fusion root and init loader](../../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md): two finalized owner KVM receipts; SEAL, HFS root and init-loader attempt; PMAP EACCES remains open.
+
+- [R112 first functional Fusion Darwin terminal](../../research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md): verified private Intel KVM receipt, owned PID 1, Mach IPC, PTY, shell commands and session exit 0; outer timeout 124; controlled drain and physical/Hosted runtime unqualified.

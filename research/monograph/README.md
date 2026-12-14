@@ -1,6 +1,6 @@
 # Research monograph
 
-The chapters below follow the decisions and failures in journal order. The dated reports record later changes to the shared XNU kernel. For the current candidate, use [December 14 Fusion root and init loader](../2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md) and [Current Status](../../README.md#current-status). The [December 10 build](../2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md) has its own standalone observation.
+The chapters below follow the decisions and failures in journal order. The dated reports record later changes to the shared XNU kernel. For the current candidate, use [R112 first functional Fusion Darwin terminal](../2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md) and [Current Status](../../README.md#current-status). The [December 10 build](../2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md) has its own standalone observation.
 
 ## DP361 interim update (December 5, 2026)
 
@@ -185,3 +185,7 @@ After years of Unix teaching us to love terminals, we finally have one of our ow
 ### December 13, 2026: The kernel on the other side of the interface
 
 The standalone desktop provides a known Darwin workload. The private Fusion runs bring the shared kernel to a narrower memory-publication disagreement. A rejected mapping is evidence that a contract is enforced, not evidence of a finished boot. [Read the engineering report](../2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md).
+
+## R112: from the first init loader to an interactive process
+
+The first working Fusion terminal follows three independent corrections to the actual map and user-return contracts: writable scratch data must stay NX; software nesting markers belong in logical XNU tables, not hardware copies; and a software saved flags image is not identical to the architectural return frame. The owner boot demonstrates process execution, Mach messages, PTY and HFS+ file access. The shell exits normally; the outer guest timeout and the remaining IOKit waits are retained. [R112 report](../2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).

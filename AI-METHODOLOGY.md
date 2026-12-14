@@ -102,3 +102,7 @@ The maintainer ran the six private attempts and directed implementation. OpenAI 
 ## December 14: two kernels reach Darwin root
 
 The maintainer directed the builds, Anthropic Claude supplied integration and CPL3 candidates, and OpenAI GPT-6.2 independently checked artifacts, reviewed the changes and reconciled the owner boot evidence. The earlier Astra Ultra timer component was retained. Component checks and review are separate from actual runtime. The owner controls assignment and usage planning; technical work follows concrete dependencies. [Report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).
+
+## R112: the first functional Fusion terminal
+
+The maintainer ran the owner builds and interactive boot. Anthropic Claude implemented focused changes, OpenAI GPT-6.2 independently reviewed actual sources, linked objects, candidate manifests and runtime receipts, and Astra analyzed the timer and future optimization work. A completed guest terminal is not a clean-room build or a release. [R112 report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-first-darwin-terminal-r112.md).
