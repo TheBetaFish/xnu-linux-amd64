@@ -29,3 +29,11 @@ Seek independent review when evidence conflicts, an unfamiliar mechanism matters
 ## Visible runtime evidence
 
 The December 12 DP361 example separates guest-origin pixels, scripted input, a maintainer screenshot, actual negative provider tests and compiled fixes. Preserve the test medium, exact kernel identity and capture provenance; never infer FKI execution from a direct GRUB/XNU guest. [Case study](../research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md).
+
+## Integrated development across kernel boundaries
+
+Group existing evidence by subsystem and give each review a dependency-closed task. Use one central result ledger and one active implementation writer. Retain prior negative evidence; count new observations only. [Fusion case study](../research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md).
+
+## Targeted implementation and review
+
+The maintainer assigns a coherent functional dependency, not an arbitrary number of small tests. Claude implements in a separate candidate, GPT reviews the actual change and the maintainer runs the image and boot. Prefer existing supported mechanisms, ordinary required protections and the simplest correct design. [December 14 case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).

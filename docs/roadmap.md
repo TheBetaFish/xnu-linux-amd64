@@ -7,12 +7,13 @@
 
 The first physical Fusion target is the Core i5-7500T. Hosted shares the common Monterey candidate and FKI interfaces, and can test Linux services independently on an existing distribution. Standalone runs provide separate XNU regression coverage. Neither deployment path has a qualified dual-kernel boot.
 
-1. **Bind and qualify the provider.** Validate the real generation-bound memory, clock, service and CPU lifecycle; use the built matching Linux image and its audited export table; close the eleven remaining import and provider dependencies. DIRECT stays held until the provider and all-alias invalidation are qualified.
-2. **Execute the original Monterey startup.** Confirm entry, IdlePML4, `i386_init()`, `i386_vm_init()` and `pmap_bootstrap()` in order. Preserve Linux hardware and protection ownership. The implemented pmap and resident loader are not execution proof.
-3. **Replay the working standalone Darwin shell and desktop through FKI.** Follow the original kernel bootstrap, VM, scheduler, Mach IPC and BSD to the owned PID 1 fixture, then the version-matched userspace. No later startup is inferred from a link.
-4. **Qualify each deployment.** Exercise stop/restart, resource return and timer delivery. Test each Intel/AMD platform separately. Hybrid CPUs require their own qualification. No installable release.
+1. **Preserve the working Fusion baseline.** SEAL and Darwin HFS root were observed in private Intel KVM; the init loader has been reached.
+2. **Resolve the first init PMAP publication.** Demonstrate actual user execution, development PID 1, Mach IPC, PTY and shell while retaining the existing protections.
+3. **Replay the standalone desktop workload.** Demonstrate display and input through the shared FKI implementation, not by relabeling standalone screenshots.
+4. **Consolidate and optimize.** Separate test-only instrumentation, supply real platform readiness services, measure boot latency and scale memory, CPU and storage on the reference PCs. Native-like 8-16 second startup and genuine hardware Metal support are goals, not measured claims.
+5. **Qualify deployment paths independently.** Verify real Intel/AMD hardware, lifecycle and Hosted runtime. Continue to version-matched Recovery/BaseSystem and then complete macOS userspace only with the required evidence, licenses and independent inputs.
 
-[Current report](../research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) · [Hardware matrix](hardware-compatibility.md) · [Distribution policy](../LICENSES/README.md).
+[Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md) · [Hardware matrix](hardware-compatibility.md) · [Distribution policy](../LICENSES/README.md).
 
 <a id="current-research-boundary-dp136"></a>
 

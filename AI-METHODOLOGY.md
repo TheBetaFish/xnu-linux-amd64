@@ -94,3 +94,11 @@ The public reader-facing layout uses concise navigation, scoped status text, an 
 ## December 12: from a kernel to visible userspace
 
 The maintainer assigned parallel OpenAI Codex implementation areas for provider, startup, userspace, terminal and display. GPT-6.2 independently reproduced the archived terminal and pixel verification and checked the owner builds. The maintainer opened the resulting desktop locally. Separate negative R93 ENTRY results remain part of the record; no agreement or screenshot qualifies the shared provider. [Report](research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md).
+
+## December 13 Fusion continuation
+
+The maintainer ran the six private attempts and directed implementation. OpenAI Astra Ultra developed candidates and GPT-6.2 reconciled the retained evidence and result ledger. Separate independent review from actual runtime, and do not convert repeated offline cases into progress credit. [Engineering report](research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md).
+
+## December 14: two kernels reach Darwin root
+
+The maintainer directed the builds, Anthropic Claude supplied integration and CPL3 candidates, and OpenAI GPT-6.2 independently checked artifacts, reviewed the changes and reconciled the owner boot evidence. The earlier Astra Ultra timer component was retained. Component checks and review are separate from actual runtime. The owner controls assignment and usage planning; technical work follows concrete dependencies. [Report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).

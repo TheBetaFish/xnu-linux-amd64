@@ -27,3 +27,7 @@ These are linked reports, not downloadable kernel artifacts. Consult the [curren
 The following captures are from ordinary Intel-model GNU GRUB research runs, not physical hardware or a released product. Add genuine captures under a version/checkpoint directory when available, with meaningful alt text and a caption stating the exact artifact, test environment, observation, limitations and related report. Publish reviewed captures of redistributable material. Exclude proprietary Apple software, deployment secrets and identifying private data. Large recordings belong in a reviewed release or evidence archive. See the [distribution plan](../maintainers/distribution-plan.md).
 
 [All dated reports](../../research/README.md) · [Public distribution policy](../../LICENSES/README.md)
+
+- [R105-R110 Fusion startup](../../research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md): reviewed receipt and serial digests, six private owner-run observations; no new executable or raw private log distribution.
+
+- [December 14 Fusion root and init loader](../../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md): two finalized owner KVM receipts; SEAL, HFS root and init-loader attempt; PMAP EACCES remains open.

@@ -1,5 +1,13 @@
 # Changelog
 
+## December 14, 2026: Fusion mounts Darwin root and reaches the first init program
+
+Two verified owner KVM runs reach SEAL and Darwin HFS root; the later run reaches init loading and stops at a new PMAP EACCES. No Fusion user instruction or release confirmed. [Report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).
+
+## December 13, 2026: Fusion reaches late Monterey startup (R105-R110)
+
+Six private GRUB/KVM observations isolate later startup boundaries; latest PMAP rejection is localized without relaxing protections. No new candidate after R110, Fusion terminal, desktop or release. [Report](research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md).
+
 ## December 12, 2026: Darwin terminal and two-window desktop (R93-R95)
 
 Actual standalone DP361 PTY shell and software desktop on both Intel/AMD TCG models; all fourteen saved frames verified. R93 active ENTRY refused and exposed shutdown lockdep; R95 image built, not executed. Hosted modules linked; Fusion DIRECT and eleven imports remain held. [Report](research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md).

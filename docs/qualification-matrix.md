@@ -2,7 +2,9 @@
 
 ## Current Status
 
-R94: actual standalone GRUB/XNU DP361 terminal and two-window software desktop on both CPU models, 15/15 PTY checks each and fourteen verified frames. R95: new owner image and linked RETHUNK verified, eleven Fusion imports held. R93 active ENTRY failed before foreign execution and exposed shutdown lockdep; the fix is built but not executed. Hosted modules linked only. Original Apple launchd, WindowServer, shared Hosted/Fusion execution and physical qualification remain open. [Report](../research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md).
+December 14: private owner Intel GRUB/KVM now reaches SEAL, mounts Darwin HFS root and reaches the init loader. The earlier MAPS refusal is absent in the later run; PMAP EACCES is the new boundary. Actual Fusion PID 1, CPL3 execution, PTY and desktop remain open. R94 is the separate standalone control; Hosted and physical qualification and production DIRECT remain held. [Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).
+
+The earlier eleven-import build and R99-R110 development path remain historical. The new private owner build verifies its six-import loader contract without changing the distribution or production admission status.
 
 ### Previous BSP VM candidate (historical scope)
 

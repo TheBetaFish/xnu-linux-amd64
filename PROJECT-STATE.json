@@ -575,11 +575,26 @@
       "linux_tree": "aec5bd541b7ba86de59b885fbf063f62f02ccbfd",
       "report": "research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md",
       "scope": "R95 image verified, Hosted modules linked only, Fusion eleven imports held. R94 standalone desktop separate."
+    },
+    "fusion_r105_r110": {
+      "status": "HOLD_PRE_SEAL_PMAP_IMPORT",
+      "report": "research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md",
+      "runtime_scope": "Private owner GRUB/KVM only; original startup observed, no complete boot.",
+      "receipt_sha256": "a8ee3c4db9ed327d335ab5c588cb226a9d04c33e384c26c9a6e514fb4f03250e",
+      "historical": true
+    },
+    "fusion_darwin_root_20261214": {
+      "status": "PASS_SCOPED_ROOT_MOUNT_INIT_LOADER_ATTEMPT_PMAP_HOLD",
+      "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md",
+      "environment": "private owner Intel KVM",
+      "runtime_scope": "SEAL and HFS root observed; no successful CPL3, PID1 or desktop.",
+      "last_numbered_result": 111,
+      "new_result_number": null
     }
   },
-  "next": "Qualify the R95 provider and replay standalone Darwin userspace through the shared kernel when eligible. DIRECT remains held.",
+  "next": "Resolve the observed task-map PMAP publication refusal during first init loading with unchanged protections. Demonstrate actual CPL3, development PID 1, Mach IPC, PTY and terminal before consolidating and optimizing the working baseline. Production DIRECT remains held.",
   "references": {
-    "current_report": "research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md",
+    "current_report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md",
     "build_report": "research/2026-11/checkpoint-613-620.md",
     "qualification_matrix": "docs/qualification-matrix.md",
     "roadmap": "docs/roadmap.md",
@@ -749,7 +764,8 @@
       ],
       "replacement_startup": "CP974 and CP982 scoped ordinary Broadwell-v2 TCG UP, both hosts; actual provider and psynch qualification HOLD",
       "latest_scoped_candidate": "DP361 scoped integrated kernel baseline: identical 1,114-input builds on both hosts, with owned PID 1 under Intel Broadwell-v2 and AMD EPYC-Milan-v1 QEMU TCG UP. Complete hosted, physical, original launchd and clean-source qualification remain HOLD.",
-      "latest_standalone_scoped_component": "December 12 R94: same standalone DP361 ISO, Intel/AMD TCG, 15/15 TTY checks each and real two-window development desktop. Direct GRUB/XNU, not FKI."
+      "latest_standalone_scoped_component": "December 12 R94: same standalone DP361 ISO, Intel/AMD TCG, 15/15 TTY checks each and real two-window development desktop. Direct GRUB/XNU, not FKI.",
+      "latest_fusion_scoped_observation": "December 14: private Intel KVM SEAL, HFS root and init-loader attempt; new PMAP EACCES. No successful PID1 or CPL3."
     },
     "hosted_monterey": {
       "status": "HOLD",
@@ -820,10 +836,10 @@
         "status": "PENDING"
       }
     ],
-    "report_date": "2026-12-12",
-    "report": "research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md",
+    "report_date": "2026-12-14",
+    "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md",
     "index": "research/2026-12/dp361-interim/README.md",
-    "report_id": "2026-12-12-darwin-terminal-and-two-window-desktop",
+    "report_id": "2026-12-14-fusion-darwin-root-and-init-loader",
     "standalone_development_desktop": "R94 observed on Intel/AMD TCG; not complete Hosted PC desktop."
   },
   "product": {
@@ -836,11 +852,21 @@
     "description": "XNU Fusion targets a physical PC booted through GNU GRUB into Liquorix. XNULINUX Hosted targets an existing Linux installation. Both use one shared Monterey XNU candidate and FKI. Linux owns the hardware. The public packaging path builds a source-based firmware component. The Darwin userspace and complete dual-kernel boot are still in development."
   },
   "current_status": {
-    "date": "2026-12-12",
-    "title": "Darwin terminal and two-window desktop",
-    "summary": "A real standalone GRUB/XNU DP361 development shell and two-window desktop run on Intel and AMD TCG. R95 shared provider image built; Hosted modules linked only, eleven Fusion imports held and DIRECT refused. No original Apple launchd or WindowServer execution.",
-    "report": "research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md",
+    "date": "2026-12-14",
+    "title": "Fusion mounts Darwin root and reaches the first init program",
+    "summary": "Two owner-built private Intel KVM runs reach SEAL and the Darwin HFS root. The later run passes the prior MAPS stop and reaches the init loader; PMAP rejects the next publication. No successful Fusion PID 1, terminal, physical boot or release yet.",
+    "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md",
     "evidence": [
+      {
+        "area": "Fusion GRUB/KVM",
+        "environment": "Two private owner Intel KVM runs",
+        "result": "SEAL and Darwin HFS root observed; later run reaches init loader after prior MAPS stop. PMAP EACCES remains open; no CPL3 execution confirmed."
+      },
+      {
+        "area": "R111 and earlier offline memory regression",
+        "environment": "Private retained trace and offline component evidence",
+        "result": "R111 correlated the prior commpage data mapping with the refused publication; earlier NX controls remain historical. No attribution of the new PMAP stop."
+      },
       {
         "area": "Standalone Darwin terminal",
         "environment": "Direct GRUB/XNU, Intel and AMD TCG",
@@ -852,40 +878,20 @@
         "result": "Fourteen captures exactly reconstructed. Maintainer also opened desktop locally; not Apple WindowServer or FKI display."
       },
       {
-        "area": "R93 ENTRY runtime",
-        "environment": "Two-vCPU Intel/AMD TCG with PTI",
-        "result": "Both refused active entry rc=-95 before foreign instruction; shutdown lockdep warning observed. Missing TSC flags identified by source/binary inference."
-      },
-      {
-        "area": "R95 owner image",
-        "environment": "Actual incremental Linux Kbuild",
-        "result": "Nine identities, three changed objects, 33 rollback files and linked RETHUNK verified. New image not booted."
-      },
-      {
-        "area": "Shared Monterey and loader",
-        "environment": "Incremental Mach-O / stock Hosted and Fusion MODPOST",
-        "result": "Two identical XNU links; Hosted modules link with 44 matching imports, not loaded. Fusion still has eleven held imports."
-      },
-      {
-        "area": "First execution root, build #3",
-        "environment": "Two-vCPU cloud QEMU TCG, PTI on and off, PCID off",
-        "result": "32 synthetic calls per run after clearing the original loan PML4. CPU0 requested recall, CPU1 executed the root and one CPU acknowledged the flush per teardown."
-      },
-      {
-        "area": "Entry regression, build #4",
-        "environment": "Cloud QEMU TCG, PTI on",
-        "result": "Separate entry selftest passed. The surviving vmlinux and System.map are for #4. The original #3 bzImage survives without its corresponding symbol pair."
-      },
-      {
         "area": "Linux hardware foundation",
         "environment": "Physical PC",
         "result": "Stock Liquorix booted on all five listed PCs. These runs exercised Linux drivers. Physical XNU, Darwin userspace and a Fusion desktop remain untested."
+      },
+      {
+        "area": "Hosted component evidence",
+        "environment": "Earlier stock-target module build",
+        "result": "Module link evidence only; no Hosted runtime admission."
       }
     ],
     "remaining": [
-      "R95 actual guest provider qualification, including clock prerequisites, recall/drain, timer and all-alias TLB; no fabricated capability.",
-      "Original shared Monterey startup and FKI-backed root, Darwin PID 1, Apple launchd and dynamic userspace.",
-      "Replay standalone shell/display through qualified Hosted and Fusion; physical, source and release qualification remain separate."
+      "Resolve the observed task-map PMAP publication refusal during first init loading with unchanged protections. Demonstrate actual CPL3, development PID 1, Mach IPC, PTY and terminal before consolidating and optimizing the working baseline.",
+      "Qualify shared user entry/return and resource lifetime, independent Intel/AMD, Hosted and physical execution.",
+      "Consolidate and profile real hardware before advancing to Recovery and full macOS userspace."
     ],
     "hardware": [
       {
@@ -940,15 +946,15 @@
     "kernel": {
       "version": "8020.140.41",
       "source_commit": "27b03b360a988dfd3dfdf34262bb0042026747cc",
-      "sha256": "455f97d361b4e07b41da6701fd3d7667db2009ed69c6354798b3db9e502e359d",
+      "sha256": "8db720188cea64d9e5f701d21525e4676999935f573918f2b25a2a147952baf0",
       "objects": 1118,
-      "retained_objects": 1112,
-      "bytes": 22861504,
-      "external_names": 23340,
+      "retained_objects": 1117,
+      "bytes": 19330608,
+      "external_names": 23339,
       "undefined_symbols": 0,
-      "scope": "system-integration shared Monterey Mach-O, not executed. Standalone DP361 kernel has separate identity."
+      "scope": "Current private timer Mach-O; retained count compares the timer relink with its immediate commpage parent, not the historical DP361 standalone image."
     },
-    "linux_target": "7.3.5-2-liquorix-amd64",
+    "linux_target": "7.3.5-lqx2-p01-dev",
     "fki_abi": 5,
     "linux64_wire_abi": 9,
     "fki_sha256": "df635d5d2f354d5186270e65c2383387abb077b1a8c279d24d172ec300b33d86",
@@ -960,7 +966,6 @@
     "hosted_execution": false,
     "original_launchd_executed": false,
     "development_baseline": "shared-execution-root-20261211",
-    "linux_tree": "aec5bd541b7ba86de59b885fbf063f62f02ccbfd",
     "accepted_result_sha256": "13ce071feb15c45161936f00c942b70f5a0478706c816196b30ff65fb2ccc477",
     "earlier_component_build": {
       "report": "research/2026-12/dp361-interim/reports/2026-12-11-shared-monterey-component-verification.md",
@@ -976,19 +981,75 @@
       },
       "identities": "The retained fki_sha256, loader_sha256, public_firmware_sha256 and component_evidence_sha256 describe the earlier stock-target component report only. No loadable FKI/loader pair or firmware package is asserted for bsp-vm."
     },
-    "latest_candidate": "system-integration",
-    "candidate_receipt_sha256": "15d6555a6a5d005d7f585f1eaa917b78db3409586d0fe57a855eacc85cde5eed",
-    "resident_loader_object_sha256": "1704f1c7186f344e5e4b633d8f08a3dee81e36e0e88b8c8d7b156cc92231f564",
-    "new_module_linked": false,
-    "withheld_provider_exports": 11,
+    "latest_candidate": "December 14 CPL3 boundary revision 2 owner build",
+    "candidate_receipt_sha256": "b308e9600dc2176204c20f2e8f4c47a4cbc00de2c238feb5d2a620da4b13fa93",
+    "resident_loader_object_sha256": "0b18041b631f804ed58cabb4c9c66fd29d36985eaf50ea480e2db32d19b7a917",
+    "new_module_linked": true,
     "previous_execution_root_report": "research/2026-12/dp361-interim/reports/2026-12-11-linux-owned-execution-root.md",
     "accepted_result_scope": "Earlier accepted Linux-owned execution-root baseline; current candidate receipt recorded separately.",
-    "owner_linux_image_sha256": "43337fd4fad3047d5fd26737db0767d4c0ed7afd81f589e5b556908411304a28",
-    "owner_linux_symvers_sha256": "6692e35a5c72ae124d1b4db4b1ac7598f25d76da853ae73508bb72d57a54331c",
-    "owner_build_review_sha256": "995842e58d5afba82821ef7c3afdc2f7adf01d8c89134ae04a13b0ef8c17bcb5",
+    "owner_linux_image_sha256": "018276b1f7142bb55e010819a7a3fdceac7a97a7acb6d301e8a7a96d43db2aea",
+    "owner_linux_symvers_sha256": "2387044d6e3480c562ae42e5ffc27797de66109f1c2cfd87a11c183f46c8a7fb",
+    "owner_build_review_sha256": "faa8e907c17690b6921143a64b8d9506466c8a0d6240b580ea61359e03f9e73e",
     "hosted_module_pair_linked": true,
     "standalone_desktop_observed": true,
     "standalone_desktop_scope": "Direct GRUB/XNU, DP361 TCG, development PID1, serial software display, scripted XCB input. Not a Fusion or Hosted boot.",
-    "desktop_screenshot": "docs/evidence/screenshots/dp361-darwin-desktop-file-read.png"
+    "desktop_screenshot": "docs/evidence/screenshots/dp361-darwin-desktop-file-read.png",
+    "previous_system_integration": {
+      "scope": "R95 historical image/build, not the R110 runtime",
+      "kernel": {
+        "version": "8020.140.41",
+        "source_commit": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+        "sha256": "455f97d361b4e07b41da6701fd3d7667db2009ed69c6354798b3db9e502e359d",
+        "objects": 1118,
+        "retained_objects": 1112,
+        "bytes": 22861504,
+        "external_names": 23340,
+        "undefined_symbols": 0,
+        "scope": "system-integration shared Monterey Mach-O, not executed. Standalone DP361 kernel has separate identity."
+      },
+      "linux_tree": "aec5bd541b7ba86de59b885fbf063f62f02ccbfd",
+      "withheld_provider_exports": 11,
+      "report": "research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md"
+    },
+    "fusion_runtime": {
+      "status": "HOLD_INIT_PMAP_PUBLICATION",
+      "through_result": 111,
+      "environment": "private GRUB/KVM",
+      "provider_tree_sha256": "02e38dd23416bce5494724b08f0f4a6145098393931df75cdaaf3eea90d11e0b",
+      "module_sha256": "fc46c796e134cb9cc085bf3251b99cae837d1d676a17f8405d951fab25ac7d05",
+      "iso_sha256": "c0092ba2e27702a9b115c091ffddc7cdc36bd10d55695c20c88e6d2b15f9c78d",
+      "observed_xnu_startup": true,
+      "seal_observed": true,
+      "darwin_root_observed": true,
+      "pid1_observed": false,
+      "pty_observed": false,
+      "desktop_observed": false,
+      "production_direct": "HOLD",
+      "candidate_ready": false,
+      "init_loader_attempt_observed": true,
+      "previous_maps_stop_absent": true,
+      "cpl3_observed": false,
+      "first_stop": {
+        "opcode": "XNUPMAP1",
+        "sequence": 78382,
+        "revision": 6856,
+        "errno": "EACCES"
+      }
+    },
+    "previous_late_startup": {
+      "report": "research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md",
+      "kernel": {
+        "version": "8020.140.41",
+        "source_commit": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+        "sha256": "d61f3015493f3c9d08f85308986092c7b8557e579efc9b2ffd9ee51a0f422084",
+        "objects": 1118,
+        "retained_objects": 1073,
+        "bytes": 19330568,
+        "external_names": 23339,
+        "undefined_symbols": 0,
+        "scope": "R110 observed Fusion Mach-O; retained_objects counts slots identified as R94 in the ordered manifest, not a comparison with R109. Standalone DP361 kernel has separate identity."
+      },
+      "scope": "Historical R110 observation; superseded as the current frontier."
+    }
   }
 }

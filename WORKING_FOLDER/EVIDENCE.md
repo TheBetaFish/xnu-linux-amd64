@@ -17,3 +17,11 @@ Use templates/RESULT.md and templates/HANDOFF.md. These are documentation aids, 
 ## DP361 desktop evidence
 
 R94: standalone GRUB/XNU, two TCG models, owned PID 1, independent PTYs and two windows. Saved raw guest records reconstruct fourteen identical-scope frames. R95 is a separate Linux image, not a boot observation. [Report](../research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md).
+
+## DP361 Fusion startup evidence
+
+Separate a build, pre-entry resource failure, guest startup fault, offline regression and an actual functional result. Record the first observed failure and exact image; a later QEMU exit does not identify the first stop. The [R105-R110 report](../research/2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md) also distinguishes a plausible producer from an observed one.
+
+## From root mount to process execution
+
+Verify the mounted filesystem and the actual init loader separately from the first user instruction. Retain the exact image and final run manifest. A new failure after a real milestone is not a completed boot; a suspected producer is not an observed call stack. [Case study](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md).

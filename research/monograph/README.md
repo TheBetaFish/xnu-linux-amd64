@@ -1,6 +1,6 @@
 # Research monograph
 
-The chapters below follow the decisions and failures in journal order. The dated reports record later changes to the shared XNU kernel. For the current candidate, use [December 12 Darwin desktop](../2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) and [Current Status](../../README.md#current-status). The [December 10 build](../2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md) has its own standalone observation.
+The chapters below follow the decisions and failures in journal order. The dated reports record later changes to the shared XNU kernel. For the current candidate, use [December 14 Fusion root and init loader](../2026-12/dp361-interim/reports/2026-12-14-fusion-darwin-root-and-init-loader.md) and [Current Status](../../README.md#current-status). The [December 10 build](../2026-12/dp361-interim/reports/2026-12-10-first-complete-shared-monterey-build.md) has its own standalone observation.
 
 ## DP361 interim update (December 5, 2026)
 
@@ -181,3 +181,7 @@ After years of Unix teaching us to love terminals, we finally have one of our ow
 <p align="center">
   <a href="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&amp;hosted_button_id=AEXH39XRNHZQ2&amp;currency_code=EUR"><img src="https://img.shields.io/badge/PayPal-donate-0070BA?logo=paypal&amp;logoColor=white" alt="Donate via PayPal"></a>
 </p>
+
+### December 13, 2026: The kernel on the other side of the interface
+
+The standalone desktop provides a known Darwin workload. The private Fusion runs bring the shared kernel to a narrower memory-publication disagreement. A rejected mapping is evidence that a contract is enforced, not evidence of a finished boot. [Read the engineering report](../2026-12/dp361-interim/reports/2026-12-13-fusion-late-monterey-startup.md).

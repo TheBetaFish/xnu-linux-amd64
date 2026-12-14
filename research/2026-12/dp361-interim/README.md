@@ -6,7 +6,7 @@ DP361 is our kernel baseline for the hosted desktop; QEMU provides isolated kern
 
 The dated measurements on this page use the December 5 kernel. For the accepted execution-root baseline, see the [current qualification matrix](../../../docs/qualification-matrix.md#current-status). The [December 11 shared Monterey component report](reports/2026-12-11-shared-monterey-component-verification.md) records the earlier loader and userspace work.
 
-The latest [Darwin terminal and two-window desktop report](reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) records actual standalone execution, the owner screenshot, R93 ENTRY refusals and the R95 owner build. The [previous BSP boundary report](reports/2026-12-12-monterey-bsp-execution-boundary.md) retains its original scope.
+The [Darwin terminal and two-window desktop report](reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) records actual standalone execution, the owner screenshot, R93 ENTRY refusals and the R95 owner build. The [previous BSP boundary report](reports/2026-12-12-monterey-bsp-execution-boundary.md) retains its original scope.
 
 ## One kernel, two machines
 
@@ -97,4 +97,10 @@ This page is the baseline and index, not a replacement for the older DP chronolo
 
 - [December 12, 2026: Monterey, the last eleven imports, R91-R92](reports/2026-12-12-monterey-bsp-execution-boundary.md). Actual image builds, negative MODPOST and linked return verification; no runtime milestone.
 
-- [December 12: Darwin terminal and two-window desktop, R93-R95](reports/2026-12-12-darwin-terminal-and-two-window-desktop.md). Standalone GRUB/XNU, not dual-kernel boot.
+- [December 12: Darwin terminal and two-window desktop, R93-R95](reports/2026-12-12-darwin-terminal-and-two-window-desktop.md).
+
+  Standalone GRUB/XNU, not dual-kernel boot.
+
+- [December 13: Fusion reaches late Monterey startup, R105-R110](reports/2026-12-13-fusion-late-monterey-startup.md).
+
+- [December 14: Fusion mounts Darwin root and reaches the first init program](reports/2026-12-14-fusion-darwin-root-and-init-loader.md). Unnumbered functional continuation after R111; no completed Fusion userspace.
