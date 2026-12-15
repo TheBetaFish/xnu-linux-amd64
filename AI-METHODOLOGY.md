@@ -33,6 +33,20 @@ This is a human-directed engineering experiment, not a claim of an autonomous te
 
 On December 11 the maintainer directed two connected Monterey implementation packages using the OpenAI Codex/Astra role and parallel agents. Review questions arrived while implementation was still in progress: preserve vendor-neutral discovery, check every alias of late-constant pages, and prevent late service completion from crossing an instance generation. The recorded implementation and tests addressed those questions before handoff. A separate GPT-6.2 review checked artifact identity, scope and the unresolved export policy. This was not autonomous development or independent confirmation of every model-generated assertion. Six participating agents are recorded in the implementation handoff; no claim about internal model architecture or productivity equivalence follows. A reproduced negative MODPOST is as much part of the engineering record as a successful link. [Case study](research/2026-12/dp361-interim/reports/2026-12-11-monterey-bsp-clock-and-vm-integration.md).
 
+## A small correction about 250 million tokens
+
+On December 15, I told everyone in [the AFK thread](https://github.com/AFK-surf/xnulinux/issues/10#issuecomment-7729965731) that I’d used 250 million tokens. I even wrote it out in words, just in case anybody thought it was a typo.
+
+Then I checked the counter.
+
+![My account statistics on December 15, 2026, showing 2.7 billion lifetime tokens and 1.2 billion peak tokens](docs/assets/ai-lifetime-tokens-2026-12-15.webp)
+
+I should probably have done that in the other order. :)
+
+That’s **2.7 billion lifetime tokens** on this account. I have no separate count for XNULINUX. Then there’s all the work I’ve done with Claude and Grok. Millions and millions more tokens.
+
+Meanwhile, Clang couldn’t find `kext-config.h`. Our packaging script had put it in `i0` and told Clang to look in `i1`.
+
 ## A personal thank-you
 
 My thanks to Sam Altman, CEO of OpenAI, and the team behind ChatGPT. Sam strikes me as a good guy, and I have a lot of respect for what they have made possible for independent developers working on ordinary PCs. ChatGPT has made a real difference to this project. The machine still gets the last word, of course.
