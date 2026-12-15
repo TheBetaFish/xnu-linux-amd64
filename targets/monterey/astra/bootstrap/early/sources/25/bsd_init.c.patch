@@ -1,0 +1,47 @@
+--- a/xnu/bsd/kern/bsd_init.c
++++ b/xnu/bsd/kern/bsd_init.c
+@@ -469,6 +469,36 @@
+  * of the tro_ucred field so that the uthread structure can be
+  * used like any other.
+  */
++/* Standalone fixture-only VFS probe. No user-mode execution claim. */
++unsigned char xnul_file_read_bytes[64];
++int xnul_file_read_resid, xnul_file_missing_result;
++__attribute__((noinline)) int
++xnul_file_read_probe(void)
++{
++	vfs_context_t ctx = vfs_context_kernel();
++	vnode_t vp = NULL;
++	int err = vnode_lookup("/probe.txt", VNODE_LOOKUP_NOFOLLOW, &vp, ctx);
++	if (err) return err;
++	if (!vnode_isreg(vp)) {
++		vnode_put(vp);
++		return EINVAL;
++	}
++	memset(xnul_file_read_bytes, 0xa5, sizeof(xnul_file_read_bytes));
++	int resid = sizeof(xnul_file_read_bytes);
++	err = vn_rdwr(UIO_READ, vp, (caddr_t)xnul_file_read_bytes,
++	    sizeof(xnul_file_read_bytes), 0, UIO_SYSSPACE, 0,
++	    vfs_context_ucred(ctx), &resid, kernproc);
++	xnul_file_read_resid = resid;
++	vnode_put(vp);
++	if (err) return err;
++	if (resid != 25) return EIO;
++	vp = NULL;
++	err = vnode_lookup("/xnul-nonexistent-fixture", VNODE_LOOKUP_NOFOLLOW, &vp, ctx);
++	xnul_file_missing_result = err;
++	if (!err) vnode_put(vp);
++	return err == ENOENT ? 0 : EIO;
++}
++
+ void
+ bsd_init(void)
+ {
+@@ -883,6 +913,7 @@
+ 	set_rootvnode(init_rootvnode);
+ 	lck_rw_unlock_exclusive(&rootvnode_rw_lock);
+ 	init_rootvnode = NULLVP;  /* use rootvnode after this point */
++	if (xnul_file_read_probe()) panic("XNUL file read probe failed");
+ 
+ 
+ 	if (!bsd_rooted_ramdisk()) {

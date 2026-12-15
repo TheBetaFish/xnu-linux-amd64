@@ -1,0 +1,38 @@
+--- a/iokit/Kernel/IOFilterInterruptEventSource.cpp
++++ b/iokit/Kernel/IOFilterInterruptEventSource.cpp
+@@ -130,6 +130,16 @@
+ }
+ 
+ 
++// Legacy init takes a Filter token; block invocation uses the tagged block member.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++static inline IOFilterInterruptEventSource::Filter filterBlockStorage(IOFilterInterruptEventSource::FilterBlock block)
++{
++	return (IOFilterInterruptEventSource::Filter) block;
++}
++#pragma clang diagnostic pop
++
+ OSSharedPtr<IOFilterInterruptEventSource>
+ IOFilterInterruptEventSource
+ ::filterInterruptEventSource(OSObject *inOwner,
+@@ -139,6 +149,9 @@
+     FilterBlock inFilterAction)
+ {
+ 	OSSharedPtr<IOFilterInterruptEventSource> me = OSMakeShared<IOFilterInterruptEventSource>();
++	if (!me) {
++		return nullptr;
++	}
+ 
+ 	FilterBlock filter = Block_copy(inFilterAction);
+ 	if (!filter) {
+@@ -146,7 +159,7 @@
+ 	}
+ 
+ 	if (me
+-	    && !me->init(inOwner, (Action) NULL, (Filter) filter, inProvider, inIntIndex)) {
++	    && !me->init(inOwner, (Action) NULL, filterBlockStorage(filter), inProvider, inIntIndex)) {
+ 		Block_release(filter);
+ 		return nullptr;
+ 	}

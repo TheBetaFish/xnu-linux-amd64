@@ -1,0 +1,16 @@
+--- a/iokit/KernelConfigTables.cpp
++++ b/iokit/KernelConfigTables.cpp
+@@ -34,6 +34,13 @@
+ 
+ const char * gIOKernelConfigTables =
+     "("
++#if defined(__x86_64__)
++    "   {"
++    "     'IOClass'         = XNULegacyPlatform;"
++    "     'IOProviderClass' = IOPlatformExpertDevice;"
++    "     'IOProbeScore'    = 1000:32;"
++    "   },"
++#endif
+     "   {"
+     "     'IOClass'         = IOPanicPlatform;"
+     "     'IOProviderClass' = IOPlatformExpertDevice;"

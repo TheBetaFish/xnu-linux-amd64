@@ -1,0 +1,162 @@
+--- a/linux-overlay/arch/x86/kernel/fki_cpu.c
++++ b/linux-overlay/arch/x86/kernel/fki_cpu.c
+@@ -1002,7 +1002,9 @@
+ 		    !seal_translation(prev, base + pa, pa, sealing) ||
+ 		    !seal_translation(next, direct + pa, pa, false) ||
+ 		    !seal_translation(next, base + pa, pa, false))
+-			return -EACCES;
++			return view_denied("seal", "alias", pa >= next->loan_pa &&
++					   pa - next->loan_pa < next->loan_bytes ?
++					   pa - next->loan_pa : ~0UL, PAGE_SIZE, 0, 0, 0, 0);
+ 		cond_resched();
+ 	}
+ 	return 0;
+@@ -1066,9 +1068,16 @@
+  */
+ #define MONTEREY_DBLMAP_SLOT (494 - 1)
+ 
++/* view_denied() offsets are loan-relative; ~0UL when outside the loan. */
++static unsigned long import_off(const struct fki_view_import *in, unsigned long pa)
++{
++	return pa >= in->leaf_pa && pa - in->leaf_pa < in->leaf_bytes ? pa - in->leaf_pa : ~0UL;
++}
++
+ static int check_task_roots(const struct fki_view_import *in, const unsigned long *root)
+ {
+ 	unsigned long *user, *idle;
++	bool shape = false;
+ 	int i, rc;
+ 
+ 	user = kmalloc(PAGE_SIZE, GFP_KERNEL);
+@@ -1081,13 +1090,18 @@
+ 		rc = copy_import_table(in, in->idle_index, idle);
+ 	if (rc)
+ 		goto out;
++	/* Copy failures above report their own reason. From here on the
++	 * slot names the first mismatch; PTRS_PER_PTE means the whole table. */
+ 	rc = -EACCES;
++	shape = true;
++	i = MONTEREY_DBLMAP_SLOT;
+ 	if (!(idle[MONTEREY_DBLMAP_SLOT] & _PAGE_PRESENT))
+ 		goto out;
+ 	/* The CPL3 member is imported from the same user PML4. Its source
+ 	 * upper half holds exactly the doublemap, which the Linux copy
+ 	 * drops: every CPL3 exit lands in Linux, never in __HIB. */
+ 	if (in->user_root) {
++		i = PTRS_PER_PTE;
+ 		if (memcmp(user, root, PAGE_SIZE))
+ 			goto out;
+ 		for (i = PTRS_PER_PTE / 2; i < PTRS_PER_PTE; i++)
+@@ -1107,6 +1121,10 @@
+ 	}
+ 	rc = 0;
+ out:
++	if (shape && rc)
++		view_denied("task", in->user_root ? "user-root" : "kernel-root",
++			    import_off(in, in->table_pa + PFN_PHYS(in->root_index)), PAGE_SIZE,
++			    4, i, 0, 0);
+ 	kfree(idle);
+ 	kfree(user);
+ 	return rc;
+@@ -1128,11 +1146,12 @@
+ 	u8 rights = FKI_USER_DATA;
+ 
+ 	if (pa < in->table_pa || !(access & _PAGE_USER))
+-		return -EACCES;
++		return view_denied("task", pa < in->table_pa ? "user-range" : "user-supervisor",
++				   import_off(in, pa), size, 1, 0, access, 0);
+ 	index = PHYS_PFN(pa - in->table_pa);
+ 	if (index < in->first_dynamic || index >= in->nr_pages ||
+ 	    pages > in->nr_pages - index)
+-		return -EACCES;
++		return view_denied("task", "user-range", import_off(in, pa), size, 1, 0, access, 0);
+ 	if (access & _PAGE_RW)
+ 		rights |= FKI_USER_WRITE;
+ 	if (!(access & _PAGE_NX))
+@@ -1144,7 +1163,10 @@
+ 		    (old && !(old & FKI_USER_DATA)) ||
+ 		    (((old | rights) & (FKI_USER_WRITE | FKI_USER_EXEC)) ==
+ 		     (FKI_USER_WRITE | FKI_USER_EXEC)))
+-			return -EACCES;
++			return view_denied("task", !in->owned || in->owned[index] != FKI_VM_ALLOCATED ?
++					   "user-owner" : old && !(old & FKI_USER_DATA) ? "user-role" :
++					   "user-wx", import_off(in, in->table_pa + PFN_PHYS(index)),
++					   PAGE_SIZE, 1, 0, access, old);
+ 		levels[index++] = old | rights;
+ 	}
+ 	return 0;
+@@ -1225,7 +1247,8 @@
+ 		}
+ 		/* A lower-half tag cannot override a supervisor ancestor. */
+ 		if (u && !(access & _PAGE_USER))
+-			return -EACCES;
++			return view_denied("task", "user-ancestor", ~0UL, 0, level, i,
++					   e & FKI_DIAG_BITS, inherited);
+ 		if (level == 4 && ((e & _PAGE_PSE) ||
+ 				   (in->loan && i < PTRS_PER_PTE / 2 && !in->user_half)))
+ 			return -EINVAL;
+@@ -1288,7 +1311,9 @@
+ 		 * Reject sharing here before adding Linux transition mappings. */
+ 		if (u && (child < in->first_dynamic || !in->owned ||
+ 			  in->owned[child] != FKI_VM_ALLOCATED))
+-			return -EACCES;
++			return view_denied("task", child < in->first_dynamic ? "user-table-range" :
++					   "user-table-owner", import_off(in, pa), PAGE_SIZE,
++					   level, i, e & FKI_DIAG_BITS, 0);
+ 		if (child == in->root_index)
+ 			return -EINVAL;
+ 		if (levels[child]) {
+@@ -1335,7 +1360,7 @@
+ 		return -EINVAL;
+ 	if (in->user_half && (!in->owned || in->owned[in->root_index] != FKI_VM_ALLOCATED ||
+ 			      in->owned[in->user_index] != FKI_VM_ALLOCATED))
+-		return -EACCES;
++		return view_denied("task", "root-owner", ~0UL, PAGE_SIZE, 4, 0, 0, 0);
+ 	if (in->user_root && !in->user_half)
+ 		return -EINVAL;
+ 	if (in->loan) {
+@@ -1414,6 +1439,16 @@
+  * data in the other, and never user-writable in one and user-executable
+  * in the other. Levels 1..4 are table roles; FKI_USER_* are data roles.
+  */
++/* The role arrays are indexed from table_pa, not from the loan: name the
++ * basis instead of passing an index as a loan offset to view_denied(). */
++static noinline int pair_denied(const char *reason, unsigned long index, u8 kernel, u8 user)
++{
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++		pr_info("fki: view rejected stage=pair reason=%s table_index=%#lx kernel_role=%#x user_role=%#x\n",
++			reason, index, kernel, user);
++	return -EACCES;
++}
++
+ int fki_view_pair_levels(const u8 *kernel, const u8 *user, unsigned long nr_pages)
+ {
+ 	unsigned long i;
+@@ -1425,13 +1460,13 @@
+ 		bool ta = a && !(a & FKI_USER_DATA), tb = b && !(b & FKI_USER_DATA);
+ 
+ 		if (((a | b) & FKI_USER_DATA) && a != b)
+-			return -EACCES;
++			return pair_denied("data-role", i, a, b);
+ 		if (!a || !b)
+ 			continue;
+ 		if (ta != tb || (ta && a != b) ||
+ 		    (((a | b) & (FKI_USER_WRITE | FKI_USER_EXEC)) ==
+ 		     (FKI_USER_WRITE | FKI_USER_EXEC)))
+-			return -EACCES;
++			return pair_denied(ta != tb || (ta && a != b) ? "table-role" : "wx", i, a, b);
+ 		if (!(i & 4095))
+ 			cond_resched();
+ 	}
+--- a/linux-overlay/arch/x86/mm/xnufusion_mm.c
++++ b/linux-overlay/arch/x86/mm/xnufusion_mm.c
+@@ -766,6 +766,9 @@
+ 		goto unlock;
+ 	}
+ 	if (user_pa && (!b->seal.end || root_pa < b->idle_end || user_pa < b->idle_end)) {
++		if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++			pr_info("fki: view rejected stage=task reason=%s\n",
++				!b->seal.end ? "unsealed" : "root-below-idle");
+ 		rc = -EACCES;
+ 		goto unlock;
+ 	}

@@ -1,0 +1,23 @@
+[
+  {
+    "index": 2957,
+    "path": "generator-recipes/final-project-inputs/2957/wire.h",
+    "sha256": "4da725d4445454f1a3ad40786c43ac06d8a036a1e2aa4213d4a462216721fe5b",
+    "kind": "archival_project_source_identity",
+    "proof": "research/m2/iig-project-headers-937/PLAN.json"
+  },
+  {
+    "index": 2967,
+    "path": "generator-recipes/final-project-inputs/2967/reply-reuse.h",
+    "sha256": "8c42a465e12c1fad3c8a20c9766a104c96c84e92c72138275dbe0a52ec82b17e",
+    "kind": "archival_project_source_identity",
+    "proof": "research/m2/iig-project-headers-937/PLAN.json"
+  },
+  {
+    "index": 3444,
+    "path": "generator-recipes/final-project-inputs/3444/config.h",
+    "sha256": "ddf22480a5c889a4b85ca3d49d49e044998a3ea8372732f4992fb367a5fcf2a7",
+    "kind": "archival_project_source_identity",
+    "proof": "research/m2/mbed-origin-892/RESULT.json"
+  }
+]

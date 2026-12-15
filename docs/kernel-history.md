@@ -1,5 +1,7 @@
 # Experimental kernel image history
 
+Open the [source index for these 25 experiments](../targets/monterey/astra/bootstrap/early/README.md) for link commands, ordered inputs, deltas and known gaps. The [later kernel profiles](../targets/monterey/astra/HISTORY.md) cover the standalone terminal, Fusion and Recovery.
+
 All entries are research images, not releases. The source baseline is XNU 8020.140.41. Later diagnostic branches do not necessarily inherit every feature of earlier images.
 
 | Image | Checkpoint | Purpose | Inputs |

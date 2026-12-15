@@ -1,0 +1,15 @@
+{
+  "headers": [],
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "scope": "Historical diagnostic format corrections only; source identity, no IPC runtime or security qualification.",
+  "units": [
+    {
+      "expected_source_sha256": "6a40b941d4057f9ef0496ffbe35bb7a9fb744d72ec315d9b41e016634ca49c3e",
+      "index": "961",
+      "original_sha256": "c0d44895b9f56feccfa21d9727eb5227b1639c22704d15d9ed6f96dc5238b760",
+      "patch": "--- /workspace/research/m1/xnu/iokit/Kernel/IOUserClient.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/knote-abi-01/IOUserClient.cpo/IOUserClient.cpp\n@@ -989,7 +989,7 @@\n \n \t\tif ((KERN_SUCCESS != kr) && !ipcLogged) {\n \t\t\tipcLogged = true;\n-\t\t\tIOLog(\"%s: kernel_mach_msg_send (0x%x)\\n\", __PRETTY_FUNCTION__, kr );\n+\t\t\tIOLog(\"%s: kernel_mach_msg_send (0x%x)\\n\", __PRETTY_FUNCTION__, static_cast<unsigned int>(kr) );\n \t\t}\n \t}\n \n@@ -1190,7 +1190,7 @@\n \n \tif ((KERN_SUCCESS != kr) && !ipcLogged) {\n \t\tipcLogged = true;\n-\t\tIOLog(\"%s: kernel_mach_msg_send (0x%x)\\n\", __PRETTY_FUNCTION__, kr );\n+\t\tIOLog(\"%s: kernel_mach_msg_send (0x%x)\\n\", __PRETTY_FUNCTION__, static_cast<unsigned int>(kr) );\n \t}\n \n \treturn kIOReturnSuccess;\n@@ -2250,7 +2250,7 @@\n \t}\n \tif ((KERN_SUCCESS != kr) && (MACH_SEND_TIMED_OUT != kr) && !(kIOUCAsyncErrorLoggedFlag & reference[0])) {\n \t\treference[0] |= kIOUCAsyncErrorLoggedFlag;\n-\t\tIOLog(\"%s: mach_msg_send_from_kernel_proper(0x%x)\\n\", __PRETTY_FUNCTION__, kr );\n+\t\tIOLog(\"%s: mach_msg_send_from_kernel_proper(0x%x)\\n\", __PRETTY_FUNCTION__, static_cast<unsigned int>(kr) );\n \t}\n \treturn kr;\n }\n",
+      "patch_sha256": "513d203617d3d048538475c328093d7d20a3d458b9a8c75cdfdab9143571122c",
+      "source": "iokit/Kernel/IOUserClient.cpp"
+    }
+  ]
+}

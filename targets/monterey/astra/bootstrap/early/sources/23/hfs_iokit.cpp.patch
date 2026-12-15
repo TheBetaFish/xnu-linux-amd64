@@ -1,0 +1,82 @@
+--- a/hfs/core/hfs_iokit.cpp
++++ b/hfs/core/hfs_iokit.cpp
+@@ -47,31 +47,17 @@
+ bool hfs_corruption_panics = true;
+ #endif
+ 
+-class com_apple_filesystems_hfs : public IOService {
+-    OSDeclareDefaultStructors(com_apple_filesystems_hfs)
+-
+-public:
+-
+-	bool start(IOService *provider) override;
+-	void stop(IOService *provider) override;
+-
+-protected:
+-	vfstable_t vfs_handle;
+-};
+-
+-#define super IOService
+-OSDefineMetaClassAndStructors(com_apple_filesystems_hfs, IOService)
+-
+ extern struct vnodeopv_desc hfs_vnodeop_opv_desc;
+ extern struct vnodeopv_desc hfs_specop_opv_desc;
+ extern struct vnodeopv_desc hfs_fifoop_opv_desc;
+ extern struct vfsops hfs_vfsops;
+ 
+-bool com_apple_filesystems_hfs::start(IOService *provider)
++extern "C" void hfs_converterinit(void);
++static vfstable_t vfs_handle;
++extern "C" __attribute__((noinline)) int xnul_hfs_static_register(void)
+ {
+-	if (!super::start(provider))
+-		return false;
+-
++	if (vfs_handle) return EALREADY;
++	hfs_converterinit();
+ #ifndef panic_on_assert
+ 	panic_on_assert = PE_i_can_has_kernel_configuration() & kPEICanHasAssertions;
+ #endif
+@@ -110,7 +96,7 @@
+ 	if (ret) {
+ 		printf("hfs: vfs_fsadd failed: %d!\n", ret);
+ 		vfs_handle = NULL;
+-		return false;
++		return ret;
+ 	}
+ 
+ 	hfs_init_zones();
+@@ -129,18 +115,7 @@
+ 		}
+ 	}
+ 
+-	return true;
+-}
+-
+-void com_apple_filesystems_hfs::stop(IOService *provider)
+-{
+-	if (vfs_handle) {
+-		vfs_fsremove(vfs_handle);
+-		hfs_sysctl_unregister();
+-		vfs_handle = NULL;
+-	}
+-
+-	super::stop(provider);
++	return 0;
+ }
+ 
+ int hfs_is_ejectable(const char *cdev_name)
+@@ -257,6 +232,7 @@
+ }
+ 
+ // Interface with AKS
++#if CONFIG_PROTECT
+ 
+ static aks_file_system_key_services_t *
+ key_services(void)
+@@ -312,3 +288,5 @@
+ 		return ENXIO;
+ 	return ks->backup_key(access, wrapped_key_in, wrapped_key_out);
+ }
++
++#endif /* CONFIG_PROTECT */

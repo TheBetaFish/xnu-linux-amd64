@@ -1,0 +1,173 @@
+--- a/iokit/Kernel/IOUserServer.cpp
++++ b/iokit/Kernel/IOUserServer.cpp
+@@ -80,7 +80,17 @@
+ 
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ 
++__startup_func
++static void typed_kernel_startup_tunable_init(const void *arg)
++{
++	kernel_startup_tunable_init(static_cast<const struct startup_tunable_spec *>(arg));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ TUNABLE(SInt64, gIODKDebug, "dk", kIODKEnable);
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ 
+ static OSString       * gIOSystemStateSleepDescriptionKey;
+ static const OSSymbol * gIOSystemStateSleepDescriptionReasonKey;
+@@ -2273,7 +2283,7 @@
+ 		ret = us->rpc(rpc);
+ 		if (kIOReturnSuccess != ret) {
+ 			if (kIODKLogIPC & gIODKDebug) {
+-				DKLOG("OSMetaClassBase::Invoke user 0x%x\n", ret);
++				DKLOG("OSMetaClassBase::Invoke user 0x%x\n", static_cast<unsigned int>(ret));
+ 			}
+ 		}
+ 	} else {
+@@ -2893,7 +2903,7 @@
+ 	if (OSObject_Instantiate_ID == message->msgid) {
+ 		ret = objectInstantiate(obj, rpc, message);
+ 		if (kIOReturnSuccess != ret) {
+-			DKLOG("%s: instantiate failed 0x%x\n", obj->getMetaClass()->getClassName(), ret);
++			DKLOG("%s: instantiate failed 0x%x\n", obj->getMetaClass()->getClassName(), static_cast<unsigned int>(ret));
+ 		}
+ 	} else {
+ 		if (kIODKLogIPC & gIODKDebug) {
+@@ -2901,7 +2911,7 @@
+ 		}
+ 		ret = obj->Dispatch(rpc);
+ 		if (kIODKLogIPC & gIODKDebug) {
+-			DKLOG("%s::Dispatch kernel 0x%qx result 0x%x\n", obj->getMetaClass()->getClassName(), message->msgid, ret);
++			DKLOG("%s::Dispatch kernel 0x%qx result 0x%x\n", obj->getMetaClass()->getClassName(), message->msgid, static_cast<unsigned int>(ret));
+ 		}
+ 	}
+ 
+@@ -2996,7 +3006,7 @@
+ 
+ 	if (msgin->msgh.msgh_size < (sizeof(IORPCMessageMach) + sizeof(IORPCMessage))) {
+ 		if (kIODKLogIPC & gIODKDebug) {
+-			DKLOG("UEXT notify %o\n", msgin->msgh.msgh_id);
++			DKLOG("UEXT notify %o\n", static_cast<unsigned int>(msgin->msgh.msgh_id));
+ 		}
+ 		return KERN_NOT_SUPPORTED;
+ 	}
+@@ -3014,7 +3024,7 @@
+ 	ret = copyInObjects(msgin, message, msgin->msgh.msgh_size, true, false);
+ 	if (kIOReturnSuccess != ret) {
+ 		if (kIODKLogIPC & gIODKDebug) {
+-			DKLOG("UEXT copyin(0x%x) %x\n", ret, msgin->msgh.msgh_id);
++			DKLOG("UEXT copyin(0x%x) %x\n", static_cast<unsigned int>(ret), static_cast<unsigned int>(msgin->msgh.msgh_id));
+ 		}
+ 		return KERN_NOT_SUPPORTED;
+ 	}
+@@ -3217,7 +3227,7 @@
+ 		}
+ 		ret = object->Dispatch(rpc);
+ 		if (kIODKLogIPC & gIODKDebug) {
+-			DKLOG("%s::Dispatch(trap) kernel 0x%qx 0x%x\n", object->getMetaClass()->getClassName(), message->msgid, ret);
++			DKLOG("%s::Dispatch(trap) kernel 0x%qx 0x%x\n", object->getMetaClass()->getClassName(), message->msgid, static_cast<unsigned int>(ret));
+ 		}
+ 		OSSafeReleaseNULL(objectArg1);
+ 
+@@ -3332,7 +3342,7 @@
+ 
+ 	if (MACH_MSG_SUCCESS != ret) {
+ 		if (kIODKLogIPC & gIODKDebug) {
+-			DKLOG("mach_msg() failed 0x%x\n", ret);
++			DKLOG("mach_msg() failed 0x%x\n", static_cast<unsigned int>(ret));
+ 		}
+ 		if (!message_moved) {
+ 			// release ports
+@@ -3361,7 +3371,7 @@
+ 				ret = copyInObjects(mach, message, replySize, !isError, true);
+ 				if (kIOReturnSuccess != ret) {
+ 					if (kIODKLogIPC & gIODKDebug) {
+-						DKLOG("rpc copyin(0x%x) %x\n", ret, mach->msgh.msgh_id);
++						DKLOG("rpc copyin(0x%x) %x\n", static_cast<unsigned int>(ret), static_cast<unsigned int>(mach->msgh.msgh_id));
+ 					}
+ 					return KERN_NOT_SUPPORTED;
+ 				}
+@@ -3944,7 +3954,7 @@
+ 	}
+ 
+ 	if (kIODKLogSetup & gIODKDebug) {
+-		DKLOG("%s::registerClass %s, %d, %d\n", getName(), desc->name, desc->queueNamesSize, desc->methodNamesSize);
++		DKLOG("%s::registerClass %s, %u, %u\n", getName(), desc->name, desc->queueNamesSize, desc->methodNamesSize);
+ 	}
+ 
+ 	if (desc->descriptionSize != size) {
+@@ -4199,7 +4209,7 @@
+ 		if (ok) {
+ 			ret = LoadModule(execPath);
+ 			if (kIODKLogSetup & gIODKDebug) {
+-				DKLOG("%s::LoadModule 0x%x %s\n", getName(), ret, execPath);
++				DKLOG("%s::LoadModule 0x%x %s\n", getName(), static_cast<unsigned int>(ret), execPath);
+ 			}
+ 		}
+ 	}
+@@ -4328,7 +4338,7 @@
+ IOUserServer::setPowerState(unsigned long state, IOService * service)
+ {
+ 	if (kIODKLogPM & gIODKDebug) {
+-		DKLOG(DKS "::setPowerState(%ld) %d\n", DKN(service), state, fSystemPowerAck);
++		DKLOG(DKS "::setPowerState(%lu) %d\n", DKN(service), state, fSystemPowerAck);
+ 	}
+ 	return kIOPMAckImplied;
+ }
+@@ -4354,7 +4364,7 @@
+ 
+ 	if (sendIt) {
+ 		if (kIODKLogPM & gIODKDebug) {
+-			DKLOG(DKS "::serviceSetPowerState(%ld) %d\n", DKN(service), state, fSystemPowerAck);
++			DKLOG(DKS "::serviceSetPowerState(%lu) %d\n", DKN(service), state, fSystemPowerAck);
+ 		}
+ 		ret = service->SetPowerState((uint32_t) flags);
+ 		if (kIOReturnSuccess == ret) {
+@@ -4403,7 +4413,7 @@
+ 		});
+ 	}
+ 	if (kIODKLogPM & gIODKDebug) {
+-		DKLOG(DKS "::powerStateDidChangeTo(%ld) %d, %d\n", DKN(service), state, allPowerStates, fSystemPowerAck);
++		DKLOG(DKS "::powerStateDidChangeTo(%lu) %d, %d\n", DKN(service), state, allPowerStates, fSystemPowerAck);
+ 	}
+ 	if (!allPowerStates && (pmAck = fSystemPowerAck)) {
+ 		fSystemPowerAck = false;
+@@ -4423,7 +4433,7 @@
+ 	uint32_t powerFlags)
+ {
+ 	if (kIODKLogPM & gIODKDebug) {
+-		DKLOG(DKS "::SetPowerState(%d), %d\n", DKN(this), powerFlags, reserved->uvars->willPower);
++		DKLOG(DKS "::SetPowerState(%u), %d\n", DKN(this), powerFlags, reserved->uvars->willPower);
+ 	}
+ 	if (reserved->uvars
+ 	    && reserved->uvars->userServer
+@@ -4793,7 +4803,7 @@
+ 				nextService = (IOService *) obj;
+ 				if (-1U != nextService->reserved->uvars->powerOverride) {
+ 				        if (kIODKLogPM & gIODKDebug) {
+-				                DKLOG("changePowerStateWithOverrideTo(" DKS ", %d)\n", DKN(nextService), nextService->reserved->uvars->powerOverride);
++				                DKLOG("changePowerStateWithOverrideTo(" DKS ", %u)\n", DKN(nextService), nextService->reserved->uvars->powerOverride);
+ 					}
+ 				        nextService->changePowerStateWithOverrideTo(nextService->reserved->uvars->powerOverride, 0);
+ 				        nextService->reserved->uvars->powerOverride = -1U;
+@@ -5352,7 +5362,7 @@
+ 	ret = eventLink->SetEventlinkPort(port);
+ 	if (ret != kIOReturnSuccess) {
+ 		if (kIODKLogSetup & gIODKDebug) {
+-			DKLOG(DKS " %s SetEventlinkPort() returned %x\n", DKN(this), eventlinkNameStr->getCStringNoCopy(), ret);
++			DKLOG(DKS " %s SetEventlinkPort() returned %x\n", DKN(this), eventlinkNameStr->getCStringNoCopy(), static_cast<unsigned int>(ret));
+ 		}
+ 		goto finish;
+ 	}
+@@ -5425,7 +5435,7 @@
+ 	ret = workgroup->SetWorkGroupPort(port);
+ 	if (ret != kIOReturnSuccess) {
+ 		if (kIODKLogSetup & gIODKDebug) {
+-			DKLOG(DKS " %s SetWorkGroupPort() returned %x\n", DKN(this), workgroupNameStr->getCStringNoCopy(), ret);
++			DKLOG(DKS " %s SetWorkGroupPort() returned %x\n", DKN(this), workgroupNameStr->getCStringNoCopy(), static_cast<unsigned int>(ret));
+ 		}
+ 		goto finish;
+ 	}

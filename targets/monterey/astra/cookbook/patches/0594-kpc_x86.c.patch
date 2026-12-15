@@ -1,0 +1,22 @@
+--- a/osfmk/x86_64/kpc_x86.c
++++ b/osfmk/x86_64/kpc_x86.c
+@@ -30,6 +30,7 @@
+ #include <machine/machine_routines.h>
+ #include <kern/processor.h>
+ #include <i386/cpuid.h>
++#include "intel_perf_vendor.h"
+ #include <i386/proc_reg.h>
+ #include <i386/mp.h>
+ #include <sys/errno.h>
+@@ -564,6 +565,11 @@
+ void
+ kpc_arch_init(void)
+ {
++	if (!xnul_intel_perf_vendor()) {
++		kpc_supported = false;
++		return;
++	}
++
+ 	i386_cpu_info_t *info = cpuid_info();
+ 	uint8_t version_id = info->cpuid_arch_perf_leaf.version;
+ 	/*

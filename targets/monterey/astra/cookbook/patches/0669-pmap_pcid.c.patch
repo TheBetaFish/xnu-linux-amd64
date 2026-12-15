@@ -1,0 +1,47 @@
+--- a/osfmk/x86_64/pmap_pcid.c
++++ b/osfmk/x86_64/pmap_pcid.c
+@@ -61,6 +61,26 @@
+ static uint32_t INP_MAX = 0;
+ pcid_cdata_t pcid_data[MAX_CPUS] __attribute__((aligned(64)));
+ 
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++extern boolean_t xnul_amd_boot_pmap_feature(unsigned int,boolean_t *);
++#endif
++static boolean_t
++xnul_pmap_feature(unsigned int selector)
++{
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ boolean_t present;
++ if(xnul_amd_boot_pmap_feature(selector,&present)){
++  if(selector==0&&present)panic("AMD TCG PCID activation remains unqualified");
++  return present;
++ }
++#endif
++ switch(selector){
++ case 0: return !!(cpuid_features() & CPUID_FEATURE_PCID);
++ case 1: return !!(cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_INVPCID);
++ default: panic("Invalid pmap feature selector");
++ }
++}
++
+ void
+ pmap_pcid_configure(void)
+ {
+@@ -108,7 +128,7 @@
+ 	/* DRKTODO: assert if features haven't been discovered yet. Redundant
+ 	 * invocation of cpu_mode_init and descendants masks this for now.
+ 	 */
+-	if ((cpuid_features() & CPUID_FEATURE_PCID)) {
++	if ((xnul_pmap_feature(0u))) {
+ 		pcid_present = TRUE;
+ 	} else {
+ 		cpu_datap(ccpu)->cpu_pmap_pcid_enabled = FALSE;
+@@ -122,7 +142,7 @@
+ 	}
+ 	if (pcid_present == TRUE) {
+ 		if (ccpu == 0) {
+-			if (cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_INVPCID) {
++			if (xnul_pmap_feature(1u)) {
+ 				invpcid_enabled = true;
+ 			}
+ 		}

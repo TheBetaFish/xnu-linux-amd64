@@ -1,0 +1,11 @@
+--- original.cpp
++++ reconstructed.cpp
+@@ -1098,7 +1098,7 @@
+ 			if (tmpValue == 0xFFFFFFFF) {
+ 				end_buf += snprintf(end_buf, sizeof(num_buf), "-1");
+ 			} else if (tmpValue < 1000) {
+-				end_buf += snprintf(end_buf, sizeof(num_buf), "%d", (uint32_t)tmpValue);
++				end_buf += snprintf(end_buf, sizeof(num_buf), "%u", (uint32_t)tmpValue);
+ 			} else {
+ 				end_buf += snprintf(end_buf, sizeof(num_buf), "%#x", (uint32_t)tmpValue);
+ 			}

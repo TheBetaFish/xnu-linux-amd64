@@ -1,0 +1,83 @@
+--- a/osfmk/i386/lapic_native.c
++++ b/osfmk/i386/lapic_native.c
+@@ -363,6 +363,17 @@
+ #endif
+ }
+ 
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++static boolean_t
++xnul_lapic_x2apic_available(void)
++{
++ extern boolean_t xnul_amd_boot_x2apic_present(boolean_t *);
++ boolean_t present;
++ if(xnul_amd_boot_x2apic_present(&present))return present;
++ return !!(cpuid_features() & CPUID_FEATURE_x2APIC);
++}
++#endif
++
+ void
+ lapic_init(void)
+ {
+@@ -370,9 +381,16 @@
+ 	uint32_t        hi;
+ 	boolean_t       is_boot_processor;
+ 	boolean_t       is_lapic_enabled;
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ extern boolean_t xnul_amd_native_boot_xapic_mode(uint64_t);
++ boolean_t native_xapic;
++#endif
+ 
+ 	/* Examine the local APIC state */
+ 	rdmsr(MSR_IA32_APIC_BASE, lo, hi);
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ native_xapic=xnul_amd_native_boot_xapic_mode(((uint64_t)hi<<32)|lo);
++#endif
+ 	is_boot_processor = (lo & MSR_IA32_APIC_BASE_BSP) != 0;
+ 	is_lapic_enabled  = (lo & MSR_IA32_APIC_BASE_ENABLE) != 0;
+ 	is_x2apic         = (lo & MSR_IA32_APIC_BASE_EXTENDED) != 0;
+@@ -389,7 +407,11 @@
+ 	 * If x2APIC is available and not already enabled, enable it.
+ 	 * Unless overriden by boot-arg.
+ 	 */
+-	if (!is_x2apic && (cpuid_features() & CPUID_FEATURE_x2APIC)) {
++	#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ if (!is_x2apic && !native_xapic && xnul_lapic_x2apic_available()) {
++#else
++ if (!is_x2apic && (cpuid_features() & CPUID_FEATURE_x2APIC)) {
++#endif
+ 		/*
+ 		 * If no x2apic boot-arg was set and if we're running under a VMM,
+ 		 * autoenable x2APIC mode.
+@@ -569,6 +591,16 @@
+ boolean_t
+ lapic_probe(void)
+ {
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ extern boolean_t xnul_amd_boot_apic_present(boolean_t *);
++ extern boolean_t xnul_amd_native_boot_apic_present(boolean_t *);
++ boolean_t present;
++ if(xnul_amd_native_boot_apic_present(&present) ||
++    xnul_amd_boot_apic_present(&present)){
++  return present;
++ }
++#endif
++
+ 	uint32_t        lo;
+ 	uint32_t        hi;
+ 
+@@ -673,7 +705,14 @@
+ 
+ 	if (cpu_number() == 0) {
+ 		if (!PE_parse_boot_argn("intcpumax", &lapic_max_interrupt_cpunum, sizeof(lapic_max_interrupt_cpunum))) {
+-			lapic_max_interrupt_cpunum = ((cpuid_features() & CPUID_FEATURE_HTT) ? 1 : 0);
++			#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ extern boolean_t xnul_amd_boot_htt_present(boolean_t *);
++ boolean_t htt;
++ if(xnul_amd_boot_htt_present(&htt))
++  lapic_max_interrupt_cpunum = htt ? 1 : 0;
++ else
++#endif
++ lapic_max_interrupt_cpunum = ((cpuid_features() & CPUID_FEATURE_HTT) ? 1 : 0);
+ 		}
+ 	}
+ 

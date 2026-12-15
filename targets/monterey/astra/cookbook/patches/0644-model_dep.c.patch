@@ -1,0 +1,276 @@
+--- a/osfmk/i386/AT386/model_dep.c
++++ b/osfmk/i386/AT386/model_dep.c
+@@ -110,6 +110,7 @@
+ 
+ #include <architecture/i386/pio.h> /* inb() */
+ #include <pexpert/i386/boot.h>
++#include <pexpert/device_tree.h>
+ 
+ #include <kdp/kdp_dyld.h>
+ #include <kdp/kdp_core.h>
+@@ -416,11 +417,105 @@
+ 	} while (FALSE);
+ }
+ 
++
++/* XNULinux Intel boot contract v1: efiMode 0 explicitly denotes no EFI.
++ * The loader must provide an 8-byte physical RSDP address in /chosen,
++ * with its complete RSDP and referenced ACPI tables reserved in the map.
++ * EFI-style descriptors remain a memory ABI, not an EFI implementation.
++ */
++static uint64_t
++legacy_rsdp_physaddr(const boot_args *args)
++{
++	DTEntry chosen;
++	const void *value = NULL;
++	unsigned int length = 0;
++	uint64_t pa = 0;
++	if (args->efiMode != 0 || args->Version != kBootArgsVersion2 ||
++	    args->efiSystemTable != 0 || args->efiRuntimeServicesPageStart != 0 ||
++	    args->efiRuntimeServicesPageCount != 0 || args->efiRuntimeServicesVirtualPageStart != 0 ||
++	    SecureDTLookupEntry(NULL, "/chosen", &chosen) != kSuccess ||
++	    SecureDTGetProperty(chosen, "xnu-legacy-rsdp", &value, &length) != kSuccess ||
++	    length != sizeof(pa) || value == NULL) {
++		return 0;
++	}
++	memcpy(&pa, value, sizeof(pa));
++	if (!pa || pa > UINT32_MAX - 36 || (pa & 15) ||
++	    args->MemoryMapDescriptorSize < sizeof(EfiMemoryRange) ||
++	    args->MemoryMapSize == 0 ||
++	    args->MemoryMapSize % args->MemoryMapDescriptorSize ||
++	    args->MemoryMap < args->kaddr ||
++	    (uint64_t)args->MemoryMap + args->MemoryMapSize > (uint64_t)args->kaddr + args->ksize) {
++		return 0;
++	}
++	/* Require reservation and a bounded mapping before reading firmware bytes. */
++	const uint8_t *map = (const uint8_t *)ml_static_ptovirt(args->MemoryMap);
++	uint64_t limit = 0;
++	for (uint32_t off = 0; off < args->MemoryMapSize; off += args->MemoryMapDescriptorSize) {
++		EfiMemoryRange m;
++		memcpy(&m, map + off, sizeof(m));
++		if (m.Attribute & EFI_MEMORY_RUNTIME) {
++			return 0;
++		}
++		if (m.NumberOfPages > UINT64_MAX / PAGE_SIZE ||
++		    m.PhysicalStart > UINT64_MAX - m.NumberOfPages * PAGE_SIZE) {
++			return 0;
++		}
++		uint64_t end = m.PhysicalStart + m.NumberOfPages * PAGE_SIZE;
++		if ((m.Type == kEfiReservedMemoryType || m.Type == kEfiACPIReclaimMemory ||
++		    m.Type == kEfiACPIMemoryNVS) && m.PhysicalStart <= pa && pa + 20 <= end) {
++			limit = end;
++		}
++	}
++	if (!limit || physmap_max < physmap_base || pa + 20 > physmap_max - physmap_base) {
++		return 0;
++	}
++	const uint8_t *r = (const uint8_t *)PHYSMAP_PTOV(pa);
++	if (memcmp(r, "RSD PTR ", 8) != 0) {
++		return 0;
++	}
++	uint8_t sum = 0;
++	for (unsigned int i = 0; i < 20; i++) {
++		sum += r[i];
++	}
++	if (sum || (r[15] != 0 && r[15] < 2)) {
++		return 0;
++	}
++	if (r[15] >= 2) {
++		uint32_t size;
++		if (pa + 36 > limit || pa + 36 > physmap_max - physmap_base) {
++			return 0;
++		}
++		memcpy(&size, r + 20, sizeof(size));
++		if (size < 36 || size > PAGE_SIZE || pa + size > limit ||
++		    pa + size > physmap_max - physmap_base) {
++			return 0;
++		}
++		sum = 0;
++		for (uint32_t i = 0; i < size; i++) {
++			sum += r[i];
++		}
++		if (sum) {
++			return 0;
++		}
++	}
++	return pa;
++}
++
+ /* Map in EFI runtime areas. */
+ static void
+ efi_init(void)
+ {
+ 	boot_args *args = (boot_args *)PE_state.bootArgs;
++
++	if (args->efiMode == 0) {
++		if (!legacy_rsdp_physaddr(args)) {
++			panic("Invalid XNULinux legacy firmware handoff");
++		}
++		gPEEFISystemTable = NULL;
++		gPEEFIRuntimeServices = NULL;
++		kprintf("Legacy firmware: no EFI runtime services\n");
++		return;
++	}
+ 
+ 	kprintf("Initializing EFI runtime services\n");
+ 
+@@ -499,6 +594,9 @@
+ {
+ 	boot_args *args = (boot_args *)PE_state.bootArgs;
+ 
++	if (args->efiMode == 0) {
++		panic("Legacy firmware hibernate runtime remap unsupported");
++	}
+ 	kprintf("Reinitializing EFI runtime services\n");
+ 
+ 	do {
+@@ -1810,68 +1908,76 @@
+ 	}
+ }
+ 
+-/*
+- * Convers from a efiboot-originated virtual address to an accessible
+- * pointer to that physical address by translating it to a physmap-relative
+- * address.
++/* Early EFI lookup, using actual runtime descriptors and local CRC copy.
++ * UEFI 2.10 sections 7/8; existing XNU types and helpers, no external code.
++ * AI-assisted diagnostic change, not production qualification.
+  */
+-static void *
+-efi_efiboot_virtual_to_physmap_virtual(uint64_t addr)
+-{
+-	return PHYSMAP_PTOV(efi_efiboot_virtual_to_physical(addr));
+-}
+-
+-/*
+- * Returns the physical address of the firmware table identified
+- * by the passed-in GUID, or 0 if the table could not be located.
+- */
++static const void *
++xnul_efi_span(const boot_args *args, uint64_t addr, uint64_t size, bool reverse)
++{
++ uint64_t limit, result=0;
++ unsigned int matches=0;
++ if (!args || !addr || !size || physmap_max <= physmap_base ||
++     args->MemoryMapDescriptorSize < sizeof(EfiMemoryRange) ||
++     !args->MemoryMapSize || args->MemoryMapSize % args->MemoryMapDescriptorSize ||
++     args->MemoryMapSize / args->MemoryMapDescriptorSize > 4096 ||
++     args->MemoryMap < args->kaddr ||
++     (uint64_t)args->MemoryMap + args->MemoryMapSize > (uint64_t)args->kaddr + args->ksize)
++  return NULL;
++ limit=physmap_max-physmap_base;
++ const uint8_t *map=(const uint8_t *)ml_static_ptovirt(args->MemoryMap);
++ for(uint32_t off=0;off<args->MemoryMapSize;off+=args->MemoryMapDescriptorSize){
++  EfiMemoryRange m;
++  memcpy(&m,map+off,sizeof(m));
++  if(!m.NumberOfPages || m.NumberOfPages>UINT64_MAX/PAGE_SIZE) return NULL;
++  uint64_t bytes=m.NumberOfPages*PAGE_SIZE;
++  if(m.PhysicalStart>UINT64_MAX-bytes) return NULL;
++  uint64_t base=m.PhysicalStart;
++  if(reverse){
++   if(!(m.Attribute&EFI_MEMORY_RUNTIME) || m.Type!=kEfiRuntimeServicesData) continue;
++   base=m.VirtualStart;
++  } else if(m.Type!=kEfiRuntimeServicesData && m.Type!=kEfiReservedMemoryType &&
++      m.Type!=kEfiACPIReclaimMemory && m.Type!=kEfiACPIMemoryNVS &&
++      m.Type!=kEfiConventionalMemory && m.Type!=kEfiLoaderData &&
++      m.Type!=kEfiBootServicesData) continue;
++  if(addr<base || addr-base>=bytes || size>bytes-(addr-base)) continue;
++  uint64_t pa=m.PhysicalStart+(addr-base);
++  if(!pa || pa>=limit || size>limit-pa) return NULL;
++  result=pa;matches++;
++ }
++ return matches==1?(const void *)(uintptr_t)(physmap_base+result):NULL;
++}
+ static uint64_t
+ efi_get_cfgtbl_by_guid(EFI_GUID *guidp)
+ {
+-	EFI_CONFIGURATION_TABLE_64 *cfg_table_entp, *cfgTable;
+-	boot_args *args = (boot_args *)PE_state.bootArgs;
+-	EFI_SYSTEM_TABLE_64 *estp;
+-	uint32_t i, hdr_cksum, cksum;
+-
+-	estp = (EFI_SYSTEM_TABLE_64 *)efi_efiboot_virtual_to_physmap_virtual(args->efiSystemTable);
+-
+-	assert(estp != 0);
+-
+-	// Verify signature of the system table
+-	hdr_cksum = estp->Hdr.CRC32;
+-	estp->Hdr.CRC32 = 0;
+-	cksum = crc32(0L, estp, estp->Hdr.HeaderSize);
+-	estp->Hdr.CRC32 = hdr_cksum;
+-
+-	if (cksum != hdr_cksum) {
+-		DPRINTF("efi_get_cfgtbl_by_guid: EST CRC32 = 0x%x, header = 0x%x\n", cksum, hdr_cksum);
+-		DPRINTF("Bad EFI system table checksum\n");
+-		return 0;
+-	}
+-
+-	/*
+-	 * efiboot can (and will) change the address of ConfigurationTable (and each table's VendorTable address)
+-	 * to a kernel-virtual address.  Reverse that to get the physical address, which we then use to get a
+-	 * physmap-based virtual address.
+-	 */
+-	cfgTable = (EFI_CONFIGURATION_TABLE_64 *)efi_efiboot_virtual_to_physmap_virtual(estp->ConfigurationTable);
+-
+-	for (i = 0; i < estp->NumberOfTableEntries; i++) {
+-		cfg_table_entp = (EFI_CONFIGURATION_TABLE_64 *)&cfgTable[i];
+-
+-		DPRINTF("EST: Comparing GUIDs for entry %d\n", i);
+-		if (cfg_table_entp == 0) {
+-			continue;
+-		}
+-
+-		if (efi_compare_guids(&cfg_table_entp->VendorGuid, guidp) == true) {
+-			DPRINTF("GUID match: returning %p\n", (void *)(uintptr_t)cfg_table_entp->VendorTable);
+-			return efi_efiboot_virtual_to_physical(cfg_table_entp->VendorTable);
+-		}
+-	}
+-
+-	/* Not found */
+-	return 0;
++ const boot_args *args=(const boot_args *)PE_state.bootArgs;
++ EFI_SYSTEM_TABLE_64 est;
++ const void *p;
++ if(!args || args->efiMode!=kBootArgsEfiMode64 || !args->efiSystemTable) return 0;
++ for(unsigned int mode=0;mode<2;mode++){
++  uint64_t address=args->efiSystemTable;
++  if(mode) address|=VM_MIN_KERNEL_ADDRESS;
++  p=xnul_efi_span(args,address,sizeof(est),mode!=0);
++  if(!p) continue;
++  memcpy(&est,p,sizeof(est));
++  if(est.Hdr.Signature!=EFI_SYSTEM_TABLE_SIGNATURE || est.Hdr.HeaderSize!=sizeof(est)) continue;
++  uint32_t crc=est.Hdr.CRC32;
++  est.Hdr.CRC32=0;
++  if(crc32(0L,&est,sizeof(est))!=crc) continue;
++  if(!est.NumberOfTableEntries || est.NumberOfTableEntries>4096) return 0;
++  uint64_t length=est.NumberOfTableEntries*sizeof(EFI_CONFIGURATION_TABLE_64);
++  uint64_t cfg=est.ConfigurationTable;
++  p=xnul_efi_span(args,mode?cfg:efi_efiboot_virtual_to_physical(cfg),length,mode!=0);
++  if(!p) return 0;
++  for(uint64_t i=0;i<est.NumberOfTableEntries;i++){
++   EFI_CONFIGURATION_TABLE_64 entry;
++   memcpy(&entry,(const uint8_t *)p+i*sizeof(entry),sizeof(entry));
++   if(efi_compare_guids(&entry.VendorGuid,guidp))
++    return efi_efiboot_virtual_to_physical(entry.VendorTable);
++  }
++  return 0;
++ }
++ return 0;
+ }
+ 
+ /*
+@@ -1881,6 +1987,14 @@
+ uint64_t
+ efi_get_rsdp_physaddr(void)
+ {
++	boot_args *args = (boot_args *)PE_state.bootArgs;
++	if (args->efiMode == 0) {
++		uint64_t legacy = legacy_rsdp_physaddr(args);
++		if (!legacy) {
++			panic("Invalid XNULinux legacy ACPI pointer");
++		}
++		return legacy;
++	}
+ 	uint64_t rsdp_addr;
+ #define ACPI_RSDP_GUID \
+     { 0xeb9d2d30, 0x2d88, 0x11d3, {0x9a, 0x16, 0x0, 0x90, 0x27, 0x3f, 0xc1, 0x4d} }

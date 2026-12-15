@@ -1,0 +1,226 @@
+--- a/osfmk/i386/machine_check.c
++++ b/osfmk/i386/machine_check.c
+@@ -74,6 +74,103 @@
+ 	ia32_mcg_status_t       mca_mcg_status;
+ 	mca_mci_bank_t          mca_error_bank[0];
+ } mca_state_t;
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++#include "banks.h"
++/* Boot CPU state has permanent lifetime and the original MCA ABI.
++ * Only used in the explicitly selected single-CPU legacy TCG fixture.
++ * No exception enablement, MSR writes, error clearing or CPU publication. */
++static struct {
++ mca_state_t state;
++ mca_mci_bank_t banks[10];
++} xnul_boot_mca_storage;
++_Static_assert(__builtin_offsetof(__typeof__(xnul_boot_mca_storage),banks)==sizeof(mca_state_t),"MCA trailing storage ABI");
++_Static_assert(sizeof(mca_mci_bank_t)==32,"MCA bank ABI");
++static struct xnul_mca_snapshot xnul_boot_mca_snapshot;
++static int
++xnul_mca_read_cpuid(void *ctx,uint32_t leaf,uint32_t sub,struct xnul_regs *out)
++{
++ (void)ctx;uint32_t r[4]={leaf,0,sub,0};cpuid(r);
++ out->a=r[0];out->b=r[1];out->c=r[2];out->d=r[3];return 1;
++}
++static int
++xnul_mca_read_register(void *ctx,uint32_t reg,uint64_t *out)
++{
++ (void)ctx;*out=rdmsr64(reg);return 1;
++}
++
++/* A bounded, topology-independent boot snapshot reporter. The normal
++ * XNU exception reporter remains unchanged and is not yet qualified.
++ * Write directly to the existing panic buffer, not to the console,
++ * whose locks and platform state may not yet be initialized. */
++#include <kern/debug.h>
++static void
++xnul_mca_report_text(const char *s)
++{
++ for(;*s;s++)debug_putc(*s);
++}
++static void
++xnul_mca_report_hex(uint64_t v)
++{
++ static const char hex[]="0123456789abcdef";
++ for(int i=60;i>=0;i-=4)debug_putc(hex[(v>>i)&15]);
++}
++static void
++xnul_boot_mca_report(const struct xnul_mca_snapshot *s)
++{
++ /* Maximum actual output is below 2048 bytes. Require complete capacity
++  * before writing, so the report cannot silently lose a bank. */
++ uintptr_t start=(uintptr_t)debug_buf_ptr,base=(uintptr_t)debug_buf_base;
++ if(!base||start<base||start-base>debug_buf_size||
++    debug_buf_size-(start-base)<2048||s->count!=10)
++  panic("AMD boot MCA report buffer unavailable");
++ xnul_mca_report_text("XNULINUX MCA boot snapshot: cap=");
++ xnul_mca_report_hex(s->cap);xnul_mca_report_text(" ctl=");
++ xnul_mca_report_hex(s->ctl);xnul_mca_report_text(" status=");
++ xnul_mca_report_hex(s->status);xnul_mca_report_text("\n");
++ for(unsigned i=0;i<s->count;i++){
++  const struct xnul_mca_bank *b=&s->bank[i];
++  xnul_mca_report_text("bank ");debug_putc('0'+i);
++  xnul_mca_report_text(" ctl=");xnul_mca_report_hex(b->ctl);
++  xnul_mca_report_text(" status=");xnul_mca_report_hex(b->status);
++  xnul_mca_report_text(" addr=");xnul_mca_report_hex(b->addr);
++  xnul_mca_report_text(" misc=");xnul_mca_report_hex(b->misc);
++  xnul_mca_report_text("\n");
++ }
++ uintptr_t bytes=(uintptr_t)debug_buf_ptr-start;
++ if(!bytes||bytes>=2048)
++  panic("AMD boot MCA report length rejected");
++}
++void xnul_boot_mca_prepare(void);
++void
++xnul_boot_mca_prepare(void)
++{
++ uint32_t r[4];do_cpuid(0,r);
++ if(r[1]!=0x68747541u||r[3]!=0x69746e65u||r[2]!=0x444d4163u)return;
++ do_cpuid(1,r);
++ if((r[0]&0x0fff0ff0u)!=0x00a00f10u||!(r[2]&(1u<<31)))
++  panic("AMD boot MCA fixture identity rejected");
++ cpu_data_t *cdp=cpu_datap(0);
++ if(real_ncpus!=1||!cdp||cdp!=current_cpu_datap()||cdp->cpu_number!=0||
++    cdp->cpu_mca_state||get_cr4()&CR4_MCE||mca_initialized)
++  panic("AMD boot MCA storage prerequisites rejected");
++ struct xnul_mca_plan plan;
++ if(xnul_mca_probe(xnul_mca_read_cpuid,NULL,XNUL_MCA_STANDALONE,&plan)!=XNUL_MCA_OK||
++    xnul_mca_tcg_snapshot(&plan,xnul_mca_read_register,NULL,&xnul_boot_mca_snapshot)!=XNUL_MCA_OK||
++    xnul_boot_mca_snapshot.cap!=0x100010aULL)
++  panic("AMD boot MCA snapshot rejected");
++ boolean_t pending=xnul_boot_mca_snapshot.status||xnul_boot_mca_snapshot.valid_count;
++ for(unsigned i=0;i<10;i++)
++  pending|=xnul_boot_mca_snapshot.bank[i].status!=0;
++ if(pending){
++  xnul_boot_mca_report(&xnul_boot_mca_snapshot);
++  panic("AMD boot MCA pending status preserved");
++ }
++ bzero(&xnul_boot_mca_storage,sizeof xnul_boot_mca_storage);
++ cdp->cpu_mca_state=&xnul_boot_mca_storage.state;
++
++}
++#endif
++
+ 
+ typedef enum {
+ 	CLEAR,
+@@ -111,10 +208,73 @@
+ 	}
+ }
+ 
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++/* Prepare metadata and capture at the original MCA lifecycle entry.
++ * A fresh snapshot is required; no writes or clearing of hardware status. */
++static void mca_save_state(mca_state_t *);
++static struct xnul_mca_snapshot xnul_mca_capture_live;
++static uint32_t xnul_mca_signature, xnul_mca_stepping;
++
++
++static void
++xnul_mca_prepare_capture(void)
++{
++ cpu_data_t *cdp=current_cpu_datap();
++ if(!cdp||cdp!=cpu_datap(0)||real_ncpus!=1||
++    cdp->cpu_mca_state!=&xnul_boot_mca_storage.state||
++    mca_initialized||get_cr4()&CR4_MCE||
++    ml_get_interrupts_enabled())
++  panic("AMD MCA capture prerequisites rejected");
++ struct xnul_mca_plan plan;
++ if(xnul_mca_probe(xnul_mca_read_cpuid,NULL,XNUL_MCA_STANDALONE,&plan)!=XNUL_MCA_OK||
++    plan.family!=25||plan.model!=1||
++    xnul_mca_tcg_snapshot(&plan,xnul_mca_read_register,NULL,&xnul_mca_capture_live)!=XNUL_MCA_OK||
++    xnul_mca_capture_live.cap!=xnul_boot_mca_snapshot.cap||
++    xnul_mca_capture_live.count!=10||
++    xnul_mca_capture_live.ctl!=~0ULL)
++  panic("AMD MCA capture capability rejected");
++ if(xnul_mca_capture_live.status||xnul_mca_capture_live.valid_count)
++  panic("AMD MCA capture pending status preserved");
++ for(unsigned i=0;i<10;i++)
++  if(xnul_mca_capture_live.bank[i].ctl!=~0ULL||xnul_mca_capture_live.bank[i].status)
++   panic("AMD MCA capture bank state rejected");
++ ia32_mcg_cap.u64=xnul_mca_capture_live.cap;
++ mca_family=plan.family;
++ uint32_t identity[4];do_cpuid(1,identity);
++ xnul_mca_signature=identity[0];
++ xnul_mca_stepping=plan.stepping;
++
++ mca_MCE_present=plan.mce;
++ mca_MCA_present=plan.mca;
++ mca_error_bank_count=xnul_mca_capture_live.count;
++ mca_control_MSR_present=xnul_mca_capture_live.ctl_present;
++ mca_cmci_present=ia32_mcg_cap.bits.mcg_ext_corr_err_p;
++ simple_lock_init(&mca_lock,0);
++ mca_save_state(cdp->cpu_mca_state);
++ if(!cdp->cpu_mca_state->mca_is_saved||cdp->cpu_mca_state->mca_is_valid||
++    cdp->cpu_mca_state->mca_mcg_status.u64)
++  panic("AMD MCA capture result rejected");
++ /* The scoped firmware bank controls already permit reporting.
++  * Preserve the original saved state and enable MCE without MSR writes. */
++ mca_initialized=TRUE;
++ set_cr4(get_cr4()|CR4_MCE);
++
++}
++#endif
++
+ void
+ mca_cpu_init(void)
+ {
+ 	unsigned int    i;
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++
++ if(current_cpu_datap()->cpu_mca_state==&xnul_boot_mca_storage.state){
++  xnul_mca_prepare_capture();
++  return;
++ }
++
++#endif
++
+ 
+ 	/*
+ 	 * The first (boot) processor is responsible for discovering the
+@@ -177,6 +337,12 @@
+ mca_cpu_alloc(cpu_data_t        *cdp)
+ {
+ 	vm_size_t       mca_state_size;
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ /* The boot CPU's permanent state must not be replaced by AP allocation. */
++ if(cdp==cpu_datap(0)&&cdp->cpu_mca_state==&xnul_boot_mca_storage.state)
++  return;
++#endif
++
+ 
+ 	/*
+ 	 * Allocate space for an array of error banks.
+@@ -233,6 +399,14 @@
+ 	 * If we're the first thread with MCA state, point our package to it
+ 	 * and don't care about races
+ 	 */
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ /* The boot CPU has real state before package topology is constructed.
++  * Only that permanent diagnostic storage may use the early path. */
++ if(mca_state==&xnul_boot_mca_storage.state && x86_package()==NULL){
++  mca_state->mca_is_saved=TRUE;
++  return;
++ }
++#endif
+ 	if (x86_package()->mca_state == NULL) {
+ 		x86_package()->mca_state = mca_state;
+ 	}
+@@ -251,6 +425,17 @@
+ static void
+ mca_report_cpu_info(void)
+ {
++
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ /* Fatal reporting must not recurse into unpublished CPUID discovery.
++  * Identity was captured at the validated fixture lifecycle entry. */
++ if(current_cpu_datap()->cpu_mca_state==&xnul_boot_mca_storage.state &&
++    xnul_mca_signature && mca_family==25){
++  paniclog_append_noflush(" AMD family: %d model: 1 stepping: %d microcode: unknown\n",mca_family,xnul_mca_stepping);
++  paniclog_append_noflush(" signature: 0x%x\n",xnul_mca_signature);
++  return;
++ }
++#endif
+ 	i386_cpu_info_t *infop = cpuid_info();
+ 
+ 	paniclog_append_noflush(" family: %d model: %d stepping: %d microcode: %d\n",

@@ -1,0 +1,55 @@
+--- a/xnu/bsd/vfs/vfs_subr.c
++++ b/xnu/bsd/vfs/vfs_subr.c
+@@ -1133,6 +1133,35 @@
+  */
+ extern int (*mountroot)(void);
+ 
++#include <pexpert/pexpert.h>
++/* XNUL standalone diagnostic, never included in the hosted build.
++ * Only the explicitly selected md0 fixture is tested, with normal block I/O. */
++extern dev_t mdevlookup(int);
++extern int mdevgetrange(int, uint64_t *, uint64_t *);
++unsigned char xnul_ramdisk_read_result[3][512];
++__attribute__((noinline)) int
++xnul_ramdisk_read_probe(vnode_t vp, vfs_context_t ctx)
++{
++	char rd[16] = {0};
++	uint64_t addr, size;
++	if (!PE_parse_boot_argn("rd", rd, sizeof(rd)) ||
++	    strcmp(rd, "md0") || rootdev != mdevlookup(0) ||
++	    mdevgetrange(0, &addr, &size) || size != 8 * 1024 * 1024)
++		return ENODEV;
++	const daddr64_t sectors[3] = { 2, 16382, 0 };
++	for (unsigned i = 0; i < 3; i++) {
++		buf_t bp = NULL;
++		int e = buf_meta_bread(vp, sectors[i], 512, vfs_context_ucred(ctx), &bp);
++		if (e || !bp || buf_resid(bp) || buf_count(bp) != 512 || !buf_dataptr(bp)) {
++			if (bp) buf_brelse(bp);
++			return e ? e : EIO;
++		}
++		memcpy(xnul_ramdisk_read_result[i], (void *)buf_dataptr(bp), 512);
++		buf_brelse(bp);
++	}
++	return 0;
++}
++
+ int
+ vfs_mountroot(void)
+ {
+@@ -1167,6 +1196,7 @@
+ 	 * so keep a local copy for some house keeping.
+ 	 */
+ 	bdevvp_rootvp = rootvp;
++	if (xnul_ramdisk_read_probe(rootvp, ctx)) panic("XNUL RAM disk block read failed");
+ 
+ 	for (vfsp = vfsconf; vfsp; vfsp = vfsp->vfc_next) {
+ 		if (vfsp->vfc_mountroot == NULL
+@@ -10316,7 +10346,7 @@
+ 	uio_t auio = NULL;
+ 	int eofflag, siz = UIO_BUFF_SIZE, alloc_size = 0, nentries = 0;
+ 	int open_flag = 0, full_erase_flag = 0;
+-	uio_stackbuf_t uio_buf[UIO_SIZEOF(1)];
++	char uio_buf[UIO_SIZEOF(1)] __attribute__((aligned(_Alignof(union iovecs))));
+ 	char *rbuf = NULL;
+ 	void *dir_pos;
+ 	void *dir_end;

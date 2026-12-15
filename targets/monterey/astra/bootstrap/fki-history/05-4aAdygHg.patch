@@ -1,0 +1,164 @@
+--- a/linux-overlay/arch/x86/include/asm/fki_switch.h
++++ b/linux-overlay/arch/x86/include/asm/fki_switch.h
+@@ -329,6 +329,15 @@
+ /* Under interval_lock only. */
+ int fki_cpu_user_load(struct fki_cpu *c, const struct fki_view *kview,
+ 		      unsigned long state_va);
++/* First-failure snapshot for the bound Monterey image, owned by interval_run. */
++struct fki_debugger_snapshot {
++	bool matched, state_ok, stack_ok;
++	u32 op, depth, count;
++	unsigned long message, format, args, data, caller, immediate, frame_caller;
++	unsigned long values[6];
++};
++void fki_cpu_debugger_snapshot(const struct fki_cpu *c, const struct fki_view *v,
++			       struct fki_debugger_snapshot *s);
+ int fki_cpu_kernel_deliver(struct fki_cpu *c, const struct fki_view *v);
+ int fki_cpu_user_deliver(struct fki_cpu *c, const struct fki_view *kview,
+ 			 unsigned int trapno, u64 error, bool intr, bool syscall);
+--- a/linux-overlay/arch/x86/kernel/fki_cpu.c
++++ b/linux-overlay/arch/x86/kernel/fki_cpu.c
+@@ -547,6 +547,101 @@
+ 		return false;
+ 	memcpy(value, __va(x.pa), sizeof(*value));
+ 	return true;
++}
++
++/* ce799fc9 has inlined DebuggerSaveState just before the INT3. Inspect the
++ * landed, pinned kernel view only. Never follow a foreign VA in Linux's MM.
++ * All stack/va_list reads must resolve to the original bootstrap stack PFNs.
++ */
++static bool debugger_stack_word(const struct fki_view *v, unsigned long low,
++				unsigned long va, unsigned long *word)
++{
++	return va >= low && va - low <= SZ_16K - sizeof(*word) &&
++	       irq_word(v, va, true, word);
++}
++
++void fki_cpu_debugger_snapshot(const struct fki_cpu *c, const struct fki_view *v,
++			       struct fki_debugger_snapshot *s)
++{
++	const struct fki_regs *r = &c->regs;
++	unsigned long base = MONTEREY_ALIAS + c->irq_loan_pa;
++	unsigned long low = base + 0x194000; /* _low_intstack */
++	unsigned long state, bias, fields[7], gp_fp, saved, overflow;
++	unsigned int gp, i;
++	struct fki_translation x;
++
++	lockdep_assert_irqs_disabled();
++	if (!v || !fki_view_published(v) || !fki_view_drained(v) ||
++	    c->user_mode || c->user_window || c->foreign_cr3 != c->kernel_cr3 ||
++	    c->cr3_at_exit != fki_view_cr3(v) || c->foreign_cr3 != c->cr3_at_exit ||
++	    c->irq_loan_pa != v->loan_pa || c->irq_loan_bytes != v->loan_bytes ||
++	    c->reason != FKI_EXIT_EVENT || (r->vector & 0xff) != X86_TRAP_BP ||
++	    r->error || r->cs != FKI_FOREIGN_CS || r->ss != 0x10 ||
++	    r->rip != base + 0x70c1b9 || !irq_loan_page(v, r->rip - 1, &x) ||
++	    x.pa != r->rip - 1 - MONTEREY_ALIAS || x.write || !x.execute ||
++	    READ_ONCE(*(const u8 *)__va(x.pa)) != 0xcc)
++		return;
++
++	s->matched = true;
++	/* Retain this invocation's arguments if the saved slot is unreadable.
++	 * A nested call may differ from the first panic retained in the slot.
++	 */
++	s->message = r->r13;
++	s->format = r->r15;
++	s->data = r->r12;
++	/* Five saved registers and 24 local bytes below the frame pointer. */
++	if (r->rsp >= low && r->rsp - low <= SZ_16K - 0x60 && r->rbp == r->rsp + 0x40)
++		s->stack_ok = debugger_stack_word(v, low, r->rbp + 8, &s->immediate) &&
++			      debugger_stack_word(v, low, r->rbp + 0x18, &s->frame_caller);
++
++	/* _current_percpu_base returned gs:8 in RAX. R14 is the relocated
++	 * _percpu_slot_debugger_state. Bias addition follows XNU's LEA.
++	 */
++	if (r->r14 != base + 0xc968b8 || c->foreign_gs != c->irq_cpu_data ||
++	    !irq_word(v, c->irq_cpu_data + 8, true, &bias) || bias != r->rax)
++		return;
++	state = r->r14 + bias;
++	if (state > ULONG_MAX - 0x40)
++		return;
++	/* Seven aligned words from op at +8 through entry_count at +0x38. */
++	for (i = 0; i < ARRAY_SIZE(fields); i++) {
++		if (!irq_word(v, state + (i + 1) * sizeof(*fields), false, &fields[i]))
++			return;
++	}
++	s->op = (u32)fields[0];
++	s->message = fields[1];
++	s->format = fields[2];
++	s->args = fields[3];
++	s->data = fields[4];
++	s->caller = fields[5];
++	s->depth = (u32)fields[6];
++	s->state_ok = true;
++
++	/* Darwin x86-64 va_list. Copy available scalar slots, without
++	 * advancing the saved cursor or using the panic string as a format.
++	 */
++	if (s->op != 3 || !s->format || !debugger_stack_word(v, low, s->args, &gp_fp) ||
++	    !debugger_stack_word(v, low, s->args + 8, &overflow) ||
++	    !debugger_stack_word(v, low, s->args + 16, &saved))
++		return;
++	gp = (u32)gp_fp;
++	if (gp > 48 || (gp & 7))
++		return;
++	for (; s->count < ARRAY_SIZE(s->values); s->count++) {
++		unsigned long va;
++
++		if (gp < 48) {
++			if (check_add_overflow(saved, (unsigned long)gp, &va))
++				break;
++			gp += 8;
++		} else {
++			va = overflow;
++			if (check_add_overflow(overflow, sizeof(unsigned long), &overflow))
++				break;
++		}
++		if (!debugger_stack_word(v, low, va, &s->values[s->count]))
++			break;
++	}
+ }
+ 
+ #define MONTEREY_STACK_PAGES 4
+--- a/linux-overlay/arch/x86/kernel/fki_interval.c
++++ b/linux-overlay/arch/x86/kernel/fki_interval.c
+@@ -629,6 +629,8 @@
+ 		int slice, delivery;
+ 		bool captured, event, attempted, restored, landed, mm_veto, cr3_match, dynamic;
+ 	} obs = {};
++	struct fki_debugger_snapshot debugger;
++	bool have_debugger = false;
+ 	const char *stage = "precommit";
+ 
+ 	if (!c || !seq)
+@@ -889,6 +891,12 @@
+ 					c->regs.vector & 0xff, c->regs.error, false,
+ 					kind == FKI_SLICE_SYSCALL);
+ 		}
++		if (IS_ENABLED(CONFIG_DEBUG_ENTRY) && obs.attempted && delivery &&
++		    kind == FKI_SLICE_KERNEL && obs.vector == X86_TRAP_BP) {
++			debugger = (struct fki_debugger_snapshot){};
++			fki_cpu_debugger_snapshot(c, i->view, &debugger);
++			have_debugger = debugger.matched;
++		}
+ 		obs.delivery = delivery;
+ 		kind = delivery ? FKI_SLICE_FAULT : FKI_SLICE_ASYNC;
+ 	}
+@@ -938,6 +946,17 @@
+ 				obs.vector, obs.error, obs.rip, obs.rsp, obs.rflags, obs.cs, obs.ss,
+ 				obs.cr2, obs.cr3_match, obs.dynamic, obs.pending, obs.inject, obs.user,
+ 				obs.restored, obs.landed, obs.mm_veto, obs.attempted, obs.delivery);
++		if (have_debugger) {
++			pr_info("fki: XNU debugger state seq=%llu state_ok=%u stack_ok=%u op=%u depth=%u message=%#lx format=%#lx args=%#lx data=%#lx caller=%#lx immediate=%#lx frame_caller=%#lx\n",
++				obs.seq, debugger.state_ok, debugger.stack_ok, debugger.op,
++				debugger.depth, debugger.message, debugger.format, debugger.args,
++				debugger.data, debugger.caller, debugger.immediate, debugger.frame_caller);
++			if (debugger.count)
++				pr_info("fki: XNU debugger args seq=%llu count=%u values=%#lx,%#lx,%#lx,%#lx,%#lx,%#lx\n",
++					obs.seq, debugger.count, debugger.values[0], debugger.values[1],
++					debugger.values[2], debugger.values[3], debugger.values[4],
++					debugger.values[5]);
++		}
+ 	}
+ 	return rc;
+ }

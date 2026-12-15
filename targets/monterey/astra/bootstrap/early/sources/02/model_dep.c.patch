@@ -1,0 +1,142 @@
+--- a/xnu/osfmk/i386/AT386/model_dep.c
++++ b/xnu/osfmk/i386/AT386/model_dep.c
+@@ -110,6 +110,7 @@
+ 
+ #include <architecture/i386/pio.h> /* inb() */
+ #include <pexpert/i386/boot.h>
++#include <pexpert/device_tree.h>
+ 
+ #include <kdp/kdp_dyld.h>
+ #include <kdp/kdp_core.h>
+@@ -416,12 +417,106 @@
+ 	} while (FALSE);
+ }
+ 
++
++/* XNULinux Intel boot contract v1: efiMode 0 explicitly denotes no EFI.
++ * The loader must provide an 8-byte physical RSDP address in /chosen,
++ * with its complete RSDP and referenced ACPI tables reserved in the map.
++ * EFI-style descriptors remain a memory ABI, not an EFI implementation.
++ */
++static uint64_t
++legacy_rsdp_physaddr(const boot_args *args)
++{
++	DTEntry chosen;
++	const void *value = NULL;
++	unsigned int length = 0;
++	uint64_t pa = 0;
++	if (args->efiMode != 0 || args->Version != kBootArgsVersion2 ||
++	    args->efiSystemTable != 0 || args->efiRuntimeServicesPageStart != 0 ||
++	    args->efiRuntimeServicesPageCount != 0 || args->efiRuntimeServicesVirtualPageStart != 0 ||
++	    SecureDTLookupEntry(NULL, "/chosen", &chosen) != kSuccess ||
++	    SecureDTGetProperty(chosen, "xnu-legacy-rsdp", &value, &length) != kSuccess ||
++	    length != sizeof(pa) || value == NULL) {
++		return 0;
++	}
++	memcpy(&pa, value, sizeof(pa));
++	if (!pa || pa > UINT32_MAX - 36 || (pa & 15) ||
++	    args->MemoryMapDescriptorSize < sizeof(EfiMemoryRange) ||
++	    args->MemoryMapSize == 0 ||
++	    args->MemoryMapSize % args->MemoryMapDescriptorSize ||
++	    args->MemoryMap < args->kaddr ||
++	    (uint64_t)args->MemoryMap + args->MemoryMapSize > (uint64_t)args->kaddr + args->ksize) {
++		return 0;
++	}
++	/* Require reservation and a bounded mapping before reading firmware bytes. */
++	const uint8_t *map = (const uint8_t *)ml_static_ptovirt(args->MemoryMap);
++	uint64_t limit = 0;
++	for (uint32_t off = 0; off < args->MemoryMapSize; off += args->MemoryMapDescriptorSize) {
++		EfiMemoryRange m;
++		memcpy(&m, map + off, sizeof(m));
++		if (m.Attribute & EFI_MEMORY_RUNTIME) {
++			return 0;
++		}
++		if (m.NumberOfPages > UINT64_MAX / PAGE_SIZE ||
++		    m.PhysicalStart > UINT64_MAX - m.NumberOfPages * PAGE_SIZE) {
++			return 0;
++		}
++		uint64_t end = m.PhysicalStart + m.NumberOfPages * PAGE_SIZE;
++		if ((m.Type == kEfiReservedMemoryType || m.Type == kEfiACPIReclaimMemory ||
++		    m.Type == kEfiACPIMemoryNVS) && m.PhysicalStart <= pa && pa + 20 <= end) {
++			limit = end;
++		}
++	}
++	if (!limit || physmap_max < physmap_base || pa + 20 > physmap_max - physmap_base) {
++		return 0;
++	}
++	const uint8_t *r = (const uint8_t *)PHYSMAP_PTOV(pa);
++	if (memcmp(r, "RSD PTR ", 8) != 0) {
++		return 0;
++	}
++	uint8_t sum = 0;
++	for (unsigned int i = 0; i < 20; i++) {
++		sum += r[i];
++	}
++	if (sum || (r[15] != 0 && r[15] < 2)) {
++		return 0;
++	}
++	if (r[15] >= 2) {
++		uint32_t size;
++		if (pa + 36 > limit || pa + 36 > physmap_max - physmap_base) {
++			return 0;
++		}
++		memcpy(&size, r + 20, sizeof(size));
++		if (size < 36 || size > PAGE_SIZE || pa + size > limit ||
++		    pa + size > physmap_max - physmap_base) {
++			return 0;
++		}
++		sum = 0;
++		for (uint32_t i = 0; i < size; i++) {
++			sum += r[i];
++		}
++		if (sum) {
++			return 0;
++		}
++	}
++	return pa;
++}
++
+ /* Map in EFI runtime areas. */
+ static void
+ efi_init(void)
+ {
+ 	boot_args *args = (boot_args *)PE_state.bootArgs;
+ 
++	if (args->efiMode == 0) {
++		if (!legacy_rsdp_physaddr(args)) {
++			panic("Invalid XNULinux legacy firmware handoff");
++		}
++		gPEEFISystemTable = NULL;
++		gPEEFIRuntimeServices = NULL;
++		kprintf("Legacy firmware: no EFI runtime services\n");
++		return;
++	}
++
+ 	kprintf("Initializing EFI runtime services\n");
+ 
+ 	do {
+@@ -499,6 +594,9 @@
+ {
+ 	boot_args *args = (boot_args *)PE_state.bootArgs;
+ 
++	if (args->efiMode == 0) {
++		panic("Legacy firmware hibernate runtime remap unsupported");
++	}
+ 	kprintf("Reinitializing EFI runtime services\n");
+ 
+ 	do {
+@@ -1881,6 +1979,14 @@
+ uint64_t
+ efi_get_rsdp_physaddr(void)
+ {
++	boot_args *args = (boot_args *)PE_state.bootArgs;
++	if (args->efiMode == 0) {
++		uint64_t legacy = legacy_rsdp_physaddr(args);
++		if (!legacy) {
++			panic("Invalid XNULinux legacy ACPI pointer");
++		}
++		return legacy;
++	}
+ 	uint64_t rsdp_addr;
+ #define ACPI_RSDP_GUID \
+     { 0xeb9d2d30, 0x2d88, 0x11d3, {0x9a, 0x16, 0x0, 0x90, 0x27, 0x3f, 0xc1, 0x4d} }

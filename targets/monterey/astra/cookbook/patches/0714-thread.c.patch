@@ -1,0 +1,16 @@
+--- a/osfmk/kern/thread.c
++++ b/osfmk/kern/thread.c
+@@ -4007,3 +4007,13 @@
+ 	thread->t_dtrace_flags |= TH_DTRACE_EXECSUCCESS;
+ }
+ #endif /* CONFIG_DTRACE */
++
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC) && defined(__x86_64__)
++/* Diagnostic ownership query. The original bootstrap thread stays private. */
++boolean_t xnul_initial_bootstrap_thread(void);
++boolean_t
++xnul_initial_bootstrap_thread(void)
++{
++ return current_thread()==&init_thread;
++}
++#endif

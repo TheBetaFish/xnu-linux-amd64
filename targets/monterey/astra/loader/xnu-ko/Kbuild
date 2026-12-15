@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: APSL-2.0
+# For the modular Hosted FKI, use its matching symbol versions:
+#   make -C <kernel build> M=$PWD KBUILD_EXTRA_SYMBOLS=<fki-ko>/Module.symvers modules
+# With CONFIG_XNULINUX_FKI=y the only provider is in the target kernel.
+# Build against its own Module.symvers, without the Hosted module's symbol table.
+# adt.c is AFK's device tree writer, shared with arm64 (the flattened format is the same on x86); macho.c is AFK's
+# arm64 loader and not an x86 input.
+# XNULINUX modification, 2026-12-12. A built-in FKI uses this target alone.
+ifeq ($(CONFIG_XNULINUX_FKI),y)
+ifneq ($(strip $(KBUILD_EXTRA_SYMBOLS)),)
+$(error Fusion xnu.ko requires the target kernel symbol table alone)
+endif
+endif
+obj-m += xnu.o
+# XNULINUX 2026-12-12. Only the ordinary hook dispatcher owns RAM aliases,
+# input channel 0 and loader RPCs. The interval worker owns its own services.
+xnu-y := xnu_loader.o xnu_payload.o xnu_boot.o adt.o
+ifeq ($(XNULINUX_HOSTED_V2),y)
+ifeq ($(CONFIG_XNULINUX_FKI),y)
+$(error Hosted v2 requires an external provider)
+endif
+ccflags-y += -DXNULINUX_HOSTED_V2=1
+else ifneq ($(CONFIG_X86_FKI_INTERVAL),y)
+xnu-y += linux64_services.o
+endif
+xnu-y += xnu_machine.o
+# Beringia's host interface (MIT, from fki.ko's execution backend) and its hosted machine ABI (MIT)
+ccflags-y += -I$(src)/../fki-ko/x86_64/exec/include -I$(src)/include

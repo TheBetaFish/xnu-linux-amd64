@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# GPT-6 (OpenAI Codex). Sourced by Astra recipes in their own shell only.
+# A user's existing out directory, compiler overrides and localversion must
+# never take precedence over the selected inputs or affect check-only mode.
+export LC_ALL=C
+unset MAKEFLAGS GNUMAKEFLAGS MFLAGS MAKEOVERRIDES MAKEFILES KBUILD_OUTPUT \
+      KBUILD_EXTMOD KBUILD_EXTMOD_OUTPUT KBUILD_SRC KBUILD_EXTRA_SYMBOLS \
+      KBUILD_MODPOST_WARN KBUILD_MODPOST_NOFINAL KBUILD_KCONFIG KCONFIG_CONFIG \
+      KCONFIG_ALLCONFIG KCONFIG_AUTOCONFIG KCONFIG_AUTOHEADER KCONFIG_RUSTCCFG \
+      KCONFIG_TRISTATE KCONFIG_NOSILENTUPDATE LOCALVERSION KERNELRELEASE \
+      ARCH SUBARCH CROSS_COMPILE LLVM LLVM_IAS CC AS LD AR NM STRIP OBJCOPY \
+      OBJDUMP READELF HOSTCC HOSTCXX HOSTLD HOSTCFLAGS HOSTCXXFLAGS HOSTLDFLAGS \
+      CFLAGS_KERNEL CFLAGS_MODULE AFLAGS_KERNEL AFLAGS_MODULE KCFLAGS KCPPFLAGS \
+      KAFLAGS KBUILD_LDFLAGS_MODULE INSTALL_MOD_PATH INSTALL_PATH O M MO
+
+astra_toolchain() {
+    local tool line
+    for tool in gcc ld as; do
+        line=$("$tool" --version) || return 1
+        printf '%s\n' "${line%%$'\n'*}"
+    done
+}

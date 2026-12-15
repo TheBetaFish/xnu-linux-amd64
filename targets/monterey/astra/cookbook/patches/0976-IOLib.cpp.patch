@@ -1,0 +1,97 @@
+--- a/iokit/Kernel/IOLib.cpp
++++ b/iokit/Kernel/IOLib.cpp
+@@ -166,6 +166,14 @@
+ 
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ 
++__startup_func
++static void typed_kmem_range_startup_init(const void *arg)
++{
++	kmem_range_startup_init(static_cast<struct kmem_range_startup_spec *>(const_cast<void *>(arg)));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ KMEM_RANGE_REGISTER_STATIC(gIOKitPageableFixed0,
+     &gIOKitPageableFixedRanges[0], kIOPageableMapSize);
+ KMEM_RANGE_REGISTER_STATIC(gIOKitPageableFixed1,
+@@ -174,6 +182,7 @@
+     &gIOKitPageableFixedRanges[2], kIOPageableMapSize);
+ KMEM_RANGE_REGISTER_STATIC(gIOKitPageableFixed3,
+     &gIOKitPageableFixedRanges[3], kIOPageableMapSize);
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ void
+ IOLibInit(void)
+ {
+@@ -249,14 +258,36 @@
+ 
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ 
++struct IOThreadStartContext {
++	IOThreadFunc function;
++	void *argument;
++};
++
++static void
++IOThreadStartContinuation(void *parameter, wait_result_t)
++{
++	IOThreadStartContext *context = static_cast<IOThreadStartContext *>(parameter);
++	IOThreadFunc function = context->function;
++	void *argument = context->argument;
++	kfree_type(IOThreadStartContext, context);
++	function(argument);
++}
++
+ IOThread
+ IOCreateThread(IOThreadFunc fcn, void *arg)
+ {
+ 	kern_return_t   result;
+ 	thread_t                thread;
+ 
+-	result = kernel_thread_start((thread_continue_t)fcn, arg, &thread);
++	IOThreadStartContext *context = kalloc_type(IOThreadStartContext, Z_WAITOK);
++	if (!context) {
++		return NULL;
++	}
++	context->function = fcn;
++	context->argument = arg;
++	result = kernel_thread_start(&IOThreadStartContinuation, context, &thread);
+ 	if (result != KERN_SUCCESS) {
++		kfree_type(IOThreadStartContext, context);
+ 		return NULL;
+ 	}
+ 
+@@ -472,10 +503,10 @@
+ 		    (void *)recalAlignedStart, (void *)alignedStart);
+ 	}
+ 	if (offset < sizeofIOLibPageMallocHeader) {
+-		panic("Offset %zd doesn't accomodate IOLibPageMallocHeader for aligned "
++		panic("Offset %zu doesn't accomodate IOLibPageMallocHeader for aligned "
+ 		    "addr %p", (size_t)offset, (void *)alignedStart);
+ 	}
+-	panic("alignMask 0x%llx overflows adjusted size %zd for aligned addr %p",
++	panic("alignMask 0x%llx overflows adjusted size %zu for aligned addr %p",
+ 	    alignMask, (size_t)size, (void *)alignedStart);
+ }
+ 
+@@ -1567,7 +1598,11 @@
+ 
+ #pragma clang diagnostic push
+ #pragma clang diagnostic ignored "-Wformat-nonliteral"
++	// This SPI intentionally shims an existing printf-style va_list into os_log.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wformat"
+ 	os_log_with_args(OS_LOG_DEFAULT, OS_LOG_TYPE_DEFAULT, format, ap, caller);
++#pragma clang diagnostic pop
+ #pragma clang diagnostic pop
+ 
+ 	if (!disable_iolog_serial_output) {
+@@ -1636,7 +1671,7 @@
+ 			return regValueArray->name;
+ 		}
+ 	}
+-	snprintf(noValue, sizeof(noValue), "0x%x (UNDEFINED)", value);
++	snprintf(noValue, sizeof(noValue), "0x%x (UNDEFINED)", static_cast<unsigned int>(value));
+ 	return (const char *)noValue;
+ }
+ 

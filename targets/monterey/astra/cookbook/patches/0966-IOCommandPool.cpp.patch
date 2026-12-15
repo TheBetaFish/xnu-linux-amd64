@@ -1,0 +1,27 @@
+--- a/iokit/Kernel/IOCommandPool.cpp
++++ b/iokit/Kernel/IOCommandPool.cpp
+@@ -155,8 +155,10 @@
+ 	IOReturn     result  = kIOReturnSuccess;
+ 	IOCommand *command = NULL;
+ 
+-	IOCommandGate::Action func = OSMemberFunctionCast(
+-		IOCommandGate::Action, this, &IOCommandPool::gatedGetCommand);
++	IOCommandGate::Action func = [](OSObject *owner, void *arg0, void *arg1, void *, void *) -> IOReturn {
++		return static_cast<IOCommandPool *>(owner)->gatedGetCommand(
++		    static_cast<IOCommand **>(arg0), arg1 != nullptr);
++	};
+ 	result = fSerializer->
+ 	    runAction(func, (void *) &command, (void *) blockForCommand);
+ 	if (kIOReturnSuccess == result) {
+@@ -199,8 +201,9 @@
+ IOCommandPool::
+ returnCommand(IOCommand *command)
+ {
+-	IOCommandGate::Action func = OSMemberFunctionCast(
+-		IOCommandGate::Action, this, &IOCommandPool::gatedReturnCommand);
++	IOCommandGate::Action func = [](OSObject *owner, void *arg0, void *, void *, void *) -> IOReturn {
++		return static_cast<IOCommandPool *>(owner)->gatedReturnCommand(static_cast<IOCommand *>(arg0));
++	};
+ 	(void) fSerializer->runAction(func, (void *) command);
+ }
+ 

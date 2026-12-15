@@ -1,0 +1,11 @@
+--- a/bsd/vfs/vfs_lookup.c
++++ b/bsd/vfs/vfs_lookup.c
+@@ -1666,7 +1666,7 @@
+ 	int error;
+ 	char *cp;               /* pointer into pathname argument */
+ 	uio_t auio;
+-	uio_stackbuf_t uio_buf[UIO_SIZEOF(1)];
++	char uio_buf[UIO_SIZEOF(1)] __attribute__((aligned(_Alignof(union iovecs))));
+ 	int need_newpathbuf;
+ 	u_int linklen;
+ 	struct componentname *cnp = &ndp->ni_cnd;

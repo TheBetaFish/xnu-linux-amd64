@@ -1,0 +1,36 @@
+--- a/xnu/osfmk/prng/prng_random.c
++++ b/xnu/osfmk/prng/prng_random.c
+@@ -296,6 +296,7 @@
+ void
+ read_random(void * buffer, u_int numbytes)
+ {
++	if (!prng_ready) panic("read_random: kernel PRNG not registered");
+ 	prng_funcs.refresh(prng_ctx);
+ 	read_random_generate(buffer, numbytes);
+ }
+@@ -339,13 +340,15 @@
+ write_random(void * buffer, u_int numbytes)
+ {
+ 	uint8_t seed[SHA256_DIGEST_LENGTH];
+-	SHA256_CTX ctx;
++	ccdigest_ctx_decl(32, 64, ctx);
+ 
+ 	/* hash the input to minimize the time we need to hold the lock */
+-	SHA256_Init(&ctx);
+-	SHA256_Update(&ctx, buffer, numbytes);
+-	SHA256_Final(seed, &ctx);
++	ccdigest_init(&ccsha256_ltc_di, ctx);
++	ccdigest_update(&ccsha256_ltc_di, ctx, numbytes, buffer);
++	ccdigest_final(&ccsha256_ltc_di, ctx, seed);
++	ccdigest_ctx_clear(32, 64, ctx);
+ 
++	if (!prng_ready) panic("write_random: kernel PRNG not registered");
+ 	prng_funcs.reseed(prng_ctx, sizeof(seed), seed);
+ 	cc_clear(sizeof(seed), seed);
+ 
+@@ -420,3 +423,5 @@
+ 	}
+ 	return rbits;
+ }
++
++int xnul_prng_is_ready(void) { return prng_ready; }

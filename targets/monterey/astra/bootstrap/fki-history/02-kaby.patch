@@ -1,0 +1,173 @@
+--- a/binding/bsp_identity.h.in
++++ b/binding/bsp_identity.h.in
+@@ -7,12 +7,12 @@
+ #define FKI_BSP_VECTOR_DATA
+ #include "xnu_vector_input.h"
+ #undef FKI_BSP_VECTOR_DATA
+-/* Private d5 metadata from the same verified Mach-O as xnu_vector_input.h.
++/* Private linked metadata from the same verified Mach-O as xnu_vector_input.h.
+  * Saved RIP is the instruction after the actual INT, never a host address. */
+-#define BH_D5_STACK_BEGIN @STACK_BEGIN@ULL
+-#define BH_D5_STACK_END @STACK_END@ULL
+-#define BH_D5_IDLE_RETURN @IDLE_RETURN@ULL
+-#define BH_D5_HALT_RETURN @HALT_RETURN@ULL
++#define BH_LINK_STACK_BEGIN @STACK_BEGIN@ULL
++#define BH_LINK_STACK_END @STACK_END@ULL
++#define BH_LINK_IDLE_RETURN @IDLE_RETURN@ULL
++#define BH_LINK_HALT_RETURN @HALT_RETURN@ULL
+ 
+ static int bh_bsp_bind_vectors(struct bh_loan_work *run)
+ {
+@@ -30,7 +30,7 @@
+ 	if (s->grant_pa >= BIT_ULL(32) || s->grant_bytes > BIT_ULL(32) - s->grant_pa ||
+ 	    s->args_offset > s->grant_bytes || s->args_offset != XNU_VECTOR_LIMIT ||
+ 	    s->entry_offset != XNU_VECTOR_DIRECT ||
+-	    s->stack_begin != BH_D5_STACK_BEGIN || s->stack_end != BH_D5_STACK_END)
++	    s->stack_begin != BH_LINK_STACK_BEGIN || s->stack_end != BH_LINK_STACK_END)
+ 		return -ENOEXEC;
+ 	loan = run->ram0->va;
+ 	/* Header slides and local fixups are disjoint in the selected link.
+--- a/linux-overlay/arch/x86/kernel/fki_cpu.c
++++ b/linux-overlay/arch/x86/kernel/fki_cpu.c
+@@ -1720,7 +1720,7 @@
+ 
+ 	cpuid_count(0xd, 0, &a, &b, &c, &d);
+ 	xcr0 = xgetbv(XCR_XFEATURE_ENABLED_MASK);
+-	if ((xcr0 != 7 && xcr0 != 0x207) || (xcr0 & a) != xcr0 ||
++	if ((xcr0 != 7 && xcr0 != 0x207 && xcr0 != 0x1f) || (xcr0 & a) != xcr0 ||
+ 	    b < 832 || b > c || b > 3 * PAGE_SIZE)
+ 		return false;
+ 	size = b;
+@@ -1729,6 +1729,26 @@
+ 		return false;
+ 	if (xcr0 == 7)
+ 		return size == 832;
++
++	/* This path uses standard XSAVE64. BNDCSR contains BNDCFGU and
++	 * BNDSTATUS only. Leave Linux's separate supervisor MSR untouched. */
++	if (xcr0 == 0x1f) {
++		u64 bndcfgs;
++
++		if (cpu_data(smp_processor_id()).x86_vendor != X86_VENDOR_INTEL ||
++		    cpuid_eax(1) != 0x906e9 || size != 1088 || !this_cpu_has(X86_FEATURE_MPX))
++			return false;
++		cpuid_count(7, 0, &a, &b, &c, &d);
++		if (!(b & BIT(14)))
++			return false;
++		cpuid_count(0xd, 3, &a, &b, &c, &d);
++		if (a != 64 || b != 960 || (c & 1))
++			return false;
++		cpuid_count(0xd, 4, &a, &b, &c, &d);
++		if (a != 64 || b != 1024 || (c & 1))
++			return false;
++		return !rdmsrq_safe(MSR_IA32_BNDCFGS, &bndcfgs) && !bndcfgs;
++	}
+ 
+ 	if (!this_cpu_has(X86_FEATURE_PKU) || !this_cpu_has(X86_FEATURE_OSPKE) ||
+ 	    !(__read_cr4() & X86_CR4_PKE) || (cpuid_ecx(7) & pku) != pku)
+--- a/linux-overlay/drivers/fki/x86_64/exec/cpu.c
++++ b/linux-overlay/drivers/fki/x86_64/exec/cpu.c
+@@ -646,13 +646,17 @@
+ 	    task->lease.binding != run->state->binding ||
+ 	    task->lease.generation != run->generation || !task->root || current->mm != task->root)
+ 		return -ESTALE;
+-	if (!fki_interval_provider_ready() || !bh_bsp_single_loan(run))
++	if (!fki_interval_provider_ready() || !bh_bsp_single_loan(run)) {
++		pr_err("fki: BSP worker admission failed cpu=%u\n", run->cpu);
+ 		return -EOPNOTSUPP;
++	}
+ 	rc = bh_monterey_late_range(run, &late);
+ 	if (!rc)
+ 		rc = bh_bsp_bind_vectors(run);
+-	if (rc)
++	if (rc) {
++		pr_err("fki: BSP image bind failed cpu=%u rc=%d\n", run->cpu, rc);
+ 		return rc;
++	}
+ 	if (!run->user_abi_bound || !run->timer_vector_entry)
+ 		return -ENOEXEC;
+ 	slot = (u8 *)run->ram0->va + s->args_offset + 2 * PAGE_SIZE - sizeof(anchor);
+@@ -680,10 +684,15 @@
+ 	c->owned_generation = run->generation;
+ 	c->user_abi = run->user_abi_bound ? &run->user_abi : NULL;
+ 	rc = fki_cpu_prepare_monterey_sysenter(c);
+-	if (!rc)
+-		rc = fki_cpu_xstate_init(c);
+-	if (rc)
++	if (rc) {
++		pr_err("fki: BSP CPU admission failed cpu=%u rc=%d\n", run->cpu, rc);
+ 		return rc;
++	}
++	rc = fki_cpu_xstate_init(c);
++	if (rc) {
++		pr_err("fki: BSP XSTATE admission failed cpu=%u rc=%d\n", run->cpu, rc);
++		return rc;
++	}
+ 	/* IRET lands at the Mach-O assembly entry with a page-aligned stack
+ 	 * top. Its own CALL supplies the native C stack alignment. Only the
+ 	 * boot_args register is a physical rather than high alias address. */
+@@ -696,8 +705,10 @@
+ 		.rflags = X86_EFLAGS_FIXED | X86_EFLAGS_IF,
+ 	};
+ 	rc = fki_clock_bsp_bind(run->generation, run->cpu, &anchor);
+-	if (rc)
++	if (rc) {
++		pr_err("fki: BSP clock bind failed cpu=%u rc=%d\n", run->cpu, rc);
+ 		return rc;
++	}
+ 	run->state->clock_bound = true;
+ 	if (anchor.generation != run->generation)
+ 		return -ESTALE;
+@@ -785,7 +796,7 @@
+ 			 * report cannot prove BSD progress or a Linux drain. */
+ 			if (!idle || !sealed || c->user_mode || !revision)
+ 				rc = -EPERM;
+-			else if (c->regs.rip != high + BH_D5_HALT_RETURN)
++			else if (c->regs.rip != high + BH_LINK_HALT_RETURN)
+ 				rc = -EPROTO;
+ 			else if (c->regs.rdx != run->generation)
+ 				rc = -ESTALE;
+@@ -794,7 +805,7 @@
+ 			break;
+ 		case 0x584e5549444c4531ULL: /* XNUIDLE1 */
+ 			rc = idle ? -EALREADY :
+-				c->regs.rip != high + BH_D5_IDLE_RETURN ? -EPROTO :
++				c->regs.rip != high + BH_LINK_IDLE_RETURN ? -EPROTO :
+ 				xnufusion_mm_replace_idle(&task->lease, &task->interval, task->epoch,
+ 							   sequence, c, c->regs.rdi, c->regs.rsi);
+ 			break;
+@@ -896,7 +907,7 @@
+ 		 * returning task, can terminate a successful synchronous run. */
+ 		if (!rc && opcode == BH_BSP_HALT_CALL) {
+ 			if (!sequence || task->epoch != epoch || task->lease.generation != run->generation ||
+-			    c->regs.rax != opcode || c->regs.rip != high + BH_D5_HALT_RETURN) {
++			    c->regs.rax != opcode || c->regs.rip != high + BH_LINK_HALT_RETURN) {
+ 				rc = -ESTALE;
+ 				break;
+ 			}
+@@ -1025,6 +1036,8 @@
+ 	state->worker = run->worker;
+ 	state->generation = run->generation;
+ 	rc = fki_task_mm_open(task, run->cpu, state->binding, run->generation);
++	if (rc)
++		pr_err("fki: BSP mm open failed cpu=%u rc=%d\n", run->cpu, rc);
+ 	/* Binding can sleep before interval reservation vetoes CPU offline.
+ 	 * An unbound worker may happen to be back on the requested CPU. */
+ 	if (!rc && !bh_cpu_worker_bound(run))
+@@ -1037,6 +1050,8 @@
+ 		rc = xnufusion_mm_prepare_first(&task->lease, &task->interval, task->epoch,
+ 						run->generation, start->grant_pa >> PAGE_SHIFT,
+ 						start->grant_bytes >> PAGE_SHIFT, &tables, &sequence);
++		if (rc)
++			pr_err("fki: BSP first tables failed cpu=%u rc=%d\n", run->cpu, rc);
+ 		if (!rc) {
+ #ifdef CONFIG_X86_FKI_INTERVAL_ENTRY
+ 			if (run->entry_kind == FKI_FIRST_DIRECT_V1)
+@@ -1115,6 +1130,7 @@
+ 	 * A concurrent write of zero must never disarm an active loan. */
+ 	run->recall_limit = READ_ONCE(recall_secs);
+ 	if (!run->recall_limit || !fki_interval_provider_ready()) {
++		pr_err("fki: BSP control admission failed cpu=%u recall=%u\n", ctl->cpu, run->recall_limit);
+ 		rc = -EOPNOTSUPP;
+ 		goto unpin;
+ 	}

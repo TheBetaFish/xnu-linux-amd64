@@ -1,0 +1,68 @@
+--- a/iokit/Kernel/IOInterruptEventSource.cpp
++++ b/iokit/Kernel/IOInterruptEventSource.cpp
+@@ -76,6 +76,20 @@
+ OSMetaClassDefineReservedUnused(IOInterruptEventSource, 6);
+ OSMetaClassDefineReservedUnused(IOInterruptEventSource, 7);
+ 
++// Store a typed callback in IOEventSource's erased slot; restore before calling.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++static inline IOEventSource::Action interruptStoreAction(IOInterruptEventSource::Action fn)
++{
++	return reinterpret_cast<IOEventSource::Action>(fn);
++}
++static inline IOInterruptEventSource::Action interruptLoadAction(IOEventSource::Action fn)
++{
++	return reinterpret_cast<IOInterruptEventSource::Action>(fn);
++}
++#pragma clang diagnostic pop
++
+ bool
+ IOInterruptEventSource::init(OSObject *inOwner,
+     Action inAction,
+@@ -84,7 +98,7 @@
+ {
+ 	bool res = true;
+ 
+-	if (!super::init(inOwner, (IOEventSourceAction) inAction)) {
++	if (!super::init(inOwner, interruptStoreAction(inAction))) {
+ 		return false;
+ 	}
+ 
+@@ -139,11 +153,13 @@
+ 
+ 	autoDisable = (intType == kIOInterruptTypeLevel);
+ 	if (autoDisable) {
+-		intHandler = OSMemberFunctionCast(IOInterruptAction,
+-		    this, &IOInterruptEventSource::disableInterruptOccurred);
++		intHandler = [](OSObject *target, void *ref, IOService *nub, int source) {
++			static_cast<IOInterruptEventSource *>(target)->disableInterruptOccurred(ref, nub, source);
++		};
+ 	} else {
+-		intHandler = OSMemberFunctionCast(IOInterruptAction,
+-		    this, &IOInterruptEventSource::normalInterruptOccurred);
++		intHandler = [](OSObject *target, void *ref, IOService *nub, int source) {
++			static_cast<IOInterruptEventSource *>(target)->normalInterruptOccurred(ref, nub, source);
++		};
+ 	}
+ 
+ 	ret = provider->registerInterrupt(inIntIndex, this, intHandler);
+@@ -353,7 +369,7 @@
+ 		if (kActionBlock & flags) {
+ 			(intActionBlock)(this, numInts);
+ 		} else {
+-			((IOInterruptEventAction)intAction)(owner, this, numInts);
++			interruptLoadAction(intAction)(owner, this, numInts);
+ 		}
+ 
+ 		if (reserved->statistics) {
+@@ -405,7 +421,7 @@
+ 		if (kActionBlock & flags) {
+ 			(intActionBlock)(this, numInts);
+ 		} else {
+-			((IOInterruptEventAction)intAction)(owner, this, numInts);
++			interruptLoadAction(intAction)(owner, this, numInts);
+ 		}
+ 
+ 		if (reserved->statistics) {

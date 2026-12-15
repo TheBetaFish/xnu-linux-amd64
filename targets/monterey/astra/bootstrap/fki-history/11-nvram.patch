@@ -1,0 +1,39 @@
+--- a/loader/xnu-ko/xnu_boot.c
++++ b/loader/xnu-ko/xnu_boot.c
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: APSL-2.0
+ /* XNULINUX modification, 2026-12-11. Validate the complete staged layout before producing EFI metadata.
+  * xnu.ko: Monterey's x86_64 boot environment in real physical memory (xnu_boot.h). Written from xnu-8020.140.41's own
+- * headers and consumers; the placement, the device tree's DeviceTree entry, /options, the bootstrap page tables and the
++ * headers and consumers; the placement, the device tree's DeviceTree entry, the bootstrap page tables and the
+  * vstart entry follow Beringia 39980d4 loader/boot.c (APSL-2.0, ldr_boot_build, build_dt, build_page_tables), which
+  * boots x86_64 XNU this way under Linux. The device tree is written with AFK's writer (adt.c, 583b9a1, unchanged).
+  *
+@@ -197,7 +197,8 @@
+ 	return (need + XNU_BOOT_SLIDE_ALIGN - 1) & ~(XNU_BOOT_SLIDE_ALIGN - 1);
+ }
+ 
+-/* /, /chosen (random-seed), /chosen/memory-map (DeviceTree), /options, and /efi/platform with a known bus frequency. */
++/* XNULINUX 2026-12-13. No NVRAM bank or proxy is supplied on /chosen.
++ * Omit /options so Monterey does not publish an unbacked IODTNVRAM. */
+ static int build_dt(void *buf, const struct xnu_boot_layout *l, const unsigned char seed[XNU_BOOT_SEED], u64_t fsb_hz,
+ 		    const unsigned char *system_id, u64_t *len)
+ {
+@@ -207,7 +208,7 @@
+ 	struct adt a;
+ 
+ 	adt_init(&a, buf, XNU_BOOT_DT_MAX);
+-	adt_node(&a, 1, fsb_hz || system_id ? 3 : 2);
++	adt_node(&a, 1, fsb_hz || system_id ? 2 : 1);
+ 	adt_prop_str(&a, "name", "device-tree");
+ 	adt_node(&a, 2, 1);
+ 	adt_prop_str(&a, "name", "chosen");
+@@ -216,8 +217,6 @@
+ 	adt_prop_str(&a, "name", "memory-map");
+ 	adt_prop(&a, "DeviceTree", dtmap, sizeof(dtmap));
+ 	dtmap_end = a.p;
+-	adt_node(&a, 1, 0);
+-	adt_prop_str(&a, "name", "options");			/* the NVRAM node IODTPlatformExpert publishes */
+ 	if (fsb_hz || system_id) {
+ 		adt_node(&a, 1, 1);
+ 		adt_prop_str(&a, "name", "efi");

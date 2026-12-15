@@ -1,0 +1,11 @@
+--- a/iokit/Kernel/IOCatalogue.cpp
++++ b/iokit/Kernel/IOCatalogue.cpp
+@@ -1064,7 +1064,7 @@
+ 			                terminateOptions |= kIOServiceTerminateNeedWillTerminate;
+ 				}
+ 			        if (!service->terminate(terminateOptions)) {
+-			                IOLog("%s: failed to terminate service %s-0x%qx with options %08llx for new dext %s\n", __FUNCTION__, service->getName(), service->getRegistryEntryID(), (long long)terminateOptions, moduleName->getCStringNoCopy());
++			                IOLog("%s: failed to terminate service %s-0x%qx with options %08llx for new dext %s\n", __FUNCTION__, service->getName(), service->getRegistryEntryID(), (unsigned long long)terminateOptions, moduleName->getCStringNoCopy());
+ 				}
+ 			}
+ 			return false;

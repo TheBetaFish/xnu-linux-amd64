@@ -1,0 +1,8 @@
+{
+  "expected": "f8a0a038b77574b5f9d7d1964697f919a6881760f421f353fdadeea03d6a59ea",
+  "original_sha256": "c20220ca794fb0bc2cf55287e000239d5ceee6acfd8c26c8df23f30e0953fc2b",
+  "patch": "--- original.c\n+++ reconstructed.c\n@@ -100,6 +100,11 @@\n \tcpu_thread_halt();\n }\n \n+#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)\n+boolean_t xnul_amd_boot_cpu_identity(cpu_type_t *,cpu_subtype_t *);\n+uint32_t xnul_amd_boot_cpu_report[5];\n+#endif\n+\n void\n cpu_init(void)\n {\n@@ -108,10 +113,24 @@\n \ttimer_call_queue_init(&cdp->rtclock_timer.queue);\n \tcdp->rtclock_timer.deadline = EndOfAllTime;\n \n-\tcdp->cpu_type = cpuid_cputype();\n-\tcdp->cpu_subtype = cpuid_cpusubtype();\n-\n-\ti386_activate_cpu();\n+#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)\n+ boolean_t private_identity=xnul_amd_boot_cpu_identity(&cdp->cpu_type,&cdp->cpu_subtype);\n+ if (!private_identity)\n+#endif\n+ {\n+  cdp->cpu_type = cpuid_cputype();\n+  cdp->cpu_subtype = cpuid_cpusubtype();\n+ }\n+ i386_activate_cpu();\n+#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)\n+ if(private_identity){\n+  xnul_amd_boot_cpu_report[0]=1;\n+  xnul_amd_boot_cpu_report[1]=cdp->cpu_type;\n+  xnul_amd_boot_cpu_report[2]=cdp->cpu_subtype;\n+  xnul_amd_boot_cpu_report[3]=cdp->cpu_running;\n+  xnul_amd_boot_cpu_report[4]=cdp->cpu_number;\n+ }\n+#endif\n }\n \n kern_return_t\n",
+  "patch_sha256": "ba27cd3f71e8f89f33b59a1f759477c02cc6cdd2afb545519c979dfeebd4753a",
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "source": "osfmk/i386/cpu.c"
+}

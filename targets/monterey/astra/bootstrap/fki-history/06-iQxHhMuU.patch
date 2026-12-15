@@ -1,0 +1,57 @@
+--- a/linux-overlay/drivers/fki/x86_64/exec/cpu.c
++++ b/linux-overlay/drivers/fki/x86_64/exec/cpu.c
+@@ -361,16 +361,45 @@
+ 					found.stage_pa = s->grant_pa + (sec.addr - high);
+ 				}
+ 			} else if (!strncmp(seg.name, "__XNU_LATE", sizeof(seg.name))) {
+-				if (found.limit || seg.nsects != 1 || !seg.bytes ||
+-				    ((seg.va | seg.bytes) & ~PAGE_MASK) || seg.initprot != 3 ||
+-				    seg.maxprot != 3 || seg.filesize != seg.bytes)
++				static const char segment[16] = "__XNU_LATE";
++				static const char names[][16] = {
++					"__const", "__kalloc_type", "__kalloc_var"
++				};
++				/* Strides of Monterey's fixed and variable views. */
++				static const unsigned int strides[] = { 0, 64, 80 };
++				u64 used = 0;
++				u32 j, seen = 0;
++
++				if (found.limit || memcmp(seg.name, segment, sizeof(segment)) ||
++				    (seg.nsects != 1 && seg.nsects != ARRAY_SIZE(names)) ||
++				    !seg.bytes || ((seg.va | seg.bytes) & ~PAGE_MASK) ||
++				    seg.initprot != 3 || seg.maxprot != 3 ||
++				    seg.filesize != seg.bytes || seg.fileoff > U64_MAX - seg.filesize)
+ 					break;
+-				memcpy(&sec, ram + pos + sizeof(seg), sizeof(sec));
+-				if (strncmp(sec.segment, "__XNU_LATE", sizeof(sec.segment)) ||
+-				    strncmp(sec.section, "__const", sizeof(sec.section)) ||
+-				    sec.flags || sec.addr != seg.va || !sec.bytes ||
+-				    sec.bytes > seg.bytes || ALIGN(sec.bytes, PAGE_SIZE) != seg.bytes ||
+-				    sec.offset != seg.fileoff)
++				for (j = 0; j < seg.nsects; j++) {
++					unsigned int k;
++					u64 start;
++
++					memcpy(&sec, ram + pos + sizeof(seg) + j * sizeof(sec), sizeof(sec));
++					for (k = 0; k < ARRAY_SIZE(names); k++)
++						if (!memcmp(sec.section, names[k], sizeof(sec.section)))
++							break;
++					if (k == ARRAY_SIZE(names) || (seen & BIT(k)) ||
++					    memcmp(sec.segment, segment, sizeof(segment)) ||
++					    sec.flags || sec.reloff || sec.nreloc || sec.reserved[0] ||
++					    sec.reserved[1] || sec.reserved[2] || !sec.bytes ||
++					    sec.align > PAGE_SHIFT ||
++					    (strides[k] && (sec.align < 3 || sec.bytes % strides[k])))
++						break;
++					start = ALIGN(used, BIT_ULL(sec.align));
++					if (start > seg.bytes || sec.bytes > seg.bytes - start ||
++					    sec.addr != seg.va + start || sec.offset != seg.fileoff + start)
++						break;
++					used = start + sec.bytes;
++					seen |= BIT(k);
++				}
++				if (j != seg.nsects || seen != BIT(seg.nsects) - 1 ||
++				    ALIGN(used, PAGE_SIZE) != seg.bytes)
+ 					break;
+ 				found.first = s->grant_pa + (seg.va - high);
+ 				found.limit = found.first + seg.bytes;

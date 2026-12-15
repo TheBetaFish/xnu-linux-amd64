@@ -1,0 +1,28 @@
+--- a/iokit/Kernel/IOPMPowerStateQueue.cpp
++++ b/iokit/Kernel/IOPMPowerStateQueue.cpp
+@@ -27,6 +27,16 @@
+  */
+ 
+ #include "IOPMPowerStateQueue.h"
++// Store a typed callback in IOEventSource's erased slot; restore before calling.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++static inline IOPMPowerStateQueueAction powerQueueLoadAction(IOEventSource::Action fn)
++{
++	return reinterpret_cast<IOPMPowerStateQueueAction>(fn);
++}
++#pragma clang diagnostic pop
++
+ 
+ #define super IOEventSource
+ OSDefineMetaClassAndStructors( IOPMPowerStateQueue, IOEventSource )
+@@ -86,7 +96,7 @@
+ bool
+ IOPMPowerStateQueue::checkForWork( void )
+ {
+-	IOPMPowerStateQueueAction queueAction = (IOPMPowerStateQueueAction) action;
++	IOPMPowerStateQueueAction queueAction = powerQueueLoadAction(action);
+ 	PowerEventEntry * entry;
+ 
+ 	IOLockLock(queueLock);

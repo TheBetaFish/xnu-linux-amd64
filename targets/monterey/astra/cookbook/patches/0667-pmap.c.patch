@@ -1,0 +1,47 @@
+--- a/osfmk/x86_64/pmap.c
++++ b/osfmk/x86_64/pmap.c
+@@ -312,6 +312,26 @@
+ boolean_t pmap_smep_enabled = FALSE;
+ boolean_t pmap_smap_enabled = FALSE;
+ 
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++extern boolean_t xnul_amd_boot_pmap_feature(unsigned int,boolean_t *);
++#endif
++static boolean_t
++xnul_pmap_feature(unsigned int selector)
++{
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ boolean_t present;
++ if(xnul_amd_boot_pmap_feature(selector,&present)){
++  if(selector==0&&present)panic("AMD TCG PCID activation remains unqualified");
++  return present;
++ }
++#endif
++ switch(selector){
++ case 2: return !!(cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_SMEP);
++ case 3: return !!(cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_SMAP);
++ default: panic("Invalid pmap feature selector");
++ }
++}
++
+ void
+ pmap_cpu_init(void)
+ {
+@@ -329,7 +349,7 @@
+ 	cdp->cpu_task_map = TASK_MAP_64BIT;
+ 
+ 	pmap_pcid_configure();
+-	if (cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_SMEP) {
++	if (xnul_pmap_feature(2u)) {
+ 		pmap_smep_enabled = TRUE;
+ #if     DEVELOPMENT || DEBUG
+ 		boolean_t nsmep;
+@@ -341,7 +361,7 @@
+ 			set_cr4(get_cr4() | CR4_SMEP);
+ 		}
+ 	}
+-	if (cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_SMAP) {
++	if (xnul_pmap_feature(3u)) {
+ 		pmap_smap_enabled = TRUE;
+ #if DEVELOPMENT || DEBUG
+ 		boolean_t nsmap;

@@ -22,4 +22,4 @@ This repository also contains the [AFK FKI reference](../fki-ko/README.md), [loa
 
 The pinned source is not a place for undocumented experiments. Keep source provenance and architecture-specific patches separate.
 
-The fork now contains [targets/monterey](../targets/monterey/) with a declarative identity descriptor, not a second XNU source tree. The approved layout reserves targets/tahoe and targets/future for subsequent work. CP628 compares a separate Tahoe source reference; the upstream path table above describes Monterey, not a verified Tahoe build map. See [version targets](version-targets.md).
+The [Monterey target](../targets/monterey/) now includes [Astra sources and recipes](../targets/monterey/astra/HISTORY.md). The original milestone reports and the [file index](../targets/monterey/astra/FILES.md) identify different points in development. Use the matching source profile for comparisons. See [version targets](version-targets.md) for other releases.

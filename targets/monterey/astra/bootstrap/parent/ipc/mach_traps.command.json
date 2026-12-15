@@ -1,0 +1,20 @@
+[
+  "clang-19",
+  "-target",
+  "x86_64-apple-macos12.5",
+  "-DPRIVATE",
+  "-x",
+  "assembler-with-cpp",
+  "-I@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/syscall-include",
+  "-I@ROOT@/research/m1/xnu/EXTERNAL_HEADERS",
+  "-I@ROOT@/research/m1/xnu/osfmk",
+  "-isysroot",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk",
+  "-MD",
+  "-MF",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/mach_traps.d",
+  "-c",
+  "@ROOT@/research/m1/xnu/libsyscall/mach/mach_traps.s",
+  "-o",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/mach_traps.o"
+]

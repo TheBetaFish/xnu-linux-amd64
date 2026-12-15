@@ -1,0 +1,94 @@
+--- a/iokit/Kernel/IOPlatformExpert.cpp
++++ b/iokit/Kernel/IOPlatformExpert.cpp
+@@ -520,7 +520,7 @@
+ 
+ 	kprintf("pm%u %p %.30s %d %lx %lx\n",
+ 	    nowus, OBFUSCATE(current_thread()), who,            // Identity
+-	    (int) event, (long)OBFUSCATE(param1), (long)OBFUSCATE(param2));                     // Args
++	    (int) event, (unsigned long)OBFUSCATE(param1), (unsigned long)OBFUSCATE(param2));                     // Args
+ }
+ 
+ 
+@@ -2315,3 +2315,82 @@
+ 
+ 	return false;
+ }
++
++
++#if defined(__x86_64__)
++#include <pexpert/i386/boot.h>
++#include <i386/cpuid.h>
++extern "C" {
++extern unsigned int max_cpus_from_firmware;
++}
++
++/* Standalone Legacy BSP platform, restricted to the verified UP handoff.
++ * This provides real platform matching and base platform initialization.
++ * It does not implement ACPI AML, PCI, IOAPIC, IOCPU or sleep/restart.
++ */
++class XNULegacyPlatform : public IOPlatformExpert
++{
++    OSDeclareDefaultStructors(XNULegacyPlatform);
++public:
++    IOService *probe(IOService *provider, SInt32 *score) APPLE_KEXT_OVERRIDE;
++    bool configure(IOService *provider) APPLE_KEXT_OVERRIDE;
++};
++
++OSDefineMetaClassAndStructors(XNULegacyPlatform, IOPlatformExpert);
++
++static bool
++xnul_legacy_up_platform(IOService *provider)
++{
++    const boot_args *args = (const boot_args *)PE_state.bootArgs;
++    if (!args || max_cpus_from_firmware != 1) {
++        return false;
++    }
++    if (args->efiMode == 0) {
++        return true;
++    }
++    /* Scoped EFI64 ACPI UP diagnostic: retain the actual provider identity
++     * and validated firmware count; do not admit unqualified physical paths. */
++    if (args->efiMode != kBootArgsEfiMode64 ||
++        args->Version != kBootArgsVersion2 || !args->efiSystemTable ||
++        !cpuid_vmm_present() ||
++        !OSDynamicCast(IOPlatformExpertDevice, provider)) {
++        return false;
++    }
++    uint32_t leaf[4];
++    do_cpuid(0x40000000U, leaf);
++    if (leaf[0] < 0x40000000U || leaf[0] > 0x4000ffffU ||
++        memcmp(&leaf[1], "TCGTCGTCGTCG", 12)) {
++        return false;
++    }
++    const OSData *model = OSDynamicCast(OSData, provider->getProperty("model"));
++    const OSData *compatible = OSDynamicCast(OSData, provider->getProperty("compatible"));
++    return model && compatible &&
++        model->getLength() == sizeof("ACPI") &&
++        compatible->getLength() == sizeof("ACPI") &&
++        !memcmp(model->getBytesNoCopy(), "ACPI", sizeof("ACPI")) &&
++        !memcmp(compatible->getBytesNoCopy(), "ACPI", sizeof("ACPI"));
++}
++
++IOService *
++XNULegacyPlatform::probe(IOService *provider, SInt32 *score)
++{
++    if (!xnul_legacy_up_platform(provider)) {
++        return NULL;
++    }
++    return IOPlatformExpert::probe(provider, score);
++}
++
++bool
++XNULegacyPlatform::configure(IOService *provider)
++{
++    if (!xnul_legacy_up_platform(provider) || !IOPlatformExpert::configure(provider)) {
++        return false;
++    }
++    /* Native BSP is already executing. Publish validated firmware capacity
++     * through the normal lock/wakeup API; do not manufacture CPU objects.
++     */
++    ml_set_max_cpus(max_cpus_from_firmware);
++    registerService();
++    return true;
++}
++#endif

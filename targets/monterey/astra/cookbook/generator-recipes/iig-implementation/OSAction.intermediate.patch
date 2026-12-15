@@ -1,0 +1,247 @@
+--- /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/generated-modern/OSAction.iig.cpp
++++ /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/monterey/generated/DriverKit/OSAction.iig.cpp
+@@ -12,6 +12,39 @@
+ #include <DriverKit/OSAction.h>
+ 
+ 
++
++/* XNU 8020 kernel-only compatibility probe. No IORPC ABI field additions. */
++#if KERNEL
++static IORPCMessage *xnulinux_checked_rpc_content(const IORPC rpc)
++{
++    IORPCMessageMach *mach = rpc.message;
++    if (!mach || rpc.sendSize < sizeof(*mach) + sizeof(IORPCMessage))
++        return NULL;
++    const size_t n = mach->msgh.msgh_size;
++    if (n > rpc.sendSize || n < sizeof(*mach) + sizeof(IORPCMessage) ||
++        mach->msgh.msgh_id != kIORPCVersion190615)
++        return NULL;
++    size_t offset = sizeof(*mach);
++    for (uint32_t i = 0; i < mach->msgh_body.msgh_descriptor_count; ++i) {
++        /* Validate a descriptor before letting the pinned implementation walk it.
++         * x86_64 kernel port and OOL descriptors have the same size. */
++        static_assert(sizeof(mach_msg_port_descriptor_t) == sizeof(mach_msg_ool_descriptor_t), "descriptor width");
++        if (n - offset < sizeof(mach_msg_port_descriptor_t) + sizeof(IORPCMessage))
++            return NULL;
++        const auto *desc = (const mach_msg_port_descriptor_t *)((const char *)mach + offset);
++        if (desc->type != MACH_MSG_PORT_DESCRIPTOR && desc->type != MACH_MSG_OOL_DESCRIPTOR)
++            return NULL;
++        offset += sizeof(*desc);
++    }
++    if (n - offset < sizeof(IORPCMessage)) return NULL;
++    auto *content = IORPCMessageFromMach(mach, false);
++    if ((const char *)content != (const char *)mach + offset) return NULL;
++    if (content->objectRefs > (n - offset - sizeof(IORPCMessage))/sizeof(OSObjectRef))
++        return NULL;
++    return content;
++}
++#endif
++
+ #if __has_builtin(__builtin_load_member_function_pointer)
+ #define SimpleMemberFunctionCast(cfnty, self, func) (cfnty)__builtin_load_member_function_pointer(self, func)
+ #else
+@@ -71,17 +104,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct OSAction_Create_Msg * message;
+-#else /* KERNEL */
+         const struct OSAction_Create_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct OSAction_Create_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct OSAction_Create_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } OSAction_Create_Invocation;
+ struct OSAction_CreateWithTypeName_Msg_Content
+@@ -142,17 +168,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct OSAction_CreateWithTypeName_Msg * message;
+-#else /* KERNEL */
+         const struct OSAction_CreateWithTypeName_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct OSAction_CreateWithTypeName_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct OSAction_CreateWithTypeName_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } OSAction_CreateWithTypeName_Invocation;
+ struct OSAction_Aborted_Msg_Content
+@@ -198,17 +217,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct OSAction_Aborted_Msg * message;
+-#else /* KERNEL */
+         const struct OSAction_Aborted_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct OSAction_Aborted_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct OSAction_Aborted_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } OSAction_Aborted_Invocation;
+ #if !KERNEL
+@@ -321,11 +333,7 @@
+ 
+ #endif /* !KERNEL */
+ 
+-#ifdef KERNEL
+-#define MESSAGE_CONTENT(__field) (messageContent->__field)
+-#else /* KERNEL */
+ #define MESSAGE_CONTENT(__field) (message->content.__field)
+-#endif /* KERNEL */
+ 
+ kern_return_t
+ OSAction::Dispatch(const IORPC rpc)
+@@ -337,11 +345,12 @@
+ OSAction::_Dispatch(OSAction * self, const IORPC rpc)
+ {
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -370,11 +379,12 @@
+ #endif /* !KERNEL */
+ 
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -441,11 +451,7 @@
+ 
+     msg->content.referenceSize = referenceSize;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     ret = OSMTypeID(OSAction)->Invoke(rpc);
+ 
+     if (kIOReturnSuccess == ret)
+@@ -518,11 +524,7 @@
+     msg->typeName__descriptor.address = (void *) __builtin_offsetof(OSAction_CreateWithTypeName_Msg_Content, typeName);
+     msg->content.typeName = typeName;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     ret = OSMTypeID(OSAction)->Invoke(rpc);
+ 
+     if (kIOReturnSuccess == ret)
+@@ -569,11 +571,7 @@
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = NULL, .sendSize = sizeof(*msg), .replySize = 0, .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = NULL, .sendSize = sizeof(*msg), .replySize = 0 };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -585,14 +583,17 @@
+ {
+     OSAction_Create_Invocation rpc = { _rpc };
+     OSAction_Create_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const OSAction_Create_Msg *         message = rpc.message;
+-    const OSAction_Create_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const OSAction_Create_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(OSAction_Create_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (OSAction_Create_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     OSObject * target;
+@@ -629,14 +630,17 @@
+ {
+     OSAction_CreateWithTypeName_Invocation rpc = { _rpc };
+     OSAction_CreateWithTypeName_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const OSAction_CreateWithTypeName_Msg *         message = rpc.message;
+-    const OSAction_CreateWithTypeName_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const OSAction_CreateWithTypeName_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(OSAction_CreateWithTypeName_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (OSAction_CreateWithTypeName_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     OSObject * target;
+@@ -676,12 +680,15 @@
+ {
+     OSAction_Aborted_Invocation rpc = { _rpc };
+     OSAction_Aborted_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const OSAction_Aborted_Msg *         message = rpc.message;
+-    const OSAction_Aborted_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const OSAction_Aborted_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(OSAction_Aborted_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (OSAction_Aborted_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ 
+     if (1 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+     if (OSAction_Aborted_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);

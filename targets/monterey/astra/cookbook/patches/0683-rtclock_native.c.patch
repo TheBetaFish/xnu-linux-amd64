@@ -1,0 +1,131 @@
+--- a/osfmk/i386/rtclock_native.c
++++ b/osfmk/i386/rtclock_native.c
+@@ -53,6 +53,88 @@
+ static uint64_t rtc_decrementer_min;
+ static uint64_t rtc_decrementer_max;
+ 
++/*	$NetBSD: lapic.c,v 1.94 2026/02/07 01:52:33 riastradh Exp $	*/
++
++/*-
++ * Copyright (c) 2000, 2008, 2020 The NetBSD Foundation, Inc.
++ * All rights reserved.
++ *
++ * This code is derived from software contributed to The NetBSD Foundation
++ * by RedBack Networks Inc.
++ *
++ * Author: Bill Sommerfeld
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE NETBSD FOUNDATION, INC. AND CONTRIBUTORS
++ * ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
++ * TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE FOUNDATION OR CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++ * POSSIBILITY OF SUCH DAMAGE.
++ */
++
++/* Adapted from NetBSD lapic_calibrate_timer(true), rev 1.94.
++ * Use XNU delay and the already established TSC, not polling iteration count.
++ * Restore the originally idle timer. Keep the measured LAPIC domain distinct
++ * from unresolved global bus metadata. Candidate only, not hardware admission.
++ */
++#include <kern/clock.h>
++#include "serialized_tsc.h"
++static uint64_t lapic_timer_to_ns, ns_to_lapic_timer;
++static boolean_t
++lapic_calibration_tcg_present(void)
++{
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ extern boolean_t xnul_amd_native_rtc_tcg_present(boolean_t *);
++ boolean_t present=FALSE;
++ if (xnul_amd_native_rtc_tcg_present(&present)) return present;
++#endif
++ return !memcmp(cpuid_vmm_info()->cpuid_vmm_vendor,"TCGTCGTCGTCG",12);
++}
++static boolean_t
++lapic_calibrate_tsc(void)
++{
++ uint32_t lvt,div,start,end;
++ uint64_t a0,a1,b0,b1,dt,rate,factor;
++ if (!lapic_ops || ml_get_interrupts_enabled() ||
++     !lapic_calibration_tcg_present() || !tscFreq) return FALSE;
++ lvt=LAPIC_READ(LVT_TIMER);div=LAPIC_READ(TIMER_DIVIDE_CONFIG);
++ if (!(lvt&LAPIC_LVT_MASKED) || (lvt&(LAPIC_LVT_PERIODIC|LAPIC_LVT_TSC_DEADLINE)) ||
++     div!=divide_by_1 || LAPIC_READ(TIMER_INITIAL_COUNT) || LAPIC_READ(TIMER_CURRENT_COUNT)) return FALSE;
++ /* NetBSD second pass: masked one-shot divide by one, 75 ms delay (owner choice; NetBSD original 50 ms),
++  * TSC-bracketed endpoints. XNU serializing helper already used for TSC discovery. */
++ lapic_set_timer(FALSE,one_shot,divide_by_1,0x80000000U);
++ (void)LAPIC_READ(TIMER_CURRENT_COUNT);
++ a0=xnul_dp120_serialized_tsc();start=LAPIC_READ(TIMER_CURRENT_COUNT);a1=xnul_dp120_serialized_tsc();
++ delay(75000);
++ b0=xnul_dp120_serialized_tsc();end=LAPIC_READ(TIMER_CURRENT_COUNT);b1=xnul_dp120_serialized_tsc();
++ lapic_set_timer(FALSE,one_shot,divide_by_1,0);
++ if (LAPIC_READ(LVT_TIMER)!=lvt || LAPIC_READ(TIMER_DIVIDE_CONFIG)!=div ||
++     LAPIC_READ(TIMER_INITIAL_COUNT) || LAPIC_READ(TIMER_CURRENT_COUNT) ||
++     !end || start<=end || a1<a0 || b0<a1 || b1<b0) return FALSE;
++ dt=(b0+(b1-b0)/2)-(a0+(a1-a0)/2);
++ if (!dt || (uint64_t)(start-end)>UINT64_MAX/tscFreq) return FALSE;
++ rate=(uint64_t)(start-end)*tscFreq/dt;
++ if (!rate) return FALSE;
++ factor=(1000000000ULL<<32)/rate;
++ if (!factor) return FALSE;
++ lapic_timer_to_ns=factor;ns_to_lapic_timer=UINT64_MAX/factor;
++ return TRUE;
++}
++
+ static uint64_t
+ deadline_to_decrementer(
+ 	uint64_t        deadline,
+@@ -90,7 +172,7 @@
+ 		 */
+ 		count = deadline_to_decrementer(deadline, now);
+ 		set = now + count;
+-		lapic_set_timer_fast((uint32_t) tmrCvt(count, busFCvtn2t));
++		lapic_set_timer_fast((uint32_t) tmrCvt(count, ns_to_lapic_timer ? ns_to_lapic_timer : busFCvtn2t));
+ 	} else {
+ 		lapic_set_timer(FALSE, one_shot, divide_by_1, 0);
+ 	}
+@@ -166,7 +248,15 @@
+ 	int     TSC_deadline_timer = 0;
+ 
+ 	/* See whether we can use the local apic in TSC-deadline mode */
+-	if ((cpuid_features() & CPUID_FEATURE_TSCTMR)) {
++	#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ extern boolean_t xnul_amd_boot_tsc_deadline_present(boolean_t *);
++ boolean_t deadline=FALSE;
++ if(!xnul_amd_boot_tsc_deadline_present(&deadline))
++  deadline=!!(cpuid_features() & CPUID_FEATURE_TSCTMR);
++ if(deadline) {
++#else
++ if ((cpuid_features() & CPUID_FEATURE_TSCTMR)) {
++#endif
+ 		TSC_deadline_timer = 1;
+ 		PE_parse_boot_argn("TSC_deadline_timer", &TSC_deadline_timer,
+ 		    sizeof(TSC_deadline_timer));
+@@ -187,7 +277,12 @@
+ 		/*
+ 		 * Compute the longest interval using LAPIC timer.
+ 		 */
+-		rtc_decrementer_max = tmrCvt(0x7fffffffULL, busFCvtt2n);
++		if (!busFCvtt2n && !busFCvtn2t && !busFreq) {
++			if (!lapic_calibrate_tsc()) {
++				panic("LAPIC timer calibration failed");
++			}
++		}
++		rtc_decrementer_max = tmrCvt(0x7fffffffULL, lapic_timer_to_ns ? lapic_timer_to_ns : busFCvtt2n);
+ 		kprintf("maxDec: %lld\n", rtc_decrementer_max);
+ 		rtc_decrementer_min = 1 * NSEC_PER_USEC;  /* 1 usec */
+ 	}

@@ -1,0 +1,352 @@
+[
+  {
+    "filtered_sha256": "6ee227afc35b8736fa75ec0fcbd3a197d6e0c126454dfeb327179fedcdbf60f1",
+    "source": "EXTERNAL_HEADERS/CoreEntitlements/CoreEntitlements.h",
+    "source_sha256": "6ee227afc35b8736fa75ec0fcbd3a197d6e0c126454dfeb327179fedcdbf60f1"
+  },
+  {
+    "filtered_sha256": "9ea954c41dc6acafad8b78d3be20f41acc221b9618d3d95b5b2d5170ce205ffa",
+    "source": "EXTERNAL_HEADERS/CoreEntitlements/Entitlements.h",
+    "source_sha256": "9ea954c41dc6acafad8b78d3be20f41acc221b9618d3d95b5b2d5170ce205ffa"
+  },
+  {
+    "filtered_sha256": "17f84973a21d5c00eb19c6c7f3520b36cb183280d248075b7bea4aba1dc0e900",
+    "source": "EXTERNAL_HEADERS/CoreEntitlements/Errors.h",
+    "source_sha256": "17f84973a21d5c00eb19c6c7f3520b36cb183280d248075b7bea4aba1dc0e900"
+  },
+  {
+    "filtered_sha256": "c887ba77fcb9b3d9a5dce24f6de00aa3f93597e840dc937915822a918b0df87a",
+    "source": "EXTERNAL_HEADERS/CoreEntitlements/QueryHelpers.h",
+    "source_sha256": "c887ba77fcb9b3d9a5dce24f6de00aa3f93597e840dc937915822a918b0df87a"
+  },
+  {
+    "filtered_sha256": "2707a7f9f3c75e91ee288923f6bb04ed362a01ee1f9803cb83aefbb7645f2a01",
+    "source": "EXTERNAL_HEADERS/CoreEntitlements/Result.h",
+    "source_sha256": "2707a7f9f3c75e91ee288923f6bb04ed362a01ee1f9803cb83aefbb7645f2a01"
+  },
+  {
+    "filtered_sha256": "e110ff978cadaf7fe57abb0ac47e93480a2a1e423e23f68b4ef90f49dea66e05",
+    "source": "EXTERNAL_HEADERS/CoreEntitlements/Runtime.h",
+    "source_sha256": "e110ff978cadaf7fe57abb0ac47e93480a2a1e423e23f68b4ef90f49dea66e05"
+  },
+  {
+    "filtered_sha256": "5ec5aee7589f1850e651e0878a25895078fc5f16602718f9cce446a40b34d98a",
+    "source": "EXTERNAL_HEADERS/CoreEntitlements/Serialization.h",
+    "source_sha256": "5ec5aee7589f1850e651e0878a25895078fc5f16602718f9cce446a40b34d98a"
+  },
+  {
+    "filtered_sha256": "2a6dbda98ad6a6e49553d3b8677e494f73d0c9686f5a886a7e0b0f04d52b8df2",
+    "source": "bsd/libkern/copyio.h",
+    "source_sha256": "9eaba5b823e52ac4a1ba9c95b4181e8d8829a6226795015b4bd2576f759663f9"
+  },
+  {
+    "filtered_sha256": "af5ed515acf561db36fe622a5c7a7b4348d1bf6e212ca60b141c7cabdadb7912",
+    "source": "bsd/libkern/libkern.h",
+    "source_sha256": "37736615ded1af9fa4909f220fd6c5bbbf9bc14b125f9fc5580d202fa89e5e77"
+  },
+  {
+    "filtered_sha256": "0b4aa055199f1aa01485a7951a191aed5e3c8377be334e9a9e928988d52d1409",
+    "source": "bsd/sys/_types/_os_inline.h",
+    "source_sha256": "0b4aa055199f1aa01485a7951a191aed5e3c8377be334e9a9e928988d52d1409"
+  },
+  {
+    "filtered_sha256": "5af25ae3475416a20b274dfec7b32b3f93414ce48361b9a919f132a76d11dc83",
+    "source": "bsd/sys/acct.h",
+    "source_sha256": "b15d377af94fdb29c8019f97fbfdd4ec9cd87189fc013223c4cfa3a837ae47b7"
+  },
+  {
+    "filtered_sha256": "5f6cff727fd20bfc65ca5ccc0819179e3a3709fc4cacdfbbd6c6f35dca24128d",
+    "source": "bsd/sys/filio.h",
+    "source_sha256": "26291b4acd52a706883c4b091b1e477b7e5bca14e81404b1ef18647bac25c9cf"
+  },
+  {
+    "filtered_sha256": "b3284ebc39413010e71d77efbae1b5ec71d2cf0b3c9ae9f2095e7fe827976694",
+    "source": "bsd/sys/ioccom.h",
+    "source_sha256": "b3284ebc39413010e71d77efbae1b5ec71d2cf0b3c9ae9f2095e7fe827976694"
+  },
+  {
+    "filtered_sha256": "f0097506fdecfc5e3567cbbc7c28a315295e0b242ffc3f3629b67aee0024442c",
+    "source": "bsd/sys/ioctl.h",
+    "source_sha256": "0e04ffc00e601cb42240c56ea32e276c6d6e21d8e870a0a60f0f52afef47f0e1"
+  },
+  {
+    "filtered_sha256": "9c6967503e2db7e453520b1299026fb4e96c0e65426e122e0c03519c04585c99",
+    "source": "bsd/sys/kauth.h",
+    "source_sha256": "4e8015333543939cd1d7b362ac093216b8d76e281a9569186cfc6765cce36f67"
+  },
+  {
+    "filtered_sha256": "804bc6d77a4844665a2e9542d36cf1e99a9cf73ffe88e435b7f2a41ab56eed47",
+    "source": "bsd/sys/kernel.h",
+    "source_sha256": "fc1fb1d1c4702c7e7e2b6c1cc1adbe22571a1867552dfc7574756ea3bbfb753d"
+  },
+  {
+    "filtered_sha256": "9ca97ce6b5e0349ea566ccb1a482fa86502d1304860d90855fb7c2af09cbefce",
+    "source": "bsd/sys/malloc.h",
+    "source_sha256": "9bd217c46e9c84b6f7a2aba680be2c6b47a45bf294827cc56bd51ab76befb487"
+  },
+  {
+    "filtered_sha256": "903f08f8fcba5b9a55d6d6700eb4024b0ca8def70605afe18d9a6b0d6cbf966c",
+    "source": "bsd/sys/resourcevar.h",
+    "source_sha256": "e696c350f9508109947363f372969e86f6e535de08e5b9bf563cc22d0755b80e"
+  },
+  {
+    "filtered_sha256": "5620d803a431a1c575f509373a2e388d0500b36efbcddcca474b122296e75f2f",
+    "source": "bsd/sys/signalvar.h",
+    "source_sha256": "833d24bb5d1c9a22fab845cb23a6a7c3b3fe57cd9fa8f2133b4704cdd587e14a"
+  },
+  {
+    "filtered_sha256": "50e4a51184e673d653cda2db603a7ed4a093a730bd6401d3fc92204f8cefeaaa",
+    "source": "bsd/sys/sockio.h",
+    "source_sha256": "717d15013b12bb7ed388b50be553229cfdcbd515851ffca2caa450e626ab583f"
+  },
+  {
+    "filtered_sha256": "648c99e5d1aff313b583570634d178468f428efc5f26f214383f0f33b2446361",
+    "source": "bsd/sys/syslog.h",
+    "source_sha256": "58fa4c384555f3069a20644a31245bee42783cec0e795e97e29625f66ec02fb8"
+  },
+  {
+    "filtered_sha256": "5ee212f6e35299fb2b5cdcee0a93604e9f4487be6b6b1e1b65f901a0bd171ea5",
+    "source": "bsd/sys/systm.h",
+    "source_sha256": "21bddfe93d43c4d5b2709570ffd7f864a30f4a2c7ec94ce7a0b65bc90579a471"
+  },
+  {
+    "filtered_sha256": "c70ddbdbb7f9786f48840b2a05cdaf3ee05b225ddc3c29bdc13a40a889c77fbc",
+    "source": "bsd/sys/timeb.h",
+    "source_sha256": "278488608d5026c569a60cfee129305cb19974a3ebfb15a1ae2bd2c62c3f76c6"
+  },
+  {
+    "filtered_sha256": "aff86a02591fd5aa651829a3596129ec3d7496c4ffd2d887f63b0cbbaf1e128c",
+    "source": "bsd/sys/times.h",
+    "source_sha256": "81eea8597a0efc7c0529160fbde66948f72a6f98e77c973ba8a2d4b285e1c60c"
+  },
+  {
+    "filtered_sha256": "576c0bc53d4f0ab613a8ee6433c92173c1fb183bd1e0cf11243229152e32b710",
+    "source": "bsd/sys/ttycom.h",
+    "source_sha256": "13fbbbe40ede4ac4260d3de9d01f6780a9cf907b98828372dc8d26a26df4463a"
+  },
+  {
+    "filtered_sha256": "18fb61dbfa0f71f0225233052c1bac98ec25fcf9b2d071a9b8b109f988362823",
+    "source": "bsd/sys/wait.h",
+    "source_sha256": "3a5896c72f9b60736234a05016da01cbc9bd62ddf9f4d00bf9a39f988c57c228"
+  },
+  {
+    "filtered_sha256": "f72c8736f89337c49ccbc0ba25b14ff4939747479ac1d4e79bdefe4b1c9edc15",
+    "source": "iokit/IOKit/IOInterrupts.h",
+    "source_sha256": "12ed6bf742f5c5765fc7ba5bb6566e212117d73a9f183dcc05ee0df87922f8a8"
+  },
+  {
+    "filtered_sha256": "d17d3304cb999d80a98165490aa38e0a550a8a3fa914b764e906dd68681bd3c9",
+    "source": "libkern/libkern/OSByteOrder.h",
+    "source_sha256": "d17d3304cb999d80a98165490aa38e0a550a8a3fa914b764e906dd68681bd3c9"
+  },
+  {
+    "filtered_sha256": "dca8b287bf63b00de15a9db5f9a3f3794db15948d1599a7d5966ec072d07aae1",
+    "source": "libkern/libkern/crc.h",
+    "source_sha256": "dca8b287bf63b00de15a9db5f9a3f3794db15948d1599a7d5966ec072d07aae1"
+  },
+  {
+    "filtered_sha256": "9b92de53b00b766b6891c679bb74a18268e15b1dad1b299918357e5b6ae1a99d",
+    "source": "libkern/libkern/i386/OSByteOrder.h",
+    "source_sha256": "9b92de53b00b766b6891c679bb74a18268e15b1dad1b299918357e5b6ae1a99d"
+  },
+  {
+    "filtered_sha256": "3ed2e0bdb286f2d4a1bfd9cd1a9f958a758b4c0e2b46b70639f07d86b04f97b6",
+    "source": "libkern/libkern/section_keywords.h",
+    "source_sha256": "3ed2e0bdb286f2d4a1bfd9cd1a9f958a758b4c0e2b46b70639f07d86b04f97b6"
+  },
+  {
+    "filtered_sha256": "cd296fffb9b157cf816eafd8aa64f5aaf435968338fb762006d6c3ad650e2e97",
+    "source": "libkern/os/alloc_util.h",
+    "source_sha256": "cd296fffb9b157cf816eafd8aa64f5aaf435968338fb762006d6c3ad650e2e97"
+  },
+  {
+    "filtered_sha256": "fdaa3d66b6a646191d3318d0667414f363a0c251ab3328ce3fa8c67c3619413b",
+    "source": "libkern/os/atomic.h",
+    "source_sha256": "636a5ec02f2e628d565eb7a6f6c2c21d4d53507b8dda003ccb73e6acd5d516c5"
+  },
+  {
+    "filtered_sha256": "62cd84228b44b72a7a7590444967f8ec2bde0efd8055968f5ebf3daeedd7c698",
+    "source": "libkern/os/log.h",
+    "source_sha256": "cf0887576c9214aeaee3524cde96236fb005fc439ec88c4edad0a6469dd34799"
+  },
+  {
+    "filtered_sha256": "2c54c735d488d9da7955f8548b94c7f2e859655afe7ebddb14acb307937df1ed",
+    "source": "libkern/os/object.h",
+    "source_sha256": "bab695d53ccfd7baad06b50c36f81f28325f31a7b7aa05a7776335c26983630f"
+  },
+  {
+    "filtered_sha256": "cd3ff5bc7dc5ec3463d2ae3d1c77cef2cacdd1b1274ca90fa91aa0264a976f62",
+    "source": "osfmk/i386/machine_routines.h",
+    "source_sha256": "947ecee6b48c235c22a1f9d0c299d938e14bdda9f37a999d8a9daa6b0cfe5c50"
+  },
+  {
+    "filtered_sha256": "c55f79c6f929d172552cbd7c6f2dab44fcb43610b48c0f5367206c8ac46c43ac",
+    "source": "osfmk/kern/cs_blobs.h",
+    "source_sha256": "c55f79c6f929d172552cbd7c6f2dab44fcb43610b48c0f5367206c8ac46c43ac"
+  },
+  {
+    "filtered_sha256": "787e637623d20c61418478e83b35d7352422c15403e811c9ec86ab6f583fad47",
+    "source": "osfmk/kern/kalloc.h",
+    "source_sha256": "aa101100230a26fb290574d944fcdd76d09f1e40ccce9e9f30a6fbd95efd4d98"
+  },
+  {
+    "filtered_sha256": "8fbde4769ea4ff1a38e7092423dc3e5e5d07091797a2ba20c27047547ed70fe4",
+    "source": "osfmk/kern/percpu.h",
+    "source_sha256": "7b13d98bc296f5f62b81dbf30da7e90906ef5e13e50931c40a1887730305cbc5"
+  },
+  {
+    "filtered_sha256": "99481fb465aacbad85d4e04cbbb184c6804a4f0b41a83565e6f30abec31da587",
+    "source": "osfmk/kern/processor.h",
+    "source_sha256": "63ddf3c802cf83d995c421400cb7308323243691150d619888ffd81cebefb6be"
+  },
+  {
+    "filtered_sha256": "972c4ab57fd92ca64fa61d84f9f0a2b742d6cc7b29d19845173c8619f856ec8e",
+    "source": "osfmk/kern/sched_prim.h",
+    "source_sha256": "9c049372ee08823f0824b34a37df56b39a25669f73ee648d988bd71d330ebf57"
+  },
+  {
+    "filtered_sha256": "e2da5a45345c9af4f0bbf576af2f6d9cee3d27513c23d5835da40bafd218df2a",
+    "source": "osfmk/kern/task.h",
+    "source_sha256": "245a18cc42604006b380cbdd81c2c1d99e05ead70e9601d6893025959df1cad0"
+  },
+  {
+    "filtered_sha256": "b98a008f289be92fb11962193b1b189f872e508a3abbed4e7f2d60c61ffc6825",
+    "source": "osfmk/kern/task_ref.h",
+    "source_sha256": "a08f7eadacd266755ba68084e106c24f12f69c9b09e0b6b84f0a32502082009b"
+  },
+  {
+    "filtered_sha256": "bade89b68480123b9990c6ad5aff484302b82548b38463b79763b0209716d9dd",
+    "source": "osfmk/kern/trustcache.h",
+    "source_sha256": "8924a6eb9710260471322b6252e8c2c3d980b3621c4a108a66ba34b33f10a1de"
+  },
+  {
+    "filtered_sha256": "30b4a1e26f6dd378aeaabce4b2585ab32420434fe4b94486ad7690c7bde56fed",
+    "source": "osfmk/kern/zalloc.h",
+    "source_sha256": "c784675d933d7804ab1cb4b530311cfb4c7a341b3c81d04ba3e6d5713708d01a"
+  },
+  {
+    "filtered_sha256": "2b5ac41521dc888cbc9b9ffb57fe8b21f5ee673fc09ddb5f8b0f4d3af6093b53",
+    "source": "osfmk/mach/i386/sdt_isa.h",
+    "source_sha256": "d48838787d5aff5c53fb9b88364daa722a49c36c2a85a018745989f830b6cca3"
+  },
+  {
+    "filtered_sha256": "e21105cbed341d7f545d66faa91140408f06d1dd9159d7dc6f8012d4e94ccfca",
+    "source": "osfmk/mach/machine/sdt.h",
+    "source_sha256": "e857db7ad6de524436e1443d2fe7d651b95a72f5d188ac50eb6c2b5f12bab3e4"
+  },
+  {
+    "filtered_sha256": "f832143587113bde3dd0f22ae4d1633eae11fc3033cde1c7e9a60b7129fb7fb1",
+    "source": "osfmk/mach/machine/sdt_isa.h",
+    "source_sha256": "f832143587113bde3dd0f22ae4d1633eae11fc3033cde1c7e9a60b7129fb7fb1"
+  },
+  {
+    "filtered_sha256": "74940a1ca1eb602714ea641a50925a17b729f7351ec909219fe2444c4a380cfa",
+    "source": "osfmk/mach/mig.h",
+    "source_sha256": "be9fc7155d6592fcdfea058eee1387bde75a12ad1b09ec4a74b97bf4992eedb0"
+  },
+  {
+    "filtered_sha256": "5f9b82c31996cb2929d7bca5acb91ff5ffb1959e74da7e47deef1e25033a89c6",
+    "source": "osfmk/mach/mig_errors.h",
+    "source_sha256": "5f9b82c31996cb2929d7bca5acb91ff5ffb1959e74da7e47deef1e25033a89c6"
+  },
+  {
+    "filtered_sha256": "20937df811221e2b01bed456cd369a326606ff6f020f9346941f4a688a77118e",
+    "source": "osfmk/mach/mig_strncpy_zerofill_support.h",
+    "source_sha256": "20937df811221e2b01bed456cd369a326606ff6f020f9346941f4a688a77118e"
+  },
+  {
+    "filtered_sha256": "2fe22ecac00808ca9c927748c58f51844fdb3b70f4d0f95cebe1e7fe15ff400c",
+    "source": "osfmk/mach/ndr.h",
+    "source_sha256": "2fe22ecac00808ca9c927748c58f51844fdb3b70f4d0f95cebe1e7fe15ff400c"
+  },
+  {
+    "filtered_sha256": "27e62c4585f9b23413df9bf0ce50cf777d619e70d99a63f7132fedaed98b3343",
+    "source": "osfmk/mach/notify.h",
+    "source_sha256": "27e62c4585f9b23413df9bf0ce50cf777d619e70d99a63f7132fedaed98b3343"
+  },
+  {
+    "filtered_sha256": "801a8b5ccfd9ec3c069a4c318f26cedd6611df0a4e0fc9565d1cf1f432756660",
+    "source": "osfmk/mach/sdt.h",
+    "source_sha256": "801a8b5ccfd9ec3c069a4c318f26cedd6611df0a4e0fc9565d1cf1f432756660"
+  },
+  {
+    "filtered_sha256": "3478afa787cfff54a18f296d638c88c39191b459a0d4f357faf5994b7c365d00",
+    "source": "osfmk/mach/semaphore.h",
+    "source_sha256": "7fed6106a3e3a677a617b1e2e35f083b97d3067b8c80146aa3e5d83bdc41190d"
+  },
+  {
+    "filtered_sha256": "80b438f7ed096da12c1ab1424856a0f193ac468931005efd127a6b7f468c5396",
+    "source": "osfmk/mach/shared_region.h",
+    "source_sha256": "b036385632499e77236517fc4e7b17f906c1c476607c122426fa8c8035c95ae8"
+  },
+  {
+    "filtered_sha256": "43856caea0a9d8c799083e6ff5f2f1806e18ea66fad8e657f83fa4df77e94078",
+    "source": "osfmk/mach_debug/hash_info.h",
+    "source_sha256": "43856caea0a9d8c799083e6ff5f2f1806e18ea66fad8e657f83fa4df77e94078"
+  },
+  {
+    "filtered_sha256": "a009f5856efa59f9e6010447e4b9f38777ff2c624af23abb5dd028a35e99df2e",
+    "source": "osfmk/mach_debug/lockgroup_info.h",
+    "source_sha256": "a009f5856efa59f9e6010447e4b9f38777ff2c624af23abb5dd028a35e99df2e"
+  },
+  {
+    "filtered_sha256": "f392aa0d2e716ff88732d099ca54eb3241ad495fbdb51a020fc8487c14b59ca5",
+    "source": "osfmk/mach_debug/mach_debug_types.h",
+    "source_sha256": "f392aa0d2e716ff88732d099ca54eb3241ad495fbdb51a020fc8487c14b59ca5"
+  },
+  {
+    "filtered_sha256": "9c7143b9e06a8b94cc27d98374275699f930ba286e6cbe7193f65d06930d08e6",
+    "source": "osfmk/mach_debug/page_info.h",
+    "source_sha256": "9c7143b9e06a8b94cc27d98374275699f930ba286e6cbe7193f65d06930d08e6"
+  },
+  {
+    "filtered_sha256": "6fff640b0422da5f051f6373c053a4bc56b800e79fd58baaab50ad3b76fb8892",
+    "source": "osfmk/mach_debug/vm_info.h",
+    "source_sha256": "6fff640b0422da5f051f6373c053a4bc56b800e79fd58baaab50ad3b76fb8892"
+  },
+  {
+    "filtered_sha256": "1f919b1ca0f8b4f6ea4f767701d50965c2a6d2b3e8bafca8f5ddb05f60c93cb1",
+    "source": "osfmk/mach_debug/zone_info.h",
+    "source_sha256": "1f919b1ca0f8b4f6ea4f767701d50965c2a6d2b3e8bafca8f5ddb05f60c93cb1"
+  },
+  {
+    "filtered_sha256": "23fce66a6e546f6c44b5daa1f858058ad9e869e05006fff9649a81b7a3aea9ec",
+    "source": "osfmk/machine/machine_routines.h",
+    "source_sha256": "49d8bb289159658adfadf5c0d4d960429d50cb1cbff0d388a3a570670a1703a9"
+  },
+  {
+    "filtered_sha256": "36c6b30a1c1d3c33b46bae6d9f9e8b5f2389d0d74dbe74691670bd4e8ee44711",
+    "source": "osfmk/vm/pmap.h",
+    "source_sha256": "fc584faf916e0e8d0ffb63aa1b564a8b2d4cc16a8b536855df250b9db0c64e68"
+  },
+  {
+    "filtered_sha256": "1c2b5167c6854f717f986796123c91bde8cfdf130a76dc40eb0e13b6dbd45598",
+    "source": "osfmk/vm/vm_fault.h",
+    "source_sha256": "49e77c0e4d9e0491a3323d8970d01184347d177da1f2ac041975b9efe83d22c5"
+  },
+  {
+    "filtered_sha256": "9afb670169a2e056c4c44be0321210fc329f75c6be51c85eea0605b11dfea4d5",
+    "source": "osfmk/vm/vm_map.h",
+    "source_sha256": "e21e6426e913b6321b644edc42821614664257404ada77c6c0811b7a7b6181fc"
+  },
+  {
+    "filtered_sha256": "3273a124a1b743e7bf53252e5a2ce158aa63090a25467d6b95e8024a39e3aa4b",
+    "source": "pexpert/pexpert/boot.h",
+    "source_sha256": "3273a124a1b743e7bf53252e5a2ce158aa63090a25467d6b95e8024a39e3aa4b"
+  },
+  {
+    "filtered_sha256": "263825e4a59eda35532cdbbc4a27cc6470ba48a040c3ddd2e60b4f3cd5ec4dd7",
+    "source": "pexpert/pexpert/i386/boot.h",
+    "source_sha256": "263825e4a59eda35532cdbbc4a27cc6470ba48a040c3ddd2e60b4f3cd5ec4dd7"
+  },
+  {
+    "filtered_sha256": "4ba1cb32a8112f4ce12326e91207eb084424e090f351936fc2ec32a0afc9afac",
+    "source": "pexpert/pexpert/machine/boot.h",
+    "source_sha256": "ad4219daf1fc3c5665ae407e37b395c64230003c029a12c8200e163c5be889a8"
+  },
+  {
+    "filtered_sha256": "4833198a46a35506a801fb462fc292dfa325db6efa183e3432381ea7af8569dd",
+    "source": "pexpert/pexpert/pexpert.h",
+    "source_sha256": "57ba78c409714620b12e53b2dbfa476ef619cc72ed7f5b0a2d8a08e5b238149c"
+  }
+]

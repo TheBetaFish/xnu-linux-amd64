@@ -1,0 +1,15 @@
+--- a/osfmk/i386/machine_routines.c
++++ b/osfmk/i386/machine_routines.c
+@@ -936,7 +936,11 @@
+ 		nanoseconds_to_absolutetime(prt * NSEC_PER_SEC, &panic_restart_timeout);
+ 	}
+ 
+-	virtualized = ((cpuid_features() & CPUID_FEATURE_VMM) != 0);
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ extern void xnul_amd_publish_boot_cpu(void);
++ xnul_amd_publish_boot_cpu();
++#endif
++ virtualized=((cpuid_features()&CPUID_FEATURE_VMM)!=0);
+ 	if (virtualized) {
+ 		unsigned int vti;
+ 

@@ -1,0 +1,194 @@
+--- a/osfmk/i386/cpu_threads.c
++++ b/osfmk/i386/cpu_threads.c
+@@ -32,6 +32,28 @@
+ #include <mach/machine.h>
+ #include <i386/cpu_threads.h>
+ #include <i386/cpuid.h>
++#include "llc_group.h"
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++#include "topology_input.h"
++static const i386_cpu_info_t *
++xnul_topology_cpu_info(i386_cpu_info_t *local)
++{
++ struct xnul_topology_input in;
++ if(!xnul_amd_boot_topology_input(&in))return cpuid_info();
++ local->core_count=in.core_count;
++ local->thread_count=in.thread_count;
++ local->cpuid_cores_per_package=in.cpuid_cores_per_package;
++ local->cpuid_logical_per_package=in.cpuid_logical_per_package;
++ local->cache_linesize=in.cache_linesize;
++ for(unsigned i=0;i<LCACHE_MAX;i++){
++  local->cache_size[i]=in.cache_size[i];
++  local->cache_sharing[i]=in.cache_sharing[i];
++  local->cache_partitions[i]=in.cache_partitions[i];
++ }
++ return local;
++}
++#endif
++
+ #include <i386/machine_cpu.h>
+ #include <i386/pmCPU.h>
+ #include <i386/bit_routines.h>
+@@ -78,10 +100,19 @@
+ static boolean_t
+ cpu_is_hyperthreaded(void)
+ {
+-	i386_cpu_info_t     *cpuinfo;
+-
+-	cpuinfo = cpuid_info();
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ i386_cpu_info_t local={0};
++ const i386_cpu_info_t *topology_info=xnul_topology_cpu_info(&local);
++#define XNUL_TOPOLOGY_INFO() topology_info
++#else
++#define XNUL_TOPOLOGY_INFO() cpuid_info()
++#endif
++
++	const i386_cpu_info_t *cpuinfo;
++
++	cpuinfo = XNUL_TOPOLOGY_INFO();
+ 	return cpuinfo->thread_count > cpuinfo->core_count;
++#undef XNUL_TOPOLOGY_INFO
+ }
+ 
+ static x86_cpu_cache_t *
+@@ -114,19 +145,53 @@
+ 	return cache;
+ }
+ 
++/* Preview the scheduler's cache domain geometry from an unpublished CPU
++ * snapshot. The legacy topology code still requires an independently
++ * validated APIC-to-cache-domain mapping before AMD admission. */
++enum xnul_llc_status xnul_amd_llc_preview(const i386_cpu_info_t *,
++ struct xnul_llc_group *, uint32_t *);
++enum xnul_llc_status
++xnul_amd_llc_preview(const i386_cpu_info_t *info, struct xnul_llc_group *out,
++ uint32_t *depth)
++{
++ if (info==NULL || out==NULL || depth==NULL ||
++     strncmp(info->cpuid_vendor,"AuthenticAMD",13)!=0)
++  return XNUL_LLC_INVALID;
++ unsigned slot=info->cache_size[L3U]?L3U:L2U;
++ if (!info->cache_size[slot])
++  return XNUL_LLC_UNQUALIFIED;
++ struct xnul_llc_group plan;
++ enum xnul_llc_status status=xnul_llc_group_plan(info->core_count,
++     info->thread_count,info->cpuid_cores_per_package,
++     info->cpuid_logical_per_package,info->cache_sharing[slot],&plan);
++ if (status!=XNUL_LLC_OK)
++  return status;
++ *out=plan;
++ *depth=cpu_caches[slot].level-1;
++ return XNUL_LLC_OK;
++}
++
+ static void
+ x86_LLC_info(void)
+ {
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ i386_cpu_info_t local={0};
++ const i386_cpu_info_t *topology_info=xnul_topology_cpu_info(&local);
++#define XNUL_TOPOLOGY_INFO() topology_info
++#else
++#define XNUL_TOPOLOGY_INFO() cpuid_info()
++#endif
++
+ 	int                 cache_level     = 0;
+ 	uint32_t            nCPUsSharing    = 1;
+-	i386_cpu_info_t     *cpuinfo;
++	const i386_cpu_info_t *cpuinfo;
+ 	struct cpu_cache    *cachep;
+ 	int                 i;
+ 
+-	cpuinfo = cpuid_info();
++	cpuinfo = XNUL_TOPOLOGY_INFO();
+ 
+ 	for (i = 0, cachep = &cpu_caches[0]; i < LCACHE_MAX; i++, cachep++) {
+-		if (cachep->type == 0 || cpuid_info()->cache_size[i] == 0) {
++		if (cachep->type == 0 || XNUL_TOPOLOGY_INFO()->cache_size[i] == 0) {
+ 			continue;
+ 		}
+ 
+@@ -169,16 +234,25 @@
+ 	if (nCPUsSharing > cpuinfo->thread_count) {
+ 		topoParms.nLCPUsSharingLLC = cpuinfo->thread_count;
+ 	}
++#undef XNUL_TOPOLOGY_INFO
+ }
+ 
+ static void
+ initTopoParms(void)
+ {
+-	i386_cpu_info_t     *cpuinfo;
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ i386_cpu_info_t local={0};
++ const i386_cpu_info_t *topology_info=xnul_topology_cpu_info(&local);
++#define XNUL_TOPOLOGY_INFO() topology_info
++#else
++#define XNUL_TOPOLOGY_INFO() cpuid_info()
++#endif
++
++	const i386_cpu_info_t *cpuinfo;
+ 
+ 	topoParms.stable = FALSE;
+ 
+-	cpuinfo = cpuid_info();
++	cpuinfo = XNUL_TOPOLOGY_INFO();
+ 
+ 	PE_parse_boot_argn("-topo", &topo_dbg, sizeof(topo_dbg));
+ 
+@@ -252,6 +326,7 @@
+ 	TOPO_DBG("\tThreads per Package: %d\n", topoParms.nPThreadsPerPackage);
+ 
+ 	topoParmsInited = TRUE;
++#undef XNUL_TOPOLOGY_INFO
+ }
+ 
+ static void
+@@ -273,6 +348,14 @@
+ static x86_cpu_cache_t *
+ x86_cache_list(void)
+ {
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ i386_cpu_info_t local={0};
++ const i386_cpu_info_t *topology_info=xnul_topology_cpu_info(&local);
++#define XNUL_TOPOLOGY_INFO() topology_info
++#else
++#define XNUL_TOPOLOGY_INFO() cpuid_info()
++#endif
++
+ 	x86_cpu_cache_t     *root   = NULL;
+ 	x86_cpu_cache_t     *cur    = NULL;
+ 	x86_cpu_cache_t     *last   = NULL;
+@@ -284,7 +367,7 @@
+ 	 * but by the table above plus parameters already cracked from cpuid...
+ 	 */
+ 	for (i = 0, cachep = &cpu_caches[0]; i < LCACHE_MAX; i++, cachep++) {
+-		if (cachep->type == 0 || cpuid_info()->cache_size[i] == 0) {
++		if (cachep->type == 0 || XNUL_TOPOLOGY_INFO()->cache_size[i] == 0) {
+ 			continue;
+ 		}
+ 
+@@ -296,10 +379,10 @@
+ 		cur->type       = cachep->type;
+ 		cur->level      = cachep->level;
+ 		cur->nlcpus     = 0;
+-		cur->maxcpus    = cpuid_info()->cache_sharing[i];
+-		cur->partitions = cpuid_info()->cache_partitions[i];
+-		cur->cache_size = cpuid_info()->cache_size[i];
+-		cur->line_size  = cpuid_info()->cache_linesize;
++		cur->maxcpus    = XNUL_TOPOLOGY_INFO()->cache_sharing[i];
++		cur->partitions = XNUL_TOPOLOGY_INFO()->cache_partitions[i];
++		cur->cache_size = XNUL_TOPOLOGY_INFO()->cache_size[i];
++		cur->line_size  = XNUL_TOPOLOGY_INFO()->cache_linesize;
+ 
+ 		if (last == NULL) {
+ 			root = cur;
+@@ -311,6 +394,7 @@
+ 		num_Lx_caches[cur->level - 1] += 1;
+ 	}
+ 	return root;
++#undef XNUL_TOPOLOGY_INFO
+ }
+ 
+ 

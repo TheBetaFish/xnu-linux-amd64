@@ -1,0 +1,107 @@
+--- a/linux-overlay/drivers/fki/x86_64/exec/cpu.c
++++ b/linux-overlay/drivers/fki/x86_64/exec/cpu.c
+@@ -550,11 +550,22 @@
+ #define BH_BSP_CONSOLE_CALL 0x584e55434f4e3031ULL /* XNUCON01 */
+ #define BH_BSP_CALENDAR_CALL 0x584e555554433031ULL /* XNUUTC01 */
+ 
+-/* AFK line logging on the worker's Linux stack. Keep generations
+- * separate. No guest address. A CR/LF pair makes one line.
++/* XNU console bytes on the worker's Linux stack. Before SEAL they are
++ * early boot output: one kernel log line per CR/LF. After SEAL chan0 is the
++ * session terminal: each byte goes there once, at once, and never into the
++ * kernel log. A byte the channel does not take is lost and only counted, by
++ * kind (0: ring full or the reader's stream over; -EPIPE: no reader;
++ * -ESHUTDOWN: service stopped; other). The first loss of a generation is
++ * reported at once; when the channel takes bytes again (reopen) and at the
++ * end of the generation the counts are reported. No wait, no retry loop,
++ * no session content in the log, no guest address.
+  */
++enum { BH_CON_FULL, BH_CON_PIPE, BH_CON_SHUTDOWN, BH_CON_OTHER, BH_CON_KINDS };
++
+ struct bh_bsp_console {
+ 	bool channel;
++	bool reported;
++	unsigned long lost[BH_CON_KINDS];
+ 	unsigned int used;
+ 	char line[240];
+ };
+@@ -567,11 +578,8 @@
+ 	}
+ }
+ 
+-static void bh_bsp_putc(struct bh_bsp_console *log, u8 ch)
+-{
+-	/* A slow reader must not stall logging. */
+-	if (log->channel)
+-		fki_chan_write(0, &ch, 1);
++static void bh_bsp_line(struct bh_bsp_console *log, u8 ch)
++{
+ 	if (ch == '\n' || ch == '\r') {
+ 		bh_bsp_flush_line(log);
+ 		return;
+@@ -590,6 +598,47 @@
+ 	}
+ 	if (log->used == sizeof(log->line))
+ 		bh_bsp_flush_line(log);
++}
++
++/* Counts since the last report; reset after reporting. */
++static void bh_bsp_console_report(struct bh_bsp_console *log, const char *when)
++{
++	unsigned long *n = log->lost;
++	unsigned long sum = n[BH_CON_FULL] + n[BH_CON_PIPE] + n[BH_CON_SHUTDOWN] + n[BH_CON_OTHER];
++
++	if (!sum)
++		return;
++	pr_alert("fki: console: %lu terminal bytes lost %s (full %lu, no reader %lu, stopped %lu, other %lu)\n",
++		 sum, when, n[BH_CON_FULL], n[BH_CON_PIPE], n[BH_CON_SHUTDOWN], n[BH_CON_OTHER]);
++	memset(log->lost, 0, sizeof(log->lost));
++}
++
++static void bh_bsp_putc(struct bh_bsp_console *log, u8 ch)
++{
++	long rc;
++
++	if (!log->channel) {
++		bh_bsp_line(log, ch);
++		return;
++	}
++	rc = fki_chan_write(0, &ch, 1);
++	if (rc == 1) {
++		bh_bsp_console_report(log, "before chan0 took bytes again");
++		return;
++	}
++	log->lost[!rc ? BH_CON_FULL : rc == -EPIPE ? BH_CON_PIPE :
++		  rc == -ESHUTDOWN ? BH_CON_SHUTDOWN : BH_CON_OTHER]++;
++	if (!log->reported) {
++		log->reported = true;
++		pr_alert("fki: console: chan0 refused a terminal byte (rc %ld); lost bytes are counted, not logged\n", rc);
++	}
++}
++
++/* End of a generation: the last early line and the remaining loss counts. */
++static void bh_bsp_console_end(struct bh_bsp_console *log)
++{
++	bh_bsp_flush_line(log);
++	bh_bsp_console_report(log, "at the end of the run");
+ }
+ 
+ /* Query the bound BSP clock from the worker's Linux task context. Keep
+@@ -1007,6 +1056,8 @@
+ 				rc = fki_chan_open(0);
+ 				if (rc)
+ 					break;
++				/* Early output ends here, as one complete log line. */
++				bh_bsp_flush_line(&log);
+ 				log.channel = true;
+ 				sealed = true;
+ 			}
+@@ -1049,7 +1100,7 @@
+ 		pr_info("fki: failed worker stage=%s grant=%llu epoch=%llu prev=%llu seq=%llu rc=%d ran=%u interval_rc=%d opcode=%#llx call_rip=%#llx revision=%llu idle=%u sealed=%u timer_retire=%d rpc_retire=%d\n",
+ 			stop_at, run->generation, epoch, previous, sequence, rc, ran,
+ 			interval_rc, opcode, call_rip, revision, idle, sealed, timer_retire_rc, rpc_retire_rc);
+-	bh_bsp_flush_line(&log);
++	bh_bsp_console_end(&log);
+ 	if (log.channel)
+ 		fki_chan_close(0);
+ 	if (IS_ENABLED(CONFIG_DEBUG_ENTRY) && rc)

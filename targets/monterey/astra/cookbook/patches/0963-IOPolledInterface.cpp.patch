@@ -1,0 +1,137 @@
+--- a/iokit/Kernel/IOPolledInterface.cpp
++++ b/iokit/Kernel/IOPolledInterface.cpp
+@@ -178,7 +178,7 @@
+ 		poller = (IOPolledInterface *) vars->pollers->getObject(idx);
+ 		err = poller->probe(vars->media);
+ 		if (err) {
+-			HIBLOG("IOPolledInterface::probe[%d] 0x%x\n", idx, err);
++			HIBLOG("IOPolledInterface::probe[%d] 0x%x\n", idx, static_cast<unsigned int>(err));
+ 			break;
+ 		}
+ 	}
+@@ -222,7 +222,7 @@
+ 		poller = (IOPolledInterface *) vars->pollers->getObject(idx);
+ 		err = poller->open(state, ioBuffer);
+ 		if (kIOReturnSuccess != err) {
+-			HIBLOG("IOPolledInterface::open[%d] 0x%x\n", idx, err);
++			HIBLOG("IOPolledInterface::open[%d] 0x%x\n", idx, static_cast<unsigned int>(err));
+ 			break;
+ 		}
+ 	}
+@@ -262,7 +262,7 @@
+ 			err = poller->close(kIOPolledBeforeSleepState);
+ 		}
+ 		if (err) {
+-			HIBLOG("IOPolledInterface::close[%d] 0x%x\n", idx, err);
++			HIBLOG("IOPolledInterface::close[%d] 0x%x\n", idx, static_cast<unsigned int>(err));
+ 		}
+ 	}
+ 
+@@ -369,10 +369,10 @@
+ 	err = poller->startIO(operation, bufferOffset, deviceOffset, length, completion);
+ 	if (err) {
+ 		if (kernel_debugger_entry_count) {
+-			HIBLOG("IOPolledInterface::startIO[%d] 0x%x\n", 0, err);
++			HIBLOG("IOPolledInterface::startIO[%d] 0x%x\n", 0, static_cast<unsigned int>(err));
+ 		} else {
+-			HIBLOGFROMPANIC("IOPolledInterface::IOStartPolledIO(0x%p, %d, 0x%x, 0x%llx, %llu) : poller->startIO(%d, 0x%x, 0x%llx, %llu, completion) returned 0x%x",
+-			    vars, operation, bufferOffset, deviceOffset, length, operation, bufferOffset, deviceOffset, length, err);
++			HIBLOGFROMPANIC("IOPolledInterface::IOStartPolledIO(0x%p, %u, 0x%x, 0x%llx, %llu) : poller->startIO(%u, 0x%x, 0x%llx, %llu, completion) returned 0x%x",
++			    vars, operation, bufferOffset, deviceOffset, length, operation, bufferOffset, deviceOffset, length, static_cast<unsigned int>(err));
+ 		}
+ 	}
+ 	return err;
+@@ -424,11 +424,11 @@
+ #endif
+ 
+ 	if (err) {
+-		HIBLOG("IOPolledInterface::checkForWork[%d] 0x%x\n", idx, err);
++		HIBLOG("IOPolledInterface::checkForWork[%d] 0x%x\n", idx, static_cast<unsigned int>(err));
+ 	} else {
+ 		err = vars->ioStatus;
+ 		if (kIOReturnSuccess != err) {
+-			HIBLOG("IOPolledInterface::ioStatus 0x%x\n", err);
++			HIBLOG("IOPolledInterface::ioStatus 0x%x\n", static_cast<unsigned int>(err));
+ 		}
+ 	}
+ 
+@@ -566,7 +566,7 @@
+ 			err = sKeyStore->callPlatformFunction(gAKSGetKey, true, volumeKeyUUID, &vek, NULL, NULL);
+ 		}
+ 		if (kIOReturnSuccess != err) {
+-			IOLog("volume key err 0x%x\n", err);
++			IOLog("volume key err 0x%x\n", static_cast<unsigned int>(err));
+ 		} else {
+ 			if (vek.key.keybytecount <= callerKeySize) {
+ 				*keySize = vek.key.keybytecount;
+@@ -656,12 +656,12 @@
+ 			err = kIOReturnNoSpace;
+ 		}
+ 
+-		HIBLOG("kern_open_file_for_direct_io took %qd ms\n", nsec / 1000000ULL);
++		HIBLOG("kern_open_file_for_direct_io took %qu ms\n", nsec / 1000000ULL);
+ 		if (kIOReturnSuccess != err) {
+ 			break;
+ 		}
+ 
+-		HIBLOG("Opened file %s, size %qd, extents %ld, maxio %qx ssd %d\n", filename, ctx.size,
++		HIBLOG("Opened file %s, size %qu, extents %lu, maxio %qx ssd %u\n", filename, ctx.size,
+ 		    (extentsData->getLength() / sizeof(IOPolledFileExtent)) - 1,
+ 		    vars->maxiobytes, kIOPolledFileSSD & vars->flags);
+ 		assert(!vars->block0);
+@@ -690,7 +690,7 @@
+ 			vars->blockSize = 4096;
+ 		}
+ 
+-		HIBLOG("polled file major %d, minor %d, blocksize %ld, pollers %d\n",
++		HIBLOG("polled file major %d, minor %d, blocksize %ld, pollers %u\n",
+ 		    major(image_dev), minor(image_dev), (long)vars->blockSize,
+ 		    vars->pollers->pollers->getCount());
+ 
+@@ -749,7 +749,7 @@
+ 			err = kIOReturnNotFound;
+ #endif
+ 			if (kIOReturnSuccess != err) {
+-				HIBLOG("error 0x%x getting path\n", err);
++				HIBLOG("error 0x%x getting path\n", static_cast<unsigned int>(err));
+ 				OSSafeReleaseNULL(keyUUID);
+ 				break;
+ 			}
+@@ -761,7 +761,7 @@
+ 	}while (false);
+ 
+ 	if (kIOReturnSuccess != err) {
+-		HIBLOG("error 0x%x opening polled file\n", err);
++		HIBLOG("error 0x%x opening polled file\n", static_cast<unsigned int>(err));
+ 		IOPolledFileClose(&vars, 0, NULL, 0, 0, 0);
+ 		if (extentsData) {
+ 			extentsData->release();
+@@ -865,7 +865,7 @@
+ 	}while (false);
+ 
+ 	if (kIOReturnSuccess != err) {
+-		HIBLOG("IOPolledFilePollersSetup(%d) error 0x%x\n", openState, err);
++		HIBLOG("IOPolledFilePollersSetup(%u) error 0x%x\n", openState, static_cast<unsigned int>(err));
+ 	}
+ 
+ 	return err;
+@@ -1008,8 +1008,8 @@
+ 
+ 			err = IOStartPolledIO(vars->pollers, kIOPolledWrite, vars->bufferHalf, offset, length);
+ 			if (kIOReturnSuccess != err) {
+-				HIBLOGFROMPANIC("IOPolledFileWrite(0x%p, 0x%p, %llu, 0x%p) : IOStartPolledIO(0x%p, kIOPolledWrite, %llu, 0x%llx, %d) returned 0x%x\n",
+-				    vars, bytes, (uint64_t) original_size, cryptvars, vars->pollers, (uint64_t) vars->bufferHalf, offset, length, err);
++				HIBLOGFROMPANIC("IOPolledFileWrite(0x%p, 0x%p, %llu, 0x%p) : IOStartPolledIO(0x%p, kIOPolledWrite, %llu, 0x%llx, %u) returned 0x%x\n",
++				    vars, bytes, (uint64_t) original_size, cryptvars, vars->pollers, (uint64_t) vars->bufferHalf, offset, length, static_cast<unsigned int>(err));
+ 				break;
+ 			}
+ 			vars->pollers->io = true;
+@@ -1057,7 +1057,7 @@
+ 	err = IOStartPolledIO(vars->pollers, kIOPolledFlush, 0, 0, 0);
+ 	if (kIOReturnSuccess != err) {
+ 		HIBLOGFROMPANIC("IOPolledFileFlush(0x%p) : IOStartPolledIO(0x%p, kIOPolledFlush, 0, 0, 0) returned 0x%x\n",
+-		    vars, vars->pollers, err);
++		    vars, vars->pollers, static_cast<unsigned int>(err));
+ 		return err;
+ 	}
+ 	vars->pollers->io = true;

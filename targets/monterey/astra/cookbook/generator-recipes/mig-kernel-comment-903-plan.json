@@ -1,0 +1,35 @@
+{
+  "source_plan_sha256": "7000dfeab40d73db3dffc34ad650e99daab4cb21b96e95aedf792211dac6535d",
+  "rows": {
+    "620": {
+      "name": "mach_host_server.c",
+      "expected": "d43ebd22505bea5e8daa5b11a897c7814430b1f3c9a3e05d34aa501931e3dd7c",
+      "definition_sha256": "3c857dac18ef2422bd0780aa80bfb9f905c37bd43873e44fe235b34621466d2b",
+      "comment": " * stub generated Wed Nov 25 16:36:52 2026"
+    },
+    "628": {
+      "name": "mach_vm_server.c",
+      "expected": "1392774f5445b8280f05dab8434fab5bf224001cd9f8df32ad92bdd8409bcb43",
+      "definition_sha256": "726454b1da0578afa768a575a303380c9fa9492470e21b3cf607fe9f0277b978",
+      "comment": " * stub generated Wed Nov 25 16:36:52 2026"
+    },
+    "630": {
+      "name": "mach_voucher_server.c",
+      "expected": "4b87942a96ba1c1a6aea3ba4389ebd24ed4b9796a2ec00fb7ed71631742056b1",
+      "definition_sha256": "16ae4e47bdfbb2f461bf3dd8d52bbbae19a1c4a1cd9e711eef39ba549009cd34",
+      "comment": " * stub generated Wed Nov 25 16:36:52 2026"
+    },
+    "711": {
+      "name": "task_server.c",
+      "expected": "29b29d535d1f0b732bef83afce97bb5a6c2cd3237753e275f613f09f5a92fe71",
+      "definition_sha256": "a2dfb70b77de48f1cf12156406afaeb6e86c840e590badd0bc46d39bddbfee94",
+      "comment": " * stub generated Wed Nov 25 16:36:52 2026"
+    },
+    "716": {
+      "name": "thread_act_server.c",
+      "expected": "b159a2fece3d8e6b91ca5b7d5d35d42f06d3b20294c528fb1192eebdef503521",
+      "definition_sha256": "ee8fedf095916bf4505ce027e316d87e8ccaffb1a290a8c825a1dc5ce74eb62c",
+      "comment": " * stub generated Wed Nov 25 16:36:52 2026"
+    }
+  }
+}

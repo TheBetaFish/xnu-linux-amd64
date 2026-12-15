@@ -1,0 +1,97 @@
+{
+  "adapters/XNULINUXPrivateAvailability.h": {
+    "record": "sdk-userspace-tsd-dp069",
+    "record_sha256": null,
+    "sha256": "b0a4ada61c2a0c80ef675fcb7c3f2827ed033b5bcd8e5559a35e9c0f1791c27b"
+  },
+  "declarations/Availability.h": {
+    "record": "sdk-dyld-standard-headers-723-v2",
+    "record_sha256": "18acb20b217325c8e69d5d432fbb0c737c1f2e852c1443f3f24a5ead1b415f82",
+    "sha256": "aec33013db73b14680f8e8275b24f005f3cc84a8687f68a4bbf4ed1c35e88ba9"
+  },
+  "declarations/AvailabilityVersions.h": {
+    "record": "sdk-generated-705",
+    "record_sha256": "9d12eb3e2d73ca3fc5f5c6fe0653b18aa1145e060f89d47f824ce0e812fd5961",
+    "sha256": "db738a1ae1683abc8a1306517ddd582fd395223ca33c5c1a41f613cc70714f7c"
+  },
+  "declarations/AvailabilityInternal.h": {
+    "record": "sdk-availability-platforms-720",
+    "record_sha256": "051fee5cb75ddee2053388d8ba4a978fae410197008edf1ee1f1f2e5c32201eb",
+    "sha256": "c90dd46ea20d1cd4b023bf2d3ccff51191ae9d7d72602520d9f6b8fae74ebb7b"
+  },
+  "declarations/XNULINUXMontereyAvailability.h": {
+    "record": "sdk-availability-fix-711",
+    "record_sha256": "6b589af214f853cb4a25e9eeea0c6d0dc14d68158e06096e8ae8efcf68f41cc5",
+    "sha256": "bb151d2b25e3bf83a2612c49a1b943492527fed899bd20c3166c9c53c2313b97"
+  },
+  "declarations/_types/_uint8_t.h": {
+    "record": "sdk-blocks-memmove-715",
+    "record_sha256": "dd6563b3f61084bd41de9e320f896c697ffd82d427470d8878aaf93d78267e05",
+    "sha256": "0a5c0353c8410f5e502db7971d987ac83a9ec3148905f10984c78152f541de68"
+  },
+  "declarations/_types/_uint16_t.h": {
+    "record": "sdk-blocks-memmove-715",
+    "record_sha256": "dd6563b3f61084bd41de9e320f896c697ffd82d427470d8878aaf93d78267e05",
+    "sha256": "adf29323b0ecb87cbc43ac3ff25c096de7a214ceb90007c2828616151c66ad37"
+  },
+  "declarations/_types/_uint32_t.h": {
+    "record": "sdk-blocks-memmove-715",
+    "record_sha256": "dd6563b3f61084bd41de9e320f896c697ffd82d427470d8878aaf93d78267e05",
+    "sha256": "951131475ec815813c8ff40d5e875029cd968334fd3a42d5a65fbe7851d1718c"
+  },
+  "declarations/_types/_uint64_t.h": {
+    "record": "sdk-blocks-memmove-715",
+    "record_sha256": "dd6563b3f61084bd41de9e320f896c697ffd82d427470d8878aaf93d78267e05",
+    "sha256": "a5692cddb9c42d1b55ebcd6fa445b212c4b0c46db4583aaf3293ed6386d3d0d6"
+  },
+  "declarations/sys/_symbol_aliasing.h": {
+    "record": "sdk-generated-705",
+    "record_sha256": "9d12eb3e2d73ca3fc5f5c6fe0653b18aa1145e060f89d47f824ce0e812fd5961",
+    "sha256": "6a67afefd59a5be3a076beea02a8d3e15358b0ee4d63d61be081a81a6565fea3"
+  },
+  "declarations/sys/_posix_availability.h": {
+    "record": "sdk-generated-705",
+    "record_sha256": "9d12eb3e2d73ca3fc5f5c6fe0653b18aa1145e060f89d47f824ce0e812fd5961",
+    "sha256": "452bff9ae32655a49b65802e29b21c67a546be1446553f908ef9850a694746bd"
+  },
+  "declarations/_types/_intmax_t.h": {
+    "record": "sdk-blocks-memmove-715",
+    "record_sha256": "dd6563b3f61084bd41de9e320f896c697ffd82d427470d8878aaf93d78267e05",
+    "sha256": "215f90a4efdca4991735be55a1ff701964dde07d8b4a8382ec8ed41ecbf5f115"
+  },
+  "declarations/_types/_uintmax_t.h": {
+    "record": "sdk-blocks-memmove-715",
+    "record_sha256": "dd6563b3f61084bd41de9e320f896c697ffd82d427470d8878aaf93d78267e05",
+    "sha256": "0b154b16a3945edff78f00321d90a662d522e197c08e7de3b68f0ea44ae0d042"
+  },
+  "declarations/TargetConditionals.h": {
+    "record": "sdk-target-708",
+    "record_sha256": "61aedee8f0c657865e74fb9ebe5df3913ca63ed2fbc7b3d5711d8f1bed63fded",
+    "sha256": "3abd9956b0d6feb841874f1fa8925b0d18e44fee4e16e830a155b4a6d8d77130"
+  },
+  "mig/mach/task.h": {
+    "record": "sdk-mig-group-dp060",
+    "record_sha256": "2443443185cd2f0e9c6aa1fabc81c528c4cd1ea6d250de96c9d2c25872190042",
+    "sha256": "3dbd22897fe5a58691601ec198686f2a94f948f319470aa8abced8637e7050dd"
+  },
+  "mig/mach/thread_act.h": {
+    "record": "sdk-mig-group-dp060",
+    "record_sha256": "2443443185cd2f0e9c6aa1fabc81c528c4cd1ea6d250de96c9d2c25872190042",
+    "sha256": "fc987b78cc5b6af050804846f65db411fee8da7f27b88321617a9e2974eb1648"
+  },
+  "mig/mach/vm_map.h": {
+    "record": "sdk-mig-group-dp060",
+    "record_sha256": "2443443185cd2f0e9c6aa1fabc81c528c4cd1ea6d250de96c9d2c25872190042",
+    "sha256": "b85316fd8d1467ab9addd3c60c16ae9ce994fdeed31e0496046828154c197eb5"
+  },
+  "mig/mach/mach_port.h": {
+    "record": "sdk-mig-group-dp061",
+    "record_sha256": "c815ca8932a98ed7b781cb36bf77cd76d97d9e47f731ce0eacb37089b05901d1",
+    "sha256": "726605d155d17270b9a7c6da8058f7c9bdd468e216e1cd0b63f59b037a3f5201"
+  },
+  "mig/mach/mach_host.h": {
+    "record": "sdk-mig-group-dp061",
+    "record_sha256": "c815ca8932a98ed7b781cb36bf77cd76d97d9e47f731ce0eacb37089b05901d1",
+    "sha256": "d958c5b39b85c6384fa6f56c47336f7c7bb1d4c90aa73ee8c41241f2598d4b20"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "build": [
+    "grub-mkrescue",
+    "-d",
+    "@ROOT@/research/m2/grub-efiemu-dp083/replay/modules",
+    "-o",
+    "@ROOT@/research/m2/grub-efiemu-dp083/replay/handoff.iso",
+    "@ROOT@/research/m2/grub-handoff-dp081/iso-tree"
+  ],
+  "run": [
+    "qemu-system-x86_64",
+    "-machine",
+    "pc,accel=tcg",
+    "-cpu",
+    "Broadwell-v2",
+    "-smp",
+    "1",
+    "-m",
+    "512",
+    "-cdrom",
+    "@ROOT@/research/m2/grub-efiemu-dp083/replay/handoff.iso",
+    "-boot",
+    "d",
+    "-display",
+    "none",
+    "-vga",
+    "std",
+    "-serial",
+    "file:serial.log",
+    "-monitor",
+    "unix:monitor.sock,server=on,wait=off",
+    "-nic",
+    "none",
+    "-no-reboot"
+  ],
+  "cwd": "@ROOT@/research/m2/grub-efiemu-dp083/replay",
+  "source_config_sha256": "e8854a7239332914c13cae324114e7ebe4abcdb063ceadbcebfa39a6e85bd18b",
+  "kernel_sha256": "49d24b6512f178a5d9b19dfd7f10946f936f78c7725e1a7e6e2f8089055720b2",
+  "root_sha256": "184319e0491c68cd9f2cf2a79b531c31ac04fa1d10431bec30a61460bd125064",
+  "iso_sha256": "096e6692689746918af9f6c475f41f3ca0dc61a81ba3024d81be445e7532838a",
+  "changed_module_files": [
+    "efiemu32.o",
+    "efiemu64.o"
+  ],
+  "replacement_hashes": {
+    "efiemu32.o": "0e35f206163b8372da46097bf86d981a3ae96931a160acda13f295c20e919bfb",
+    "efiemu64.o": "b04326c2fa71626b0c10ecbc82d4a796b28c0f3ff2b4f70085885cdce14eaa3d"
+  },
+  "selection": "freestanding and no-pie, identical to no-pic and both; original source and architecture flags retained."
+}

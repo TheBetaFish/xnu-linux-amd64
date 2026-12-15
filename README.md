@@ -16,9 +16,15 @@ A PC is a perfectly good computer. Why make it pretend to be a Mac? XNULINUX x86
 
 <a id="current-development-status"></a>
 
+## Astra source snapshot
+
+Start with [the sources behind each boot milestone](targets/monterey/astra/HISTORY.md) or [the next Recovery task](targets/monterey/astra/NEXT.md). For the Monterey Recovery work, see the [offline checks and stage guide](targets/monterey/astra/STAGES.md), [source map](targets/monterey/astra/FILES.md) and [experiment handoff](targets/monterey/astra/EXPERIMENTS.md). The previous reports below record earlier milestones. The graphical Recovery session remains unfinished.
+
 ## Current Status
 
-**December 14, 2026 | R112 optimized.** The optimized R112 development image reaches a complete Darwin prompt 12.448396 seconds after GRUB selection, executes a real command and displays the next prompt at 12.787253 seconds in one private Intel QEMU/KVM run. Both former thirty-second IOKit waits are absent. Linux remains running beneath XNU through FKI; actual project-owned PID 1, Mach IPC, PTY and HFS+ file access remain functional. These are host receive times from GRUB selection in KVM, not physical power-on or macOS desktop times. The earlier 69.284564-second banner used a different start and end boundary. No exact speedup ratio or physical performance claim.
+**December 15, 2026 | Astra 1: original Monterey launchd.** The common R112 XNU mounts the verified owner 21G83 BaseSystem through md0 with copy-on-write, starts Apple's original launchd and reports System Integrity Protection engaged. The best run reached the data-protection announcement; the latest diagnostic run stopped at XNUURET1 dispatch with -EINVAL. This is a development milestone, not a graphical Recovery or installation pass. [Current report](research/2026-12/dp361-interim/reports/2026-12-15-astra-source-and-recovery.md) · [Next engineering task](targets/monterey/astra/NEXT.md) · [Full source history guide](targets/monterey/astra/HISTORY.md).
+
+**Previous milestone, December 14, 2026 | R112 optimized.** The optimized R112 development image reaches a complete Darwin prompt 12.448396 seconds after GRUB selection, executes a real command and displays the next prompt at 12.787253 seconds in one private Intel QEMU/KVM run. Both former thirty-second IOKit waits are absent. Linux remains running beneath XNU through FKI; actual project-owned PID 1, Mach IPC, PTY and HFS+ file access remain functional. These are host receive times from GRUB selection in KVM, not physical power-on or macOS desktop times. The earlier 69.284564-second banner used a different start and end boundary. No exact speedup ratio or physical performance claim.
 
 ![Darwin terminal and file browser, actual standalone guest output](docs/evidence/screenshots/dp361-darwin-desktop-file-read.png)
 
@@ -26,11 +32,12 @@ The image above remains the R94 standalone control, not today's Fusion output.
 
 | Environment | Evidence |
 | --- | --- |
+| Original Monterey Recovery, Intel KVM | HFS root, original Apple launchd and SIP; best run data-protection notice, latest URET refusal. No graphical Recovery. |
 | Fusion private GRUB/KVM | R112 optimized: real first command and returned prompt in 12.787253 s; PID 1, Mach IPC, PTY, HFS+ and shell exit 0. Controlled drain unqualified. |
 | Standalone Darwin | Intel/AMD TCG: real PTY shell and two-window development desktop, 14 verified frames. |
 | Hosted and physical PC | Separate runtime qualification remains open. |
 
-**Next:** Preserve the optimized Nova baseline and qualify controlled stop and physical display/input. Prepare XNU Fusion Astra 1 for version-compatible original Monterey Recovery, verified user-supplied media and real userspace. Then qualify graphical operation, storage, networking, installation and hardware acceleration. Production DIRECT remains HOLD. [Engineering report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md) · [Standalone desktop report](research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) · [Qualification matrix](docs/qualification-matrix.md#current-status) · [Machine-readable status](PROJECT-STATE.json).
+**Next:** Resolve the first failed FKI user-return or map transition without weakening admission. Finish original Monterey Recovery, then qualify graphical operation, storage, networking, installation and hardware acceleration. Keep the optimized terminal baseline. KC and production DIRECT remain HOLD. [Engineering report](research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md) · [Standalone desktop report](research/2026-12/dp361-interim/reports/2026-12-12-darwin-terminal-and-two-window-desktop.md) · [Qualification matrix](docs/qualification-matrix.md#current-status) · [Machine-readable status](PROJECT-STATE.json).
 
 <a id="intended-architecture"></a>
 <a id="project-philosophy"></a>

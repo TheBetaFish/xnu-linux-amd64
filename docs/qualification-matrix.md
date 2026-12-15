@@ -2,6 +2,19 @@
 
 ## Current Status
 
+December 15, Astra 1: original Monterey BaseSystem mounted through md0 and Apple launchd executed with SIP engaged. Best owner KVM run proceeded through mount-phase-1 and announced data-protection before XNUMAPS1 ESTALE. Latest run with the MAPS diagnostic image stopped in XNUURET1 EINVAL after SIP. No graphical Recovery, installation or controlled drain was qualified. Physical Astra Linux diagnostics are a separate scope. [Current engineering report](../research/2026-12/dp361-interim/reports/2026-12-15-astra-source-and-recovery.md).
+
+| Area | Current scope |
+| --- | --- |
+| Original Apple launchd | Observed in Intel KVM on verified owner 21G83, not finished boot tasks. |
+| SIDT and HFS | Source-level models and paired owner relink, followed by original launchd execution. |
+| URET candidate | Exact patch dry-run and Kbuild syntax only, not admitted. |
+| XNU, FKI source restoration | Offline and isolated object checks pass within scope; full clean-source build HOLD. |
+| KC and DIRECT | HOLD. |
+| Recovery GUI, installed desktop, Hosted and physical XNU | HOLD. |
+
+### December 14 optimized terminal (retained scope)
+
 The optimized R112 development image reaches a complete Darwin prompt 12.448396 seconds after GRUB selection, executes a real command and displays the next prompt at 12.787253 seconds in one private Intel QEMU/KVM run. Both former thirty-second IOKit waits are absent. Linux remains running beneath XNU through FKI; actual project-owned PID 1, Mach IPC, PTY and HFS+ file access remain functional. These are host receive times from GRUB selection in KVM, not physical power-on or macOS desktop times. The earlier 69.284564-second banner used a different start and end boundary. No exact speedup ratio or physical performance claim. The original automatic timeline rejected a host PTY CR translation; a separate byte-checked replay of the retained raw serial stream confirms the exact response and prompt. Shell exit 0 and QEMU SIGINT/rc0 were observed; controlled FKI drain remains unverified. Physical Fusion, independent Hosted, original Apple userspace and distribution remain held. [Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md).
 
 The earlier eleven-import build and R99-R110 development path remain historical. The new private owner build verifies its six-import loader contract without changing the distribution or production admission status.

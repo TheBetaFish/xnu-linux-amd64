@@ -1,0 +1,11 @@
+--- original.cpp
++++ reconstructed.cpp
+@@ -1064,7 +1064,7 @@
+ 		if (tmpValue == 0xFFFFFFFF) {
+ 			offset += strlcpy((char *)buffer, "-1", remaining);
+ 		} else if (tmpValue < 1000) {
+-			offset += snprintf((char *)buffer, remaining, "%d", (uint32_t)tmpValue);
++			offset += snprintf((char *)buffer, remaining, "%u", (uint32_t)tmpValue);
+ 		} else {
+ 			offset += snprintf((char *)buffer, remaining, "%#x", (uint32_t)tmpValue);
+ 		}

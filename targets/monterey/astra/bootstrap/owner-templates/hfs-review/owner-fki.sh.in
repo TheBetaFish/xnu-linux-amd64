@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+[[ $(hostname -s) == @OWNER_HOST@ && $(id -un) == @OWNER_USER@ && $# == 1 ]]
+exec 9<../../../.xnulinux-storage.lock
+flock -n 9 || { echo 'Workspace busy'; exit 1; }
+r=$PWD/hfs-review
+parent=$PWD/owner-wsl/runs/@PARENT_BUILD@/build
+src=$PWD/run/source/src
+c=$r/components
+sub=drivers/fki/x86_64/exec
+echo "037b3c1db22d5bc2a35dae86bbb4ad82a28d41cec412e1bc580b2d538dca2b44  $c/HFS-1065.sha256"|sha256sum --quiet -c -
+(cd "$c"; sha256sum --strict --quiet -c HFS-1065.sha256)
+(cd "$parent/kbuild"; sha256sum --strict --quiet -c "$r/replay-inputs.sha256")
+python3 -IB owner-recovery/candidate/recipes/verify-module-parent.py "$parent"
+case "$1" in
+--check) view=(--ro-bind "$parent" /work/build);;
+--relink)
+ dest=$(mktemp -d "$r/fki-run.XXXXXXXX")
+ echo "$dest"
+ exec > >(tee "$dest/relink.log") 2>&1
+ mkdir "$dest/build"
+ cp -a --reflink=auto "$parent/kbuild" "$parent/resolved.config" "$dest/build/"
+ view=(--bind "$dest/build" /work/build);;
+*) exit 2;;
+esac
+nice -n 10 bwrap --die-with-parent --unshare-net --unshare-pid --clearenv --setenv PATH /usr/sbin:/usr/bin:/sbin:/bin --setenv HOME /tmp --setenv LC_ALL C \
+ --ro-bind "$PWD/toolroot" / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /work \
+ --ro-bind "$parent" /work/parent --ro-bind "$src" /source --ro-bind "$c" /work/components \
+ --ro-bind "$src/$sub/xnu_vector_input.h" /work/old.h \
+ --ro-bind "$c/r112-xnu_vector_input.h" "/source/$sub/xnu_vector_input.h" \
+ --ro-bind "$c/r112-bsp_identity.h" "/source/$sub/bsp_identity.h" \
+ --ro-bind "$r/replay.py" /work/replay.py --ro-bind "$r/reuse-version.sh" /work/reuse-version.sh \
+ "${view[@]}" --chdir /work/build/kbuild /usr/bin/python3 -IB /work/replay.py "$1"
+

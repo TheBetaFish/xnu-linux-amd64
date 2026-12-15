@@ -1,0 +1,17 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Private HFS 1065, owner on owner host. No ISO, module insertion or boot.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+cd "$(dirname "$0")"
+[[ $(hostname -s) == @OWNER_HOST@ && $(id -un) == @OWNER_USER@ && $# == 1 && $1 == --pair ]] || exit 2
+sha256sum --strict --quiet -c PAIR-INPUTS.sha256
+sha256sum --strict --quiet -c SHA256SUMS
+avail=$(df -B1 --output=avail . | tail -1)
+((avail >= 18*1024*1024*1024)) || { echo "Storage reserve"; exit 1; }
+echo '== HFS 1065 module'
+bash owner-module.sh --module
+echo '== HFS 1065 FKI incremental relink'
+bash owner-fki.sh --relink
+echo 'HFS MODULE AND FKI READY FOR REVIEW (no ISO, no boot)'

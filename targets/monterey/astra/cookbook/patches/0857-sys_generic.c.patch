@@ -1,0 +1,20 @@
+--- a/bsd/kern/sys_generic.c
++++ b/bsd/kern/sys_generic.c
+@@ -365,7 +365,7 @@
+ 	uio_t auio;
+ 	user_ssize_t bytecnt;
+ 	int error = 0;
+-	uio_stackbuf_t uio_buf[UIO_SIZEOF(1)];
++	char uio_buf[UIO_SIZEOF(1)] __attribute__((aligned(_Alignof(union iovecs))));
+ 
+ 	if (nbyte > INT_MAX) {
+ 		return EINVAL;
+@@ -620,7 +620,7 @@
+ 	uio_t auio;
+ 	int error = 0;
+ 	user_ssize_t bytecnt;
+-	uio_stackbuf_t uio_buf[UIO_SIZEOF(1)];
++	char uio_buf[UIO_SIZEOF(1)] __attribute__((aligned(_Alignof(union iovecs))));
+ 
+ 	if (nbyte > INT_MAX) {
+ 		*retval = 0;

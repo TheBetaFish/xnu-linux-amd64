@@ -1,0 +1,274 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-2.0-only
+# OpenAI Codex GPT-6, 2026-12-12. Private DP361 foreground controller.
+# One real loader submission. Never loads a module or relaxes provider checks.
+import ctypes as C
+import errno, hashlib, os, re, signal, stat, struct, sys, termios, time
+from pathlib import Path
+
+ARGS = "rd=md0 serial=3"
+FIRMWARE = "xnu/kernel-x86_64.macho"
+PARAMS = Path("/sys/module/xnu/parameters")
+STATE = PARAMS / "state"
+PINS = {
+    "root.hfs": "11065987fa01cf66db241ad9228a89aee57eef0c271e993c493167e11764aa73",
+    "rootd": "e7e6da84e2d45c3d392a4aa08cbec8a809425e3602558ef135a440ab3d901ef5",
+    "console.py": "@RELAY_SHA@",
+    "md0.so": "@MD0_SHA@",
+}
+interrupts = (signal.SIGINT, signal.SIGHUP, signal.SIGTERM, signal.SIGQUIT, signal.SIGTSTP)
+cancelled = False
+
+def request_cancel(sig, frame):
+    global cancelled
+    cancelled = True
+
+def require(condition, why):
+    if not condition:
+        raise RuntimeError(why)
+
+def note(data):
+    ids = []
+    at = 0
+    while at < len(data):
+        require(at + 12 <= len(data), "incomplete ELF note")
+        n, size, tag = struct.unpack_from("<III", data, at)
+        at += 12
+        name = data[at:at+n]
+        at += (n + 3) & ~3
+        if tag == 3 and name == b"GNU\0":
+            ids.append(data[at:at+size].hex())
+        at += (size + 3) & ~3
+        require(at <= len(data), "truncated ELF note")
+    require(len(ids) == 1 and len(ids[0]) == 40, "missing or ambiguous build ID")
+    return ids[0]
+
+def verify(path, pin):
+    st = path.lstat()
+    require(stat.S_ISREG(st.st_mode) and not (st.st_mode & 0o022), str(path))
+    with path.open("rb") as f:
+        require(hashlib.file_digest(f, "sha256").hexdigest() == pin, "mismatch " + str(path))
+
+def params(cpu, ram):
+    expected = dict(image=FIRMWARE, bootargs=ARGS, autostart="0", state="stopped",
+                    linux_cpu=str(cpu), ram_mb=str(ram), hostdisk_rw="0")
+    for k, value in expected.items():
+        require((PARAMS/k).read_bytes() == (value+"\n").encode(), "loader mismatch " + k)
+
+class Session(C.Structure):
+    _fields_ = [("pid", C.c_int), ("pidfd", C.c_int)]
+
+def library(path):
+    lib = C.CDLL(str(path))
+    p, i, s = C.POINTER(Session), C.c_int, C.c_char_p
+    lib.md0_deferred_begin.argtypes = (p,s,s,s,s,i,s,i)
+    lib.md0_alive.argtypes = (p,)
+    lib.md0_watch.argtypes = (p,i,i)
+    lib.md0_finish.argtypes = (p,i,C.POINTER(i))
+    return lib
+
+def store(command):
+    fd = os.open(STATE, os.O_WRONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    try:
+        require(os.write(fd, command) == len(command), "short state write")
+    finally:
+        os.close(fd)
+
+def grant_id(value):
+    if value == b"stopped\n":
+        return None
+    m = re.fullmatch(rb"(submitted|draining) ([0-9a-f]{16})\n", value)
+    require(m and int(m[2], 16), "invalid submitted grant")
+    return m[2]
+
+def submit(channel, lib, session):
+    # The parent installs both pidfds before allowing any start write.
+    rd, wr = os.pipe2(os.O_CLOEXEC)
+    pid = os.fork()
+    if not pid:
+        os.close(wr)
+        os.close(channel)
+        try:
+            if os.read(rd, 1) != b"S":
+                os._exit(2)
+            os.close(rd)
+            store(b"start\n")
+            os._exit(0)
+        except BaseException as exc:
+            print("FKI start failed", exc, file=sys.stderr, flush=True)
+            os._exit(1)
+    os.close(rd)
+    pfd = None
+    try:
+        pfd = os.pidfd_open(pid)
+        require(not cancelled and lib.md0_alive(session) == 0, "reader lost before start")
+        require(os.write(wr, b"S") == 1, "submit pipe")
+        return pid, pfd
+    except BaseException:
+        os.close(wr)
+        wr = -1
+        if pfd is not None:
+            os.close(pfd)
+        os.waitpid(pid, 0)
+        raise
+    finally:
+        if wr >= 0:
+            os.close(wr)
+
+# The kernel retires RPC and closes chan0 before the submitter wakes.
+# A zero reader exit or remote EOF only starts the grace period. Require
+# all three independent exits and a matching stopped record before success.
+JOIN_GRACE = 1.0
+
+def joined(pid):
+    record = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    if record is None:
+        return False
+    require(record.si_code == os.CLD_EXITED and record.si_status == 0,
+            f"child {pid} failed (code {record.si_code}, status {record.si_status})")
+    return True
+
+def closing(events, remote_eof, limit):
+    require(not cancelled, "terminal interrupted")
+    if limit is not None:
+        require(time.monotonic() < limit, "reader, channel and submitter did not close together")
+    if events == 3 and remote_eof:
+        return True, limit
+    if events or remote_eof:
+        now = time.monotonic()
+        if limit is None:
+            limit = now + JOIN_GRACE
+
+    return False, limit
+
+def supervise(lib, session, chan, relay):
+    saved = termios.tcgetattr(0)
+    mask = signal.pthread_sigmask(signal.SIG_BLOCK, interrupts)
+    try:
+        peer = os.fork()
+    except BaseException:
+        signal.pthread_sigmask(signal.SIG_SETMASK, mask)
+        raise
+    if not peer:
+        def disconnect(sig, frame):
+            raise SystemExit(1)
+        try:
+            for sig in interrupts:
+                signal.signal(sig, disconnect)
+            signal.pthread_sigmask(signal.SIG_SETMASK, mask)
+            os._exit(relay(chan, 0, 1))
+        except BaseException:
+            os._exit(1)
+    signal.pthread_sigmask(signal.SIG_SETMASK, mask)
+    child = pfd = grant = limit = None
+    revoked = False
+    try:
+        child, pfd = submit(chan, lib, session)
+        while True:
+            events = lib.md0_watch(session, pfd, 10 if limit else 100)
+            if events == -errno.EINTR:
+                continue
+            require(events >= 0, "pidfd monitor failed")
+            if events & 1:
+                require(joined(session.pid), "incomplete reader exit")
+            if events & 2:
+                require(joined(child), "incomplete submitter exit")
+            complete, limit = closing(events, joined(peer), limit)
+            if complete:
+                os.waitpid(child, 0)
+                child = None
+                os.waitpid(peer, 0)
+                peer = None
+                require(STATE.read_bytes() == b"stopped\n", "loader did not retire")
+                return
+            if limit is not None:
+                # Do not spin on a readable pidfd, and do not write stop
+                # into an ordinary close while the worker is joining.
+                time.sleep(0.01)
+                continue
+            current = grant_id(STATE.read_bytes())
+            if current is not None:
+                if grant is None:
+                    grant = current
+                    print("Submitted grant", grant.decode(), file=sys.stderr)
+                require(grant == current, "concurrent grant change")
+    finally:
+        try:
+            if child:
+                # A late publish is possible while the submitter stages the image.
+                # The state file is opened independently for every read and write.
+                while not os.waitpid(child, os.WNOHANG)[0]:
+                    try:
+                        current = None if revoked else grant_id(STATE.read_bytes())
+                        if current:
+                            if grant is not None and grant != current:
+                                raise RuntimeError("refusing another generation")
+                            revoked = True
+                            store(b"stop " + current + b"\n")
+                    except (OSError, RuntimeError) as exc:
+                        if not revoked:
+                            revoked = True
+                        print("stop unconfirmed, awaiting submitter", exc, file=sys.stderr)
+                    time.sleep(0.1)
+        finally:
+            if pfd is not None:
+                os.close(pfd)
+            if peer:
+                try:
+                    os.kill(peer, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                os.waitpid(peer, 0)
+            termios.tcsetattr(0, termios.TCSANOW, saved)
+
+def run(bundle, linux_id, module_id, firmware_sha, cpu_text, mb_text):
+    for v, size in ((linux_id,40), (module_id,40), (firmware_sha,64)):
+        require(len(v) == size and re.fullmatch("[0-9a-f]+", v) and int(v,16), "invalid identity")
+    cpu, mb = int(cpu_text), int(mb_text)
+    require(cpu >= 0 and 0 < mb <= 4096 and mb % 2 == 0, "invalid cpu or ram")
+    require(os.uname().release == "7.3.5-lqx2-p01-dev", "Linux release mismatch")
+    require(note(Path("/sys/kernel/notes").read_bytes()) == linux_id, "Linux ID mismatch")
+    require(note(Path("/sys/module/xnu/notes/.note.gnu.build-id").read_bytes()) == module_id, "loader ID mismatch")
+    require(os.isatty(0) and os.isatty(1) and os.tcgetpgrp(0) == os.getpgrp(), "foreground terminal required")
+    root = Path(bundle).resolve(strict=True)
+    require(root.is_dir() and not root.stat().st_mode & 0o022, "private package directory required")
+    for name, sha in PINS.items():
+        verify(root/name, sha)
+    verify(Path("/lib/firmware") / FIRMWARE, firmware_sha)
+    params(cpu, mb)
+    # Keep reader, relay and synchronous submitter off the XNU BSP.
+    mask = os.sched_getaffinity(0) - {cpu}
+    require(mask, "no Linux service CPU available")
+    os.sched_setaffinity(0, mask)
+    require(cpu not in os.sched_getaffinity(0), "affinity mismatch")
+    lib = library(root/"md0.so")
+    console = {"__name__":"fki_console"}
+    exec(compile((root/"console.py").read_bytes(), "console.py", "exec"), console)
+    session = Session()
+    for sig in interrupts:
+        signal.signal(sig, request_cancel)
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, interrupts)
+    chan = os.open("/dev/xnu-chan0", os.O_RDWR | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        require(stat.S_ISCHR(os.fstat(chan).st_mode), "expected console channel")
+        rc = lib.md0_deferred_begin(session, os.fsencode(root/"rootd"), b"raw",
+              os.fsencode(root/"root.hfs"), PINS["root.hfs"].encode(), 0, ARGS.encode(), 10000)
+        require(rc == 0, f"md0 reader unavailable ({rc})")
+        params(cpu, mb)
+        print("DP361 console attached. Ctrl-] requests stop. Waiting for Darwin.", file=sys.stderr)
+        supervise(lib, session, chan, console["relay"])
+    finally:
+        os.close(chan)
+        if session.pid:
+            status = C.c_int()
+            rc = lib.md0_finish(session, 500, C.byref(status))
+            require(rc == 0, f"reader join failed ({rc})")
+            if sys.exc_info()[0] is None:
+                require(status.value == 0, "reader exited unsuccessfully")
+
+if __name__ == "__main__":
+    try:
+        require(len(sys.argv) == 7, "usage: terminal.py BUNDLE LINUX_ID MODULE_ID XNU_SHA256 CPU MIB")
+        run(*sys.argv[1:])
+    except (OSError, ValueError, RuntimeError, termios.error) as e:
+        sys.exit(str(e))

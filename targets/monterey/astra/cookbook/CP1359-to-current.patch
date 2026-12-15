@@ -1,0 +1,2456 @@
+--- a/osfmk/i386/cpuid.c
++++ b/osfmk/i386/cpuid.c
+@@ -364,7 +364,7 @@
+  return 0;
+ }
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC) && defined(XNUL_STANDALONE_TCG_FPU_DIAGNOSTIC)
+-uint32_t xnul_dp343_amd_dispatch_count, xnul_dp343_route_report;
++uint32_t xnul_dp343_amd_dispatch_count;
+ #endif
+ void
+ cpuid_do_was(void)
+@@ -993,47 +993,29 @@
+ struct xnul_mca_plan xnul_amd_mca_preview;
+ struct xnul_mca_snapshot xnul_amd_mca_snapshot;
+ struct xnul_mca_lifecycle xnul_amd_mca_life;
+-uint32_t xnul_amd_mca_life_controls[2];
+-struct xnul_tlb_plan xnul_amd_tlb_preview;
+-struct xnul_tsc_feature xnul_amd_tsc_feature_preview;
+-struct xnul_monitor_plan xnul_amd_monitor_preview;
+-extern boolean_t xnul_commpage_enfstrg(const i386_cpu_info_t *);
+-uint32_t xnul_amd_erms_preview[5];
+ struct xnul_patch_report xnul_amd_patch_preview;
+ struct xnul_apic_topology xnul_amd_apic_preview;
+ extern enum xnul_llc_status xnul_amd_llc_preview(const i386_cpu_info_t *,struct xnul_llc_group *,uint32_t *);
+ struct xnul_llc_group xnul_amd_llc_geometry;
+ uint32_t xnul_amd_llc_depth;
+-uint32_t xnul_amd_llc_reject;
+ struct xnul_membership xnul_amd_membership_preview;
+-uint32_t xnul_amd_membership_reject;
+-extern int xnul_grade_binary64(cpu_subtype_t,cpu_subtype_t);
+-uint32_t xnul_amd_grade_preview[6];
+ struct xnul_mem_caps xnul_amd_mem_preview;
+ struct xnul_mem_snapshot xnul_amd_mem_snapshot;
+ uint32_t xnul_amd_mtrr_lookup_live[14];
+-uint32_t xnul_amd_mtrr_lookup_controls[3];
+ struct xnul_pat_plan xnul_amd_pat_plan;
+ uint64_t xnul_amd_pat_bits[6];
+ uint64_t xnul_amd_pat_reread;
+-uint32_t xnul_amd_pat_controls[2];
+-uint32_t xnul_amd_page_preview[10][8];
+-uint32_t xnul_amd_page_controls[4];
+-uint32_t xnul_amd_cache_normal;
+ extern boolean_t xnul_mtrr_width_mask(uint32_t, uint64_t *);
+ extern boolean_t xnul_mtrr_range_within(uint64_t, uint64_t, uint64_t);
+-uint64_t xnul_amd_mtrr_width_test[6];
+ struct xnul_xstate_plan xnul_amd_xstate_preview;
+ struct xnul_xstate_enabled xnul_amd_enabled_preview;
+ uint32_t xnul_amd_xcr_reads;
+-uint32_t xnul_amd_refresh_preview[6];
+ #if defined(XNUL_STANDALONE_TCG_FPU_DIAGNOSTIC)
+ extern int xnul_fpu_tcg_activate_avx(uint64_t, uint64_t *);
+ extern int xnul_fpu_tcg_roundtrip(void);
+ uint64_t xnul_amd_fpu_hw[8];
+ uint32_t xnul_amd_early_xcr_reads;
+ uint32_t xnul_amd_clock_before_zero;
+-uint64_t xnul_amd_clock_samples[12];
+ extern uint64_t mach_absolute_time(void);
+ struct xnul_xstate_plan xnul_amd_live_xstate, xnul_amd_live_refresh;
+ struct xnul_xstate_enabled xnul_amd_live_enabled;
+@@ -1050,8 +1032,6 @@
+  return 1;
+ }
+ 
+-uint32_t xnul_amd_optional_test[4];
+-static last_branch_state_t xnul_lbr_test_output;
+ /* This callback is confined to the explicit isolated TCG fixture build. */
+ static int
+ xnul_tcg_mem_read(void *ctx, uint32_t reg, uint64_t *value)
+@@ -1062,8 +1042,6 @@
+ }
+ 
+ #endif
+-static enum xnul_discovery_status xnul_amd_discovery_status;
+-static enum xnul_plan_status xnul_amd_projection_status;
+ 
+ static int
+ xnul_cpuid_read(void *ctx, uint32_t leaf, uint32_t sub, struct xnul_regs *out)
+@@ -1077,13 +1055,15 @@
+ 
+ static __attribute__((noinline)) void
+ xnul_amd_discover_cpu(i386_cpu_info_t *info, struct xnul_mem_caps *mem_out,
+-    struct xnul_xstate_plan *xs_out)
++    struct xnul_xstate_plan *xs_out, struct xnul_tsc_feature *tf_out)
+ {
+  /* Construct only an unpublished record, not an in-place public refresh. */
+  if (cpuid_cpu_infop)
+   panic("AMD discovery requires unpublished metadata");
+  bzero(info,sizeof(*info));
+  enum xnul_geometry_mode mode = XNUL_NATIVE_ONLY;
++ enum xnul_discovery_status xnul_amd_discovery_status;
++ enum xnul_plan_status xnul_amd_projection_status;
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+  /* Compiled only into the isolated diagnostic executable; never admission. */
+  mode = XNUL_EXPLICIT_TCG_FIXTURE;
+@@ -1151,18 +1131,13 @@
+  if (xnul_amd_tlb_probe(xnul_cpuid_read, NULL, &tlb)!=XNUL_OK)
+   panic("AMD TLB capability preview rejected");
+  bcopy(tlb.entries,info->cpuid_tlb,sizeof(tlb.entries));
+-#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+- xnul_amd_tlb_preview=tlb;
+-#endif
+  struct xnul_tsc_feature tf;
+  _Static_assert(CPUID_EXTFEATURE_TSCI==(1ULL<<8),"TSCI ABI");
+  _Static_assert(__builtin_offsetof(i386_cpu_info_t,cpuid_extfeatures)==0x60,"extfeature ABI");
+  if (xnul_amd_tsc_feature(xnul_cpuid_read,NULL,&tf)!=XNUL_OK)
+   panic("AMD TSC feature discovery rejected");
+  info->cpuid_extfeatures=tf.projected;
+-#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+- xnul_amd_tsc_feature_preview=tf;
+-#endif
++ if (tf_out) *tf_out=tf;
+  struct xnul_monitor_plan monitor;
+  _Static_assert(__builtin_offsetof(i386_cpu_info_t,cpuid_mwait_leaf)==0x100,"monitor ABI");
+  _Static_assert(__builtin_offsetof(i386_cpu_info_t,cpuid_mwait_leafp)==0x1a8,"monitor pointer ABI");
+@@ -1176,9 +1151,6 @@
+   info->cpuid_mwait_leaf.sub_Cstates=0;
+   info->cpuid_mwait_leafp=&info->cpuid_mwait_leaf;
+  }
+-#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+- xnul_amd_monitor_preview=monitor;
+-#endif
+  if (info->cpuid_max_basic >= 7) {
+   cpuid_fn(7, r); info->cpuid_leaf7_features = quad(r[ecx], r[ebx]);
+   info->cpuid_leaf7_extfeatures = r[edx];
+@@ -1200,7 +1172,7 @@
+  if (cpuid_cpu_infop || real_ncpus!=1 || cpu_number()!=0 ||
+      ml_get_interrupts_enabled())
+   panic("AMD native discovery context rejected");
+- xnul_amd_discover_cpu(&info,&mem,&xs);
++ xnul_amd_discover_cpu(&info,&mem,&xs,NULL);
+  if (cpuid_cpu_infop)
+   panic("AMD native discovery unexpectedly published");
+ }
+@@ -1212,7 +1184,7 @@
+  struct xnul_mem_caps mem;
+  struct xnul_xstate_plan xs;
+  uint32_t r[4];
+- xnul_amd_discover_cpu(info,&mem,&xs);
++ xnul_amd_discover_cpu(info,&mem,&xs,NULL);
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+  /* Read only the explicit TCG model register. QEMU's configured
+   * patch revision is not a physical microcode or mitigation result. */
+@@ -1229,13 +1201,6 @@
+   panic("AMD APIC topology mismatch");
+  if (xnul_amd_llc_preview(info,&xnul_amd_llc_geometry,&xnul_amd_llc_depth)!=XNUL_LLC_OK)
+   panic("AMD cache group preview rejected");
+- i386_cpu_info_t llc_test=*info;
+- llc_test.cache_sharing[L3U]=0;
+- struct xnul_llc_group sentinel={17,18,19,20};
+- uint32_t depth=99;
+- xnul_amd_llc_reject=(xnul_amd_llc_preview(&llc_test,&sentinel,&depth)==XNUL_LLC_INVALID &&
+-    sentinel.threads_per_core==17 && sentinel.cores_per_group==18 &&
+-    sentinel.threads_per_group==19 && sentinel.groups_per_package==20 && depth==99);
+  /* The current diagnostic fixture has exactly one active CPU.
+   * Its observed membership is self only, not an SMP observation. */
+  if (info->thread_count!=1 || info->core_count!=1)
+@@ -1247,45 +1212,16 @@
+  };
+  if (xnul_validate_membership(&observed,1,&xnul_amd_membership_preview)!=XNUL_OK)
+   panic("AMD membership preview rejected");
+- struct xnul_membership invalid={.members=17,.domain=18,.active_count=19,.addressable_slots=20};
+- observed.observed_members=3;
+- xnul_amd_membership_reject=(xnul_validate_membership(&observed,1,&invalid)==XNUL_INCONSISTENT &&
+-  invalid.members==17 && invalid.domain==18 && invalid.active_count==19 && invalid.addressable_slots==20);
+  _Static_assert(__builtin_offsetof(i386_cpu_info_t,cpuid_cpu_type)==0xf8,"type ABI");
+  _Static_assert(__builtin_offsetof(i386_cpu_info_t,cpuid_cpu_subtype)==0xfc,"subtype ABI");
+  _Static_assert(__builtin_offsetof(i386_cpu_info_t,cpuid_cpufamily)==0x1a0,"family ABI");
+- xnul_amd_grade_preview[0]=xnul_grade_binary64(info->cpuid_cpu_subtype,CPU_SUBTYPE_X86_64_ALL);
+- xnul_amd_grade_preview[1]=xnul_grade_binary64(info->cpuid_cpu_subtype,CPU_SUBTYPE_X86_64_H);
+- xnul_amd_grade_preview[2]=xnul_grade_binary64(CPU_SUBTYPE_X86_ALL,CPU_SUBTYPE_X86_64_ALL);
+- xnul_amd_grade_preview[3]=xnul_grade_binary64(CPU_SUBTYPE_X86_64_H,CPU_SUBTYPE_X86_64_ALL);
+- xnul_amd_grade_preview[4]=xnul_grade_binary64(CPU_SUBTYPE_X86_64_H,CPU_SUBTYPE_X86_64_H);
+- xnul_amd_grade_preview[5]=xnul_grade_binary64(info->cpuid_cpu_subtype,999);
+- /* Test the actual commpage helper without publishing global CPU metadata. */
+- i386_cpu_info_t erms_test = *info;
+- xnul_amd_erms_preview[0]=xnul_commpage_enfstrg(info);
+- xnul_amd_erms_preview[1]=!!(info->cpuid_leaf7_features & CPUID_LEAF7_FEATURE_ERMS);
+- erms_test.cpuid_leaf7_features &= ~CPUID_LEAF7_FEATURE_ERMS;
+- xnul_amd_erms_preview[2]=xnul_commpage_enfstrg(&erms_test);
+- erms_test=*info;
+- erms_test.cpuid_max_basic=6;
+- xnul_amd_erms_preview[3]=xnul_commpage_enfstrg(&erms_test);
+- erms_test=*info;
+- erms_test.cpuid_vendor[0]='?';
+- xnul_amd_erms_preview[4]=xnul_commpage_enfstrg(&erms_test);
+  if (xnul_legacy_clock_preview(&xnul_amd_clock_preview) != XNUL_CLOCK_OK)
+   panic("AMD clock preview rejected");
+  if (xnul_perf_probe(xnul_cpuid_read, NULL, XNUL_PERF_STANDALONE, &xnul_amd_perf_preview) != XNUL_PERF_OK)
+   panic("AMD performance capability preview rejected");
+- /* Exercise unsupported diagnostic entry points, without publishing CPU info. */
++ /* Initialize existing optional facilities without publishing CPU info. */
+  i386_lbr_init(info, true);
+- memset(&xnul_lbr_test_output, 0xa5, sizeof(xnul_lbr_test_output));
+- xnul_amd_optional_test[0] = (uint32_t)i386_filtered_lbr_state_to_mach_thread_state(NULL, &xnul_lbr_test_output, true);
+- xnul_amd_optional_test[1] = 1;
+- for (unsigned int i=0; i<sizeof(xnul_lbr_test_output); i++)
+-  if (((const unsigned char *)&xnul_lbr_test_output)[i]!=0xa5) xnul_amd_optional_test[1]=0;
+  kpc_arch_init();
+- xnul_amd_optional_test[2] = kpc_supported;
+- xnul_amd_optional_test[3] = 0x462;
+  if (xnul_mca_probe(xnul_cpuid_read, NULL, XNUL_MCA_STANDALONE, &xnul_amd_mca_preview) != XNUL_MCA_OK)
+   panic("AMD MCA capability preview rejected");
+  if (xnul_mca_tcg_snapshot(&xnul_amd_mca_preview, xnul_tcg_mem_read, NULL, &xnul_amd_mca_snapshot) != XNUL_MCA_OK)
+@@ -1295,16 +1231,6 @@
+  const unsigned mce_enabled=(get_cr4() & CR4_MCE)!=0;
+  if(xnul_mca_lifecycle(&xnul_amd_mca_preview,&xnul_amd_mca_snapshot,&life_req,mce_enabled,&xnul_amd_mca_life)!=XNUL_MCA_LIFE_OK)
+   panic("AMD MCA lifecycle preview rejected");
+- struct xnul_mca_lifecycle life_test=xnul_amd_mca_life;
+- struct xnul_mca_snapshot life_error=xnul_amd_mca_snapshot;
+- life_error.bank[0].status=1ULL<<63;life_error.valid_count=1;
+- xnul_amd_mca_life_controls[0]=(xnul_mca_lifecycle(&xnul_amd_mca_preview,&life_error,&life_req,mce_enabled,&life_test)==XNUL_MCA_LIFE_PENDING_ERROR &&
+-  !memcmp(&life_test,&xnul_amd_mca_life,sizeof life_test));
+- struct xnul_mca_plan life_host=xnul_amd_mca_preview;life_host.context=XNUL_MCA_HOSTED;life_host.host_owned=1;
+- xnul_amd_mca_life_controls[1]=(xnul_mca_lifecycle(&life_host,&xnul_amd_mca_snapshot,&life_req,mce_enabled,&life_test)==XNUL_MCA_LIFE_UNQUALIFIED &&
+-  !memcmp(&life_test,&xnul_amd_mca_life,sizeof life_test));
+-
+-
+  xnul_amd_mem_preview=mem;
+  if (xnul_mem_snapshot(&mem, xnul_tcg_mem_read, NULL, &xnul_amd_mem_snapshot) != XNUL_MEM_OK)
+   panic("AMD memory snapshot rejected");
+@@ -1319,16 +1245,6 @@
+    panic("AMD live legacy MTRR lookup rejected");
+   xnul_amd_mtrr_lookup_live[i]=t;
+  }
+- enum xnul_mem_type mtrr_invalid=99;
+- xnul_amd_mtrr_lookup_controls[0]=
+-  xnul_mtrr_lookup(&mem,&xnul_amd_mem_snapshot,1ULL<<40,1,&mtrr_invalid)==XNUL_LOOKUP_INVALID && mtrr_invalid==99;
+- xnul_amd_mtrr_lookup_controls[1]=
+-  xnul_mtrr_lookup(&mem,&xnul_amd_mem_snapshot,0,0,&mtrr_invalid)==XNUL_LOOKUP_UNQUALIFIED && mtrr_invalid==99;
+- struct xnul_mem_caps host_mem=mem;host_mem.owner=XNUL_MEM_LINUX;
+- xnul_amd_mtrr_lookup_controls[2]=
+-  xnul_mtrr_lookup(&host_mem,&xnul_amd_mem_snapshot,0,1,&mtrr_invalid)==XNUL_LOOKUP_UNQUALIFIED && mtrr_invalid==99;
+-
+-
+  /* Read-only plan for the pinned pmap slot layout, not actual programming. */
+  if (xnul_pat_plan(&mem,xnul_amd_mem_snapshot.pat,&xnul_amd_pat_plan)!=XNUL_MEM_OK)
+   panic("AMD PAT slot plan rejected");
+@@ -1338,71 +1254,22 @@
+      xnul_pat_bits(xnul_amd_pat_plan.wc_index,shifts[i],&xnul_amd_pat_bits[2*i+1])!=XNUL_MEM_OK)
+    panic("AMD PAT index rejected");
+  }
+- struct xnul_pat_plan pat_test=xnul_amd_pat_plan;
+- xnul_amd_pat_controls[0]=(xnul_pat_plan(&host_mem,xnul_amd_mem_snapshot.pat,&pat_test)==XNUL_MEM_UNSUPPORTED &&
+-  !memcmp(&pat_test,&xnul_amd_pat_plan,sizeof pat_test));
+- xnul_amd_pat_controls[1]=(xnul_pat_plan(&mem,xnul_amd_pat_plan.after,&pat_test)==XNUL_MEM_OK &&
+-  !pat_test.needs_change && pat_test.before==pat_test.after && pat_test.after==xnul_amd_pat_plan.after);
+  if (!xnul_tcg_mem_read(NULL,0x277,&xnul_amd_pat_reread) ||
+      xnul_amd_pat_reread!=xnul_amd_mem_snapshot.pat)
+   panic("AMD PAT state changed during preview");
+  /* Snapshot-only page classification; neither mapping nor PAT activation. */
+- const uint64_t page_base[10]={0,0xa0000,0xc0000,0,0,0x40000000ULL,0x80000000ULL,
+-  0xc0000000ULL,0x100000000ULL,(1ULL<<40)-(1ULL<<30)};
+- const unsigned page_shift[10]={12,12,12,21,30,30,30,30,30,30};
+  struct xnul_pat_view observed_pat,planned_pat;
+  if(xnul_pat_decode(xnul_amd_pat_plan.before,&observed_pat)!=XNUL_MEM_OK||
+     xnul_pat_decode(xnul_amd_pat_plan.after,&planned_pat)!=XNUL_MEM_OK)
+   panic("AMD PAT view rejected");
+- xnul_amd_cache_normal=(get_cr0()&(CR0_CD|CR0_NW))==0;
+- for(unsigned i=0;i<10;i++){
+-  uint32_t *row=xnul_amd_page_preview[i];
+-  enum xnul_mem_type m=99,t=99;
+-  row[0]=xnul_mtrr_page_type(&mem,&xnul_amd_mem_snapshot,page_base[i],page_shift[i],1,&m);
+-  row[1]=m;row[2]=row[4]=row[6]=XNUL_EFFECTIVE_HOLD;row[3]=row[5]=row[7]=99;
+-  if(row[0]==XNUL_RANGE_OK && xnul_amd_mem_snapshot.enabled){
+-   row[2]=xnul_effective_type(&mem,xnul_amd_cache_normal,m,observed_pat.type[xnul_amd_pat_plan.normal_index],&t);row[3]=t;t=99;
+-   row[4]=xnul_effective_type(&mem,xnul_amd_cache_normal,m,observed_pat.type[xnul_amd_pat_plan.guarded_index],&t);row[5]=t;t=99;
+-   row[6]=xnul_effective_type(&mem,xnul_amd_cache_normal,m,planned_pat.type[xnul_amd_pat_plan.wc_index],&t);row[7]=t;
+-  }
+- }
+- enum xnul_mem_type page_test=99;
+- xnul_amd_page_controls[0]=(xnul_mtrr_page_type(&mem,&xnul_amd_mem_snapshot,0x1000,21,1,&page_test)==XNUL_RANGE_INVALID&&page_test==99);
+- xnul_amd_page_controls[1]=(xnul_mtrr_page_type(&host_mem,&xnul_amd_mem_snapshot,0,12,1,&page_test)==XNUL_RANGE_HOLD&&page_test==99);
+- xnul_amd_page_controls[2]=(xnul_effective_type(&host_mem,1,XNUL_WB,XNUL_WB,&page_test)==XNUL_EFFECTIVE_HOLD&&page_test==99);
+- xnul_amd_page_controls[3]=(xnul_effective_type(&mem,0,XNUL_WB,XNUL_WB,&page_test)==XNUL_EFFECTIVE_HOLD&&page_test==99);
+-
+  uint64_t mask = 0;
+  if (!xnul_mtrr_width_mask(mem.phys_bits, &mask))
+   panic("AMD MTRR width rejected");
+- xnul_amd_mtrr_width_test[0]=mask;
+- xnul_amd_mtrr_width_test[1]=xnul_mtrr_range_within(mask, 0x80000000ULL, 0x80000000ULL);
+- xnul_amd_mtrr_width_test[2]=xnul_mtrr_range_within(mask, mask-4095, 4096);
+- xnul_amd_mtrr_width_test[3]=xnul_mtrr_range_within(mask, mask+1, 4096);
+- xnul_amd_mtrr_width_test[4]=xnul_mtrr_range_within(mask, UINT64_MAX-4095, 4096);
+- xnul_amd_mtrr_width_test[5]=xnul_mtrr_range_within(mask, 0x1000, 0x2000);
+-
+-
+  xnul_amd_xstate_preview=xs;
+  if (xnul_xstate_enabled(xnul_cpuid_read,xnul_tcg_xcr_read,NULL,0,&xnul_amd_enabled_preview)!=XNUL_XSTATE_OK)
+   panic("AMD enabled xstate observation rejected");
+  if (xnul_amd_enabled_preview.osxsave!=xs.osxsave)
+   panic("AMD xstate observation changed during discovery");
+- /* Exercise only local metadata copies using the measured early record.
+-  * The post-activation record is synthetic; no CPU state is changed. */
+- struct xnul_xstate_plan after=xs, refreshed=xs;
+- struct xnul_xstate_enabled simulated={
+-  .xcr0=7,.osxsave=1,.valid=1,.standard_size=832,.xnu_avx_layout_match=1
+- };
+- after.osxsave=1;after.leaf0[1]=832;after.leaf1[1]=832;
+- xnul_amd_refresh_preview[0]=xnul_xstate_refresh_avx(&xs,&after,&simulated,&refreshed)==XNUL_XSTATE_OK;
+- xnul_amd_refresh_preview[1]=refreshed.osxsave;
+- xnul_amd_refresh_preview[2]=refreshed.leaf0[1];
+- xnul_amd_refresh_preview[3]=refreshed.leaf1[1];
+- simulated.host_owned=1;
+- xnul_amd_refresh_preview[4]=(xnul_xstate_refresh_avx(&xs,&after,&simulated,&refreshed)==XNUL_XSTATE_INVALID &&
+-  refreshed.osxsave==1 && refreshed.leaf0[1]==832 && refreshed.leaf1[1]==832);
+- xnul_amd_refresh_preview[5]=(xs.osxsave==0 && xs.leaf0[1]==576 && xnul_amd_xstate_preview.osxsave==0);
+ #if defined(XNUL_STANDALONE_TCG_FPU_DIAGNOSTIC)
+  /* This is a live hardware initialization test, not CPU publication.
+   * All initial discovery assertions above remain in force. */
+@@ -1451,11 +1318,6 @@
+       bus2tsc!=p->apic_to_tsc)
+    panic("AMD initialized clock contract mismatch");
+  }
+- for (unsigned i=0;i<4;i++) {
+-  xnul_amd_clock_samples[3*i]=rdtsc64();
+-  xnul_amd_clock_samples[3*i+1]=mach_absolute_time();
+-  xnul_amd_clock_samples[3*i+2]=rdtsc64();
+- }
+ 
+ #endif
+ 
+@@ -1483,28 +1345,23 @@
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC) && defined(XNUL_STANDALONE_TCG_FPU_DIAGNOSTIC)
+ static boolean_t xnul_amd_boot_identity_ready;
+ static volatile unsigned xnul_amd_native_identity_ready;
+-/* Private, pointer-free display data committed with native identity. */
+-static char xnul_amd_native_brand[48];
+-/* Pointer-free capability data from the same completed native discovery.
+- * Commit with native_identity_ready, never the legacy readiness flag. */
++/* Independent native discovery inputs not represented unchanged in
++ * the canonical record: raw extended bits and pre-activation leaf1. */
+ static struct {
+- uint64_t raw_ext, projected_ext, leaf1, leaf7;
+- uint32_t signature, max_basic, max_ext, leaf7_ext;
++ uint64_t raw_ext, leaf1;
+  struct xnul_mem_caps mem;
+ } xnul_amd_native_mem_caps;
+-typedef char xnul_native_memory_capability_layout[(sizeof(xnul_amd_native_mem_caps)==80)?1:-1];
+ #include "topology_input.h"
+ /* Private pointer-free topology from the completed native identity discovery. */
+-static struct xnul_topology_input xnul_amd_native_topology;
+ static struct xnul_apic_topology xnul_amd_native_apic;
+ /* Retained native pre-activation discovery; refresh checked locally. */
+ static struct xnul_xstate_plan xnul_amd_native_xstate_before;
+ /* The canonical XNU CPU record is constructed on the bootstrap CPU.
+- * The existing generation marks the pre-FPU and post-FPU stages.
++ * State 1 owns the captured record, 2 admits validated pre-FPU reads,
++ * 3 owns refresh, 4 marks the validated final layout.
+  * Public pointers remain unpublished until the original validated boundary.
+  * A reader never sees an in-progress refresh through this accessor. */
+ static uint32_t xnul_dp339_generation;
+-uint32_t xnul_dp339_fpu_reads, xnul_dp339_final_match;
+ static __attribute__((noinline)) const i386_cpu_info_t *
+ xnul_dp339_read(void)
+ {
+@@ -1525,16 +1382,15 @@
+   panic("AMD private FPU capture context");
+  cpuid_cpu_info=*src;
+  cpuid_cpu_info.cpuid_xsave_leafp=&cpuid_cpu_info.cpuid_xsave_leaf[0];
+- __atomic_store_n(&xnul_dp339_generation,2,__ATOMIC_RELEASE);
+ }
+ static __attribute__((noinline)) const i386_cpu_info_t *
+ xnul_dp339_fpu_record(unsigned phase,uint64_t features,uint64_t leaf7,
+     const struct xnul_xstate_plan *now)
+ {
+- const i386_cpu_info_t *src=xnul_dp339_read();
+- uint32_t expected=2;
++ const i386_cpu_info_t *src=&cpuid_cpu_info;
++ uint32_t expected=phase?2:1;
+  /* Caller has already validated the native context and AVX transition. */
+- if (src!=&cpuid_cpu_info || __atomic_load_n(&xnul_dp339_generation,__ATOMIC_ACQUIRE)!=2 || cpuid_cpu_infop ||
++ if (__atomic_load_n(&xnul_dp339_generation,__ATOMIC_ACQUIRE)!=expected || cpuid_cpu_infop ||
+      src->cpuid_xsave_leafp!=&src->cpuid_xsave_leaf[0] ||
+      src->cpuid_leaf7_features!=leaf7 ||
+      features!=(src->cpuid_features|(phase?CPUID_FEATURE_OSXSAVE:0)) ||
+@@ -1551,15 +1407,15 @@
+   cpuid_cpu_info.cpuid_features=features;
+   bcopy(now->leaf0,cpuid_cpu_info.cpuid_xsave_leaf[0].extended_state,sizeof(now->leaf0));
+   bcopy(now->leaf1,cpuid_cpu_info.cpuid_xsave_leaf[1].extended_state,sizeof(now->leaf1));
+-  __atomic_store_n(&xnul_dp339_generation,4,__ATOMIC_RELEASE);
+  }
+- src=xnul_dp339_read();
+- if (src!=&cpuid_cpu_info ||
+-     src->cpuid_features!=features ||
++ if (src->cpuid_features!=features ||
+      memcmp(src->cpuid_xsave_leaf[0].extended_state,now->leaf0,sizeof(now->leaf0)) ||
+      memcmp(src->cpuid_xsave_leaf[1].extended_state,now->leaf1,sizeof(now->leaf1)))
+   panic("AMD private FPU generation read mismatch");
+- xnul_dp339_fpu_reads++;
++ if (phase) __atomic_store_n(&xnul_dp339_generation,4,__ATOMIC_RELEASE);
++ else if (!__atomic_compare_exchange_n(&xnul_dp339_generation,&expected,2,FALSE,
++     __ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))
++  panic("AMD FPU preactivation ownership rejected");
+  return src;
+ }
+ 
+@@ -1605,6 +1461,7 @@
+  i386_cpu_info_t info={0};
+  struct xnul_mem_caps mem;
+  struct xnul_xstate_plan xs;
++ struct xnul_tsc_feature tf;
+  cpu_data_t *cdp=current_cpu_datap();
+  if (xnul_native_early_clock_is_active()!=1 || smp_initialized ||
+      !cdp || cdp->cpu_running || type!=&cdp->cpu_type ||
+@@ -1613,33 +1470,24 @@
+      real_ncpus!=1 || cpu_number()!=0 || ml_get_interrupts_enabled() ||
+      !(get_cr4()&CR4_MCE))
+   panic("AMD native pre-SMP identity context rejected");
+- xnul_amd_discover_cpu(&info,&mem,&xs);
++ xnul_amd_discover_cpu(&info,&mem,&xs,&tf);
+  if (info.cpuid_cpu_type!=CPU_TYPE_X86 ||
+      info.cpuid_cpu_subtype!=CPU_SUBTYPE_X86_ARCH1 ||
+      info.core_count!=1 || info.thread_count!=1 || xs.osxsave ||
+      cpuid_cpu_infop || xnul_amd_boot_identity_ready || smp_initialized)
+   panic("AMD native pre-SMP identity discovery rejected");
+- if (info.cpuid_extfeatures!=xnul_amd_tsc_feature_preview.projected ||
++ if (info.cpuid_extfeatures!=tf.projected ||
+      mem.max_ext!=info.cpuid_max_ext || mem.phys_bits!=info.cpuid_address_bits_physical ||
+      mem.linear_bits!=info.cpuid_address_bits_virtual ||
+      info.cpuid_leaf7_extfeatures>0xffffffffULL)
+   panic("AMD native memory capability discovery mismatch");
+  if (!xnul_amd_native_topology_check(&info,&xnul_amd_native_apic))
+   panic("AMD native UP topology discovery rejected");
+- xnul_topology_copy(&xnul_amd_native_topology,&info);
+  xnul_amd_native_xstate_before=xs;
+  xnul_dp339_capture(&info);
+- xnul_amd_native_mem_caps.raw_ext=xnul_amd_tsc_feature_preview.raw_ext;
+- xnul_amd_native_mem_caps.projected_ext=info.cpuid_extfeatures;
++ xnul_amd_native_mem_caps.raw_ext=tf.raw_ext;
+  xnul_amd_native_mem_caps.leaf1=info.cpuid_features;
+- xnul_amd_native_mem_caps.leaf7=info.cpuid_leaf7_features;
+- xnul_amd_native_mem_caps.signature=info.cpuid_signature;
+- xnul_amd_native_mem_caps.max_basic=info.cpuid_max_basic;
+- xnul_amd_native_mem_caps.max_ext=info.cpuid_max_ext;
+- xnul_amd_native_mem_caps.leaf7_ext=(uint32_t)info.cpuid_leaf7_extfeatures;
+  xnul_amd_native_mem_caps.mem=mem;
+- _Static_assert(sizeof(xnul_amd_native_brand)==sizeof(info.cpuid_brand_string),"native brand layout");
+- bcopy(info.cpuid_brand_string,xnul_amd_native_brand,sizeof(xnul_amd_native_brand));
+  *type=info.cpuid_cpu_type;*subtype=info.cpuid_cpu_subtype;
+  xnul_amd_native_identity_ready=1;
+  return TRUE;
+@@ -1662,7 +1510,6 @@
+  xnul_amd_boot_identity_ready=TRUE;
+  return TRUE;
+ }
+-uint32_t xnul_amd_native_nx_report[4];
+ boolean_t xnul_amd_native_nx_capability(boolean_t *);
+ __attribute__((noinline)) boolean_t
+ xnul_amd_native_nx_capability(boolean_t *supported)
+@@ -1681,36 +1528,28 @@
+      !current_cpu_datap()->cpu_running || ml_get_interrupts_enabled() ||
+      !(get_cr4()&CR4_MCE) || r[ebx]!=0x68747541u ||
+      r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u ||
+-     r[eax]!=xnul_amd_native_mem_caps.max_basic)
++     r[eax]!=cpuid_cpu_info.cpuid_max_basic)
+   panic("AMD native NX context rejected");
+  cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
+      (r[eax]&0x0fff0ff0u)!=0x00a00f10u || !(r[ecx]&(1u<<31)))
+   panic("AMD native NX identity mismatch");
+  cpuid_fn(0x80000000,r);
+- if (r[eax]<0x80000001u || r[eax]!=xnul_amd_native_mem_caps.max_ext)
++ if (r[eax]<0x80000001u || r[eax]!=cpuid_cpu_info.cpuid_max_ext)
+   panic("AMD native NX leaf unavailable");
+  cpuid_fn(0x80000001,r);
+  raw=!!(r[edx]&(1u<<20));
+  saved=!!(xnul_amd_native_mem_caps.raw_ext&(1ULL<<20));
+- projected=!!(xnul_amd_native_mem_caps.projected_ext&CPUID_EXTFEATURE_XD);
++ projected=!!(cpuid_cpu_info.cpuid_extfeatures&CPUID_EXTFEATURE_XD);
+  nxe=!!(rdmsr64(MSR_IA32_EFER)&MSR_IA32_EFER_NXE);
+  if (!raw || raw!=saved || raw!=projected || !nxe)
+   panic("AMD native NX capability or enabled state rejected");
+  *supported=projected;
+- xnul_amd_native_nx_report[0]=1;
+- xnul_amd_native_nx_report[1]=raw;
+- xnul_amd_native_nx_report[2]=projected;
+- xnul_amd_native_nx_report[3]=nxe;
+  return TRUE;
+ }
+-/* Pre-VM diagnostic only: preserve measured capability separately from
+- * activation and from the original legacy pmap admission contract. */
+-uint64_t xnul_amd_native_pmap_live[2];
+-uint32_t xnul_amd_native_pmap_report[4];
+-void xnul_amd_native_pmap_preflight(void);
+-__attribute__((noinline)) void
+-xnul_amd_native_pmap_preflight(void)
++/* Validate live pre-VM capabilities at the actual pmap consumer. */
++static boolean_t
++xnul_amd_native_pmap_features(uint64_t *basic,uint64_t *leaf)
+ {
+  extern boolean_t smp_initialized;
+  uint32_t r[4];
+@@ -1719,7 +1558,7 @@
+  cpu_data_t *cdp;
+  if (!xnul_native_early_clock_is_active()) {
+   if (xnul_amd_native_identity_ready) panic("AMD native pmap inconsistent route");
+-  return;
++  return FALSE;
+  }
+  cdp=current_cpu_datap();
+  cpuid_fn(0,r);
+@@ -1729,10 +1568,10 @@
+      !cdp || !cdp->cpu_running || ml_get_interrupts_enabled() ||
+      !(get_cr4()&CR4_MCE) || r[ebx]!=0x68747541u ||
+      r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u ||
+-     r[eax]<7 || r[eax]!=xnul_amd_native_mem_caps.max_basic)
++     r[eax]<7 || r[eax]!=cpuid_cpu_info.cpuid_max_basic)
+   panic("AMD native pmap preflight context rejected");
+  cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
+      (r[eax]&0x0fff0ff0u)!=0x00a00f10u || !(r[ecx]&(1u<<31)))
+   panic("AMD native pmap identity mismatch");
+  live1=quad(r[ecx],r[edx]);
+@@ -1741,14 +1580,11 @@
+  live7=quad(leaf7.c,leaf7.b);
+  mask7=CPUID_LEAF7_FEATURE_INVPCID|CPUID_LEAF7_FEATURE_SMEP|CPUID_LEAF7_FEATURE_SMAP;
+  if (((live1^xnul_amd_native_mem_caps.leaf1)&CPUID_FEATURE_PCID) ||
+-     ((live7^xnul_amd_native_mem_caps.leaf7)&mask7))
++     ((live7^cpuid_cpu_info.cpuid_leaf7_features)&mask7))
+   panic("AMD native pmap capability mismatch");
+- xnul_amd_native_pmap_live[0]=live1;
+- xnul_amd_native_pmap_live[1]=live7;
+- xnul_amd_native_pmap_report[0]=1u+(unsigned)!!(live1&CPUID_FEATURE_PCID);
+- xnul_amd_native_pmap_report[1]=1u+(unsigned)!!(live7&CPUID_LEAF7_FEATURE_INVPCID);
+- xnul_amd_native_pmap_report[2]=1u+(unsigned)!!(live7&CPUID_LEAF7_FEATURE_SMEP);
+- xnul_amd_native_pmap_report[3]=1u+(unsigned)!!(live7&CPUID_LEAF7_FEATURE_SMAP);
++ *basic=live1;
++ *leaf=live7;
++ return TRUE;
+ }
+ boolean_t xnul_amd_boot_nx_capability(boolean_t *);
+ uint32_t xnul_amd_boot_nx_report[3];
+@@ -1778,24 +1614,18 @@
+ {
+  uint32_t r[4];
+  if (xnul_native_early_clock_is_active()) {
+-  if (!supported || selector>3 || xnul_amd_native_nx_report[0]!=1 ||
+-      xnul_amd_native_nx_report[1]!=1 || xnul_amd_native_nx_report[2]!=1 ||
+-      xnul_amd_native_nx_report[3]!=1)
++  boolean_t nx=FALSE;
++  uint64_t live1,live7;
++  extern int nx_enabled;
++  if (!supported || selector>3 ||
++      !xnul_amd_native_nx_capability(&nx) || !nx || !nx_enabled ||
++      !xnul_amd_native_pmap_features(&live1,&live7))
+    panic("AMD native pmap consumer context rejected");
+-  if ((xnul_amd_native_pmap_report[0]<1 || xnul_amd_native_pmap_report[0]>2) ||
+-      (xnul_amd_native_pmap_report[1]<1 || xnul_amd_native_pmap_report[1]>2) ||
+-      (xnul_amd_native_pmap_report[2]<1 || xnul_amd_native_pmap_report[2]>2) ||
+-      (xnul_amd_native_pmap_report[3]<1 || xnul_amd_native_pmap_report[3]>2))
+-   panic("AMD native pmap preflight missing");
+-  /* The same discovery contract is checked again at the actual consumer.
+-   * Return the actual capability, not an activation decision. The original
+-   * pmap callers still reject unsupported PCID activation. */
+-  xnul_amd_native_pmap_preflight();
+   switch (selector) {
+-  case 0: *supported=(xnul_amd_native_pmap_report[0]==2); break;
+-  case 1: *supported=(xnul_amd_native_pmap_report[1]==2); break;
+-  case 2: *supported=(xnul_amd_native_pmap_report[2]==2); break;
+-  case 3: *supported=(xnul_amd_native_pmap_report[3]==2); break;
++  case 0: *supported=!!(live1&CPUID_FEATURE_PCID); break;
++  case 1: *supported=!!(live7&CPUID_LEAF7_FEATURE_INVPCID); break;
++  case 2: *supported=!!(live7&CPUID_LEAF7_FEATURE_SMEP); break;
++  case 3: *supported=!!(live7&CPUID_LEAF7_FEATURE_SMAP); break;
+   default: panic("AMD native pmap selector rejected");
+   }
+   return TRUE;
+@@ -1822,8 +1652,7 @@
+  return TRUE;
+ }
+ static boolean_t xnul_amd_native_late_zone_rdrand(boolean_t *);
+-boolean_t xnul_amd_boot_zone_rdrand(boolean_t *);
+-boolean_t
++static boolean_t
+ xnul_amd_boot_zone_rdrand(boolean_t *supported)
+ {
+  uint32_t r[4];cpuid_fn(0,r);
+@@ -1840,10 +1669,10 @@
+       real_ncpus!=1 || cpu_number()!=0 || !cdp || !cdp->cpu_running ||
+       ml_get_interrupts_enabled() || !(get_cr4()&CR4_MCE) ||
+       r[ebx]!=0x68747541u || r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u ||
+-      r[eax]<1 || r[eax]!=xnul_amd_native_mem_caps.max_basic)
++      r[eax]<1 || r[eax]!=cpuid_cpu_info.cpuid_max_basic)
+    panic("AMD native zone entropy context rejected");
+   cpuid_fn(1,r);
+-  if (r[eax]!=xnul_amd_native_mem_caps.signature ||
++  if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
+       (r[eax]&0x0fff0ff0u)!=0x00a00f10u || !(r[ecx]&(1u<<31)))
+    panic("AMD native zone entropy identity mismatch");
+   uint64_t live1=quad(r[ecx],r[edx]);
+@@ -1875,17 +1704,11 @@
+  uint32_t signature, maxext, valid, ext8, ext21, advertised, applied;
+ };
+ 
+-/* Private immutable bundle. This does not publish the XNU ABI records.
+- * The reader never waits: an exception on the constructing CPU cannot
+- * deadlock on the interrupted writer. No READY -> BUILDING transition. */
+-struct xnul_dp333_bundle {
+- const i386_cpu_info_t *cpu;
+- i386_vmm_info_t vmm;
+- struct xnul_dp332_policy policy;
+-};
+-static struct xnul_dp333_bundle xnul_dp333_bundle;
+-_Static_assert(sizeof(struct xnul_dp333_bundle)==80,"private bundle layout");
+-static uint32_t xnul_dp333_state, xnul_dp333_refresh_owner;
++/* Canonical CPU and VMM records remain unpublished until validation
++ * completes. Keep the independent AMD capability policy and publication
++ * state; readers never wait on an interrupted bootstrap writer. */
++static struct xnul_dp332_policy xnul_amd_policy;
++static uint32_t xnul_dp333_state;
+ static inline boolean_t
+ xnul_amd_public_ready(void)
+ {
+@@ -1894,9 +1717,6 @@
+ static void xnul_amd_public_refresh(void);
+ static void xnul_amd_native_fpu_refresh(void);
+ static boolean_t xnul_amd_fpu_getter_ready(void);
+-uint32_t xnul_dp333_owner_report, xnul_dp333_reader_report;
+-uint32_t xnul_dp334_consumer_report;
+-uint32_t xnul_dp336_entry_reason, xnul_dp336_consumer_report;
+ static __attribute__((noinline)) boolean_t
+ xnul_dp333_claim(uint32_t *state)
+ {
+@@ -1904,14 +1724,13 @@
+  return __atomic_compare_exchange_n(state,&empty,1,FALSE,
+      __ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE);
+ }
+-static __attribute__((noinline)) const struct xnul_dp333_bundle *
+-xnul_dp333_read(void)
++static boolean_t
++xnul_amd_policy_ready(void)
+ {
+  uint32_t state=__atomic_load_n(&xnul_dp333_state,__ATOMIC_ACQUIRE);
+- return (state==2 || state==3) ? &xnul_dp333_bundle : NULL;
+-}
+-
+-uint32_t xnul_dp332_policy_report, xnul_dp332_refresh_report;
++ return state==2 || state==3;
++}
++
+ static __attribute__((noinline)) void
+ xnul_dp332_decode(struct xnul_dp332_policy *p, uint32_t sig,
+     uint32_t maxext, uint32_t ext8, uint32_t ext21)
+@@ -1936,26 +1755,6 @@
+  if (maxext>=0x80000008u) {do_cpuid(0x80000008,r);ext8=r[ebx];}
+  if (maxext>=0x80000021u) {do_cpuid(0x80000021,r);ext21=r[eax];}
+  xnul_dp332_decode(p,sig,maxext,ext8,ext21);
+-}
+-static __attribute__((noinline)) void
+-xnul_dp332_observe_refresh(void)
+-{
+- struct xnul_dp332_policy observed;
+- const struct xnul_dp333_bundle *bundle=xnul_dp333_read();
+- if (!bundle || !xnul_dp333_claim(&xnul_dp333_refresh_owner)) return;
+- /* No Intel classifier, no in-place public refresh, no MSR operation. */
+- xnul_dp332_collect(&observed);
+- xnul_dp333_reader_report=
+-     bundle->cpu==xnul_dp339_read() &&
+-     bundle->cpu->cpuid_signature==observed.signature &&
+-     bundle->cpu->cpuid_max_ext==observed.maxext &&
+-     bundle->cpu->cpuid_xsave_leafp==&bundle->cpu->cpuid_xsave_leaf[0] &&
+-     !strcmp(bundle->cpu->cpuid_vendor,"AuthenticAMD") &&
+-     !strcmp(bundle->vmm.cpuid_vmm_vendor,"TCGTCGTCGTCG") &&
+-     !bundle->policy.applied ? 1 : 2;
+- __atomic_store_n(&xnul_dp332_refresh_report,
+-     memcmp(&bundle->policy,&observed,sizeof(observed)) ? 2 : 1,
+-     __ATOMIC_RELEASE);
+ }
+ #endif
+ 
+@@ -1985,8 +1784,6 @@
+                 xnul_amd_native_fpu_refresh();
+                 return;
+             }
+-            xnul_dp336_entry_reason=explicit_refresh ? 2 : 1;
+-            xnul_dp332_observe_refresh();
+             panic("AMD native public CPU admission remains unqualified");
+         }
+         if (xnul_amd_boot_identity_ready)
+@@ -2328,10 +2125,9 @@
+   panic("AMD private display context rejected");
+  return TRUE;
+ }
+-/* Native pre-SMP display is a read-only consumer of the committed
+- * discovery; neither the legacy snapshot nor public admission is required. */
++/* Validate live native pre-SMP CPU identity independently of reporting. */
+ static boolean_t
+-xnul_amd_native_private_display(void)
++xnul_amd_native_pre_smp_cpu_valid(void)
+ {
+  if (xnul_amd_public_ready()) return FALSE;
+  unsigned active=xnul_native_early_clock_is_active();
+@@ -2349,24 +2145,24 @@
+      ml_get_interrupts_enabled() || !(get_cr4()&CR4_MCE) ||
+      PE_parse_boot_argn("_fpu",fpu_arg,sizeof(fpu_arg)) ||
+      r[ebx]!=0x68747541u || r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u ||
+-     r[eax]<7 || r[eax]!=xnul_amd_native_mem_caps.max_basic)
++     r[eax]<7 || r[eax]!=cpuid_cpu_info.cpuid_max_basic)
+   panic("AMD native private display context rejected");
+  cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
+      (r[eax]&0x0fff0ff0u)!=0x00a00f10u || !(r[ecx]&(1u<<31)) ||
+      quad(r[ecx],r[edx])!=xnul_amd_native_mem_caps.leaf1)
+   panic("AMD native private display identity mismatch");
+  cpuid_fn(7,r);
+- if (quad(r[ecx],r[ebx])!=xnul_amd_native_mem_caps.leaf7 ||
+-     r[edx]!=xnul_amd_native_mem_caps.leaf7_ext)
++ if (quad(r[ecx],r[ebx])!=cpuid_cpu_info.cpuid_leaf7_features ||
++     r[edx]!=cpuid_cpu_info.cpuid_leaf7_extfeatures)
+   panic("AMD native private display leaf7 mismatch");
+  cpuid_fn(0x80000000,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.max_ext ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_max_ext ||
+      xnul_amd_tsc_feature(xnul_cpuid_read,NULL,&tf)!=XNUL_OK ||
+      tf.raw_ext!=xnul_amd_native_mem_caps.raw_ext ||
+-     tf.projected!=xnul_amd_native_mem_caps.projected_ext)
++     tf.projected!=cpuid_cpu_info.cpuid_extfeatures)
+   panic("AMD native private display extended features mismatch");
+- if (xnul_amd_native_mem_caps.max_ext>=0x80000004u) {
++ if (cpuid_cpu_info.cpuid_max_ext>=0x80000004u) {
+   for (unsigned i=0;i<3;i++) {
+    cpuid_fn(0x80000002u+i,r);
+    bcopy(r,raw_brand+16*i,16);
+@@ -2374,7 +2170,7 @@
+   while (*start==' ') ++start;
+   strlcpy(brand,start,sizeof(brand));
+  }
+- if (memcmp(brand,xnul_amd_native_brand,sizeof(brand)))
++ if (memcmp(brand,cpuid_cpu_info.cpuid_brand_string,sizeof(brand)))
+   panic("AMD native private display brand mismatch");
+  return TRUE;
+ }
+@@ -2386,12 +2182,11 @@
+ xnul_amd_native_boot_apic_present(boolean_t *present)
+ {
+  uint32_t r[4];
+- if (!xnul_amd_native_private_display()) return FALSE;
+- if (!present || xnul_amd_display_report[0]!=1 ||
+-     xnul_amd_display_report[1]!=1 || xnul_amd_display_report[2]!=1)
++ if (!xnul_amd_native_pre_smp_cpu_valid()) return FALSE;
++ if (!present)
+   panic("AMD native LAPIC probe context rejected");
+  cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
+      quad(r[ecx],r[edx])!=xnul_amd_native_mem_caps.leaf1)
+   panic("AMD native LAPIC probe identity changed");
+  if (!(r[edx]&(1u<<9)))
+@@ -2464,7 +2259,7 @@
+  if (xnul_amd_native_boot_apic_present(&apic)) {
+   struct xnul_cpu live;
+   i386_cpu_info_t info={0};
+-  struct xnul_topology_input projected;
++  struct xnul_topology_input projected,canonical;
+   struct xnul_apic_topology live_apic;
+   enum xnul_discovery_status status;
+   uint32_t r[4];
+@@ -2478,12 +2273,12 @@
+   bcopy(&r[edx],&info.cpuid_vendor[4],4);
+   bcopy(&r[ecx],&info.cpuid_vendor[8],4);
+   xnul_topology_copy(&projected,&info);
++  xnul_topology_copy(&canonical,&cpuid_cpu_info);
+   if (!xnul_amd_native_topology_check(&info,&live_apic) ||
+-      memcmp(&projected,&xnul_amd_native_topology,sizeof(projected)) ||
++      memcmp(&projected,&canonical,sizeof(projected)) ||
+       memcmp(&live_apic,&xnul_amd_native_apic,sizeof(live_apic)))
+    panic("AMD native UP topology input changed");
+   *out=projected;
+-  xnul_amd_topology_queries++;
+   return TRUE;
+  }
+  if(!xnul_amd_boot_apic_present(&apic))return FALSE;
+@@ -2518,7 +2313,7 @@
+  boolean_t apic;
+  /* Use the separately committed and live-validated native capability. */
+  if (xnul_amd_native_boot_apic_present(&apic)) {
+-  if (!apic || !present || xnul_amd_topology_queries!=4)
++  if (!apic || !present)
+    panic("AMD native SMP VMM context rejected");
+   *present=!!(xnul_amd_native_mem_caps.leaf1 & CPUID_FEATURE_VMM);
+   return TRUE;
+@@ -2549,14 +2344,14 @@
+  return xnul_amd_native_identity_ready==1 &&
+      xnul_native_early_clock_is_active()==1 &&
+      __atomic_load_n(&xnul_dp339_generation,__ATOMIC_ACQUIRE)==2 &&
+-     xnul_amd_fpu_input_queries==1 && !cpuid_cpu_infop &&
++     !cpuid_cpu_infop &&
+      real_ncpus==1 && cpu_number()==0 && !ml_get_interrupts_enabled() &&
+      !(get_cr0()&(CR0_EM|CR0_TS)) && (get_cr0()&CR0_NE) &&
+      !(get_cr4()&CR4_OSXSAVE);
+ }
+ /* Only the normal boot CPU FPU consumer, before and after its own activation. */
+ static boolean_t
+-xnul_amd_native_fpu_validate(void)
++xnul_amd_native_fpu_validate(unsigned phase)
+ {
+  unsigned active=xnul_native_early_clock_is_active();
+  extern boolean_t smp_initialized;
+@@ -2566,46 +2361,42 @@
+  cpu_data_t *cdp;
+  uint32_t r[4];
+  char fpu_arg[20]={0};
+- unsigned phase;
+  uint64_t cr4,features,leaf7;
+  const uint64_t required=CPUID_FEATURE_FPU|CPUID_FEATURE_FXSR|
+   CPUID_FEATURE_SSE|CPUID_FEATURE_SSE2|CPUID_FEATURE_XSAVE|CPUID_FEATURE_AVX1_0|CPUID_FEATURE_APIC;
+  if (!active && !xnul_amd_native_identity_ready) return FALSE;
+  cdp=current_cpu_datap();
+- phase=xnul_amd_fpu_input_queries;
+  cr4=get_cr4();
+  if (active!=1 || xnul_amd_native_identity_ready!=1 ||
+      xnul_amd_boot_identity_ready || cpuid_cpu_infop || !smp_initialized ||
+      real_ncpus!=1 || cpu_number()!=0 || !cdp || !cdp->cpu_running ||
+      ml_get_interrupts_enabled() || !(cr4&CR4_MCE) ||
+      (get_cr0()&(CR0_EM|CR0_TS)) || !(get_cr0()&CR0_NE) ||
+-     phase>1 || xnul_amd_topology_queries!=4 ||
+-     xnul_amd_display_report[0]!=1 || xnul_amd_display_report[1]!=1 ||
+-     xnul_amd_display_report[2]!=1 ||
++     phase>1 || __atomic_load_n(&xnul_dp339_generation,__ATOMIC_ACQUIRE)!=(phase?2:1) ||
+      PE_parse_boot_argn("_fpu",fpu_arg,sizeof(fpu_arg)))
+   panic("AMD native normal FPU context rejected");
+  cpuid_fn(0,r);
+  if (r[ebx]!=0x68747541u || r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u ||
+-     r[eax]!=xnul_amd_native_mem_caps.max_basic)
++     r[eax]!=cpuid_cpu_info.cpuid_max_basic)
+   panic("AMD native FPU vendor changed");
+  cpuid_fn(1,r);
+  features=quad(r[ecx],r[edx]);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
+      (features&required)!=required ||
+      features!=(xnul_amd_native_mem_caps.leaf1|(phase?CPUID_FEATURE_OSXSAVE:0)) ||
+      !!(cr4&CR4_OSXSAVE)!=phase)
+   panic("AMD native FPU feature transition rejected");
+  cpuid_fn(7,r);
+  leaf7=quad(r[ecx],r[ebx]);
+- if (leaf7!=xnul_amd_native_mem_caps.leaf7 ||
+-     r[edx]!=xnul_amd_native_mem_caps.leaf7_ext ||
++ if (leaf7!=cpuid_cpu_info.cpuid_leaf7_features ||
++     r[edx]!=cpuid_cpu_info.cpuid_leaf7_extfeatures ||
+      (leaf7&CPUID_LEAF7_FEATURE_AVX512F))
+   panic("AMD native FPU leaf7 changed");
+  cpuid_fn(0x80000000,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.max_ext ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_max_ext ||
+      xnul_amd_tsc_feature(xnul_cpuid_read,NULL,&tf)!=XNUL_OK ||
+      tf.raw_ext!=xnul_amd_native_mem_caps.raw_ext ||
+-     tf.projected!=xnul_amd_native_mem_caps.projected_ext ||
++     tf.projected!=cpuid_cpu_info.cpuid_extfeatures ||
+      xnul_xstate_probe(xnul_cpuid_read,NULL,0,&now)!=XNUL_XSTATE_OK)
+   panic("AMD native FPU discovery changed");
+  if (!phase) {
+@@ -2623,14 +2414,12 @@
+   now=refreshed;
+  }
+  (void)xnul_dp339_fpu_record(phase,features,leaf7,&now);
+- xnul_amd_fpu_input_queries++;
+  return TRUE;
+ }
+ static void
+ xnul_amd_native_fpu_refresh(void)
+ {
+- if (xnul_amd_fpu_input_queries!=1 ||
+-     !xnul_amd_native_fpu_validate() ||
++ if (!xnul_amd_native_fpu_validate(1) ||
+      cpuid_cpu_info.cpuid_xsave_leafp!=&cpuid_cpu_info.cpuid_xsave_leaf[0] ||
+      cpuid_cpu_info.cpuid_xsave_leaf[0].extended_state[ebx]!=sizeof(struct x86_avx_thread_state))
+   panic("AMD FPU CPUID refresh rejected");
+@@ -2640,7 +2429,7 @@
+ {
+  boolean_t apic;
+  /* Native metadata is already canonical. TRUE selects the legacy snapshot only. */
+- if (xnul_amd_native_fpu_validate()) return FALSE;
++ if (xnul_amd_native_fpu_validate(0)) return FALSE;
+  if(!xnul_amd_boot_apic_present(&apic))return FALSE;
+  extern boolean_t smp_initialized;
+  struct xnul_xstate_plan now={0},refreshed={0};
+@@ -2701,29 +2490,26 @@
+      (cr4&(CR4_MCE|CR4_OSXSAVE|CR4_OSFXS|CR4_OSXMM))!=
+       (CR4_MCE|CR4_OSXSAVE|CR4_OSFXS|CR4_OSXMM) ||
+      (get_cr0()&(CR0_CD|CR0_NW)) ||
+-     xnul_amd_topology_queries!=4 || xnul_amd_fpu_input_queries!=2 ||
+-     xnul_amd_mtrr_input_queries!=(later?1u:0u) ||
+-     xnul_amd_mtrr_input_verified!=(later?1u:0u) ||
+-     xnul_amd_display_report[0]!=1 || xnul_amd_display_report[1]!=1 ||
+-     xnul_amd_display_report[2]!=1)
++     __atomic_load_n(&xnul_dp339_generation,__ATOMIC_ACQUIRE)!=4 ||
++     xnul_amd_mtrr_input_verified!=(later?1u:0u))
+   panic("AMD native MTRR context rejected");
+  cpuid_fn(0,r);
+  if (r[ebx]!=0x68747541u || r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u ||
+-     r[eax]!=xnul_amd_native_mem_caps.max_basic)
++     r[eax]!=cpuid_cpu_info.cpuid_max_basic)
+   panic("AMD native MTRR vendor changed");
+  cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
+      quad(r[ecx],r[edx])!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE))
+   panic("AMD native MTRR feature transition rejected");
+  cpuid_fn(7,r);
+- if (quad(r[ecx],r[ebx])!=xnul_amd_native_mem_caps.leaf7 ||
+-     r[edx]!=xnul_amd_native_mem_caps.leaf7_ext)
++ if (quad(r[ecx],r[ebx])!=cpuid_cpu_info.cpuid_leaf7_features ||
++     r[edx]!=cpuid_cpu_info.cpuid_leaf7_extfeatures)
+   panic("AMD native MTRR leaf7 changed");
+  cpuid_fn(0x80000000,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.max_ext ||
++ if (r[eax]!=cpuid_cpu_info.cpuid_max_ext ||
+      xnul_amd_tsc_feature(xnul_cpuid_read,NULL,&tf)!=XNUL_OK ||
+      tf.raw_ext!=xnul_amd_native_mem_caps.raw_ext ||
+-     tf.projected!=xnul_amd_native_mem_caps.projected_ext ||
++     tf.projected!=cpuid_cpu_info.cpuid_extfeatures ||
+      xnul_mem_probe(xnul_cpuid_read,NULL,XNUL_MEM_STANDALONE,&caps)!=XNUL_MEM_OK ||
+      memcmp(&caps,&xnul_amd_native_mem_caps.mem,sizeof(caps)) ||
+      !caps.mtrr || !caps.pat ||
+@@ -2731,10 +2517,7 @@
+   panic("AMD native MTRR observation rejected");
+  *width=caps.phys_bits;
+  *out=now;
+- if (!later) {
+-  xnul_amd_native_mem_before=now;
+-  xnul_amd_mtrr_input_queries++;
+- }
++ if (!later) xnul_amd_native_mem_before=now;
+  return TRUE;
+ }
+ boolean_t
+@@ -2773,13 +2556,12 @@
+  struct xnul_pat_plan plan={0};
+  if (!xnul_native_early_clock_is_active() && !xnul_amd_native_identity_ready)
+   return FALSE;
+- if (!out || xnul_amd_pat_init_queries || xnul_amd_pat_init_verified ||
++ if (!out || xnul_amd_pat_init_verified ||
+      !xnul_amd_native_mem_read(&width,&now,TRUE) ||
+      memcmp(&now,&xnul_amd_native_mem_before,sizeof(now)) ||
+      xnul_pat_plan(&xnul_amd_native_mem_caps.mem,now.pat,&plan)!=XNUL_MEM_OK)
+   panic("AMD native PAT plan rejected");
+  *out=plan;
+- xnul_amd_pat_init_queries++;
+  return TRUE;
+ }
+ static boolean_t
+@@ -2790,7 +2572,7 @@
+  struct xnul_pat_plan checked={0};
+  if (!xnul_native_early_clock_is_active() && !xnul_amd_native_identity_ready)
+   return FALSE;
+- if (!plan || xnul_amd_pat_init_queries!=1 || xnul_amd_pat_init_verified ||
++ if (!plan || xnul_amd_pat_init_verified ||
+      !xnul_amd_native_mem_read(&width,&now,TRUE) ||
+      xnul_pat_plan(&xnul_amd_native_mem_caps.mem,xnul_amd_native_mem_before.pat,&checked)!=XNUL_MEM_OK ||
+      memcmp(plan,&checked,sizeof(checked)))
+@@ -2846,80 +2628,8 @@
+ /* Separate post-PAT allocator capability, restricted to original init_thread. */
+ #include <kern/startup.h>
+ extern boolean_t xnul_initial_bootstrap_thread(void);
+-static __attribute__((noinline)) boolean_t
+-xnul_amd_native_late_zone_rdrand(boolean_t *supported)
+-{
+- extern boolean_t smp_initialized,is_clock_configured;
+- extern uint32_t xnul_amd_mtrr_input_verified;
+- extern uint32_t xnul_zone_boot_entropy_report[3];
+- cpu_data_t *cdp=current_cpu_datap();
+- uint64_t cr4=get_cr4();
+- uint32_t r[4];
+- if (!supported || xnul_native_early_clock_is_active()!=1 ||
+-     xnul_amd_native_identity_ready!=1 || xnul_amd_boot_identity_ready ||
+-     cpuid_cpu_infop || !smp_initialized || !is_clock_configured ||
+-     real_ncpus!=1 || cpu_number()!=0 || !cdp || !cdp->cpu_running ||
+-     ml_get_interrupts_enabled() || !xnul_initial_bootstrap_thread() ||
+-     startup_phase!=STARTUP_SUB_MACH_IPC ||
+-     !xnul_zone_boot_entropy_report[0] ||
+-     xnul_zone_boot_entropy_report[0]!=xnul_zone_boot_entropy_report[1] ||
+-     xnul_zone_boot_entropy_report[2]!=1 ||
+-     (cr4&(CR4_MCE|CR4_OSXSAVE|CR4_OSFXS|CR4_OSXMM))!=
+-      (CR4_MCE|CR4_OSXSAVE|CR4_OSFXS|CR4_OSXMM) ||
+-     (get_cr0()&(CR0_CD|CR0_NW)) ||
+-     xnul_amd_topology_queries!=4 || xnul_amd_fpu_input_queries!=2 ||
+-     xnul_amd_mtrr_input_queries!=1 || xnul_amd_mtrr_input_verified!=1 ||
+-     xnul_amd_pat_init_queries!=1 || xnul_amd_pat_init_verified!=1 ||
+-     xnul_amd_display_report[0]!=1 || xnul_amd_display_report[1]!=1 ||
+-     xnul_amd_display_report[2]!=1)
+-  panic("AMD native late zone entropy context rejected");
+- cpuid_fn(0,r);
+- if (r[eax]<1 || r[eax]!=xnul_amd_native_mem_caps.max_basic ||
+-     r[ebx]!=0x68747541u || r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u)
+-  panic("AMD native late zone entropy vendor changed");
+- cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
+-     (r[eax]&0x0fff0ff0u)!=0x00a00f10u || !(r[ecx]&(1u<<31)) ||
+-     !(r[ecx]&(1u<<30)) || !(xnul_amd_native_mem_caps.leaf1&CPUID_FEATURE_RDRAND) ||
+-     quad(r[ecx],r[edx])!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE))
+-  panic("AMD native late zone entropy capability changed");
+- *supported=!!(r[ecx]&(1u<<30));
+- return TRUE;
+-}
+-
+-uint32_t xnul_amd_rtc_input_queries;
+-/* Native diagnostic RTC capability after verified original PAT update. */
+ static boolean_t
+-xnul_amd_native_rtc_input(boolean_t *present)
+-{
+- uint32_t width=0,r[4];
+- struct xnul_mem_snapshot now={0},expected;
+- struct xnul_pat_plan plan={0};
+- if (!xnul_native_early_clock_is_active() && !xnul_amd_native_identity_ready)
+-  return FALSE;
+- if (!present || xnul_amd_rtc_input_queries || xnul_amd_pat_init_queries!=1 ||
+-     xnul_amd_pat_init_verified!=1 ||
+-     !xnul_amd_native_mem_read(&width,&now,TRUE) ||
+-     xnul_pat_plan(&xnul_amd_native_mem_caps.mem,xnul_amd_native_mem_before.pat,&plan)!=XNUL_MEM_OK)
+-  panic("AMD native RTC input context rejected");
+- expected=xnul_amd_native_mem_before;
+- expected.pat=plan.after;
+- if (memcmp(&now,&expected,sizeof(now)))
+-  panic("AMD native RTC memory state changed");
+- cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
+-     quad(r[ecx],r[edx])!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE) ||
+-     !(r[edx]&(1u<<9)))
+-  panic("AMD native RTC capability changed");
+- *present=!!(r[ecx]&(1u<<24));
+- xnul_amd_rtc_input_queries++;
+- return TRUE;
+-}
+-/* Private late consumer; non-native callers retain original VMM query. */
+-extern boolean_t xnul_native_tcg_identity(void);
+-boolean_t xnul_amd_native_rtc_tcg_present(boolean_t *);
+-__attribute__((noinline)) boolean_t
+-xnul_amd_native_rtc_tcg_present(boolean_t *present)
++xnul_amd_native_post_fpu_features(uint64_t *features)
+ {
+  if (xnul_amd_public_ready()) return FALSE;
+  unsigned active=xnul_native_early_clock_is_active();
+@@ -2930,56 +2640,109 @@
+  uint64_t cr4;
+  if (!active && !xnul_amd_native_identity_ready) return FALSE;
+  cdp=current_cpu_datap();cr4=get_cr4();
+- if (!present || active!=1 || xnul_amd_native_identity_ready!=1 ||
++ if (!features || active!=1 || xnul_amd_native_identity_ready!=1 ||
+      xnul_amd_boot_identity_ready || cpuid_cpu_infop || !smp_initialized ||
+      !is_clock_configured || real_ncpus!=1 || cpu_number()!=0 ||
+      !cdp || !cdp->cpu_running || ml_get_interrupts_enabled() ||
+      (cr4&(CR4_MCE|CR4_OSXSAVE|CR4_OSFXS|CR4_OSXMM))!=
+       (CR4_MCE|CR4_OSXSAVE|CR4_OSFXS|CR4_OSXMM) ||
+      (get_cr0()&(CR0_CD|CR0_NW)) ||
+-     xnul_amd_topology_queries!=4 || xnul_amd_fpu_input_queries!=2 ||
+-     xnul_amd_mtrr_input_queries!=1 || xnul_amd_mtrr_input_verified!=1 ||
+-     xnul_amd_pat_init_queries!=1 || xnul_amd_pat_init_verified!=1 ||
+-     xnul_amd_rtc_input_queries!=1 || xnul_amd_display_report[0]!=1 ||
+-     xnul_amd_display_report[1]!=1 || xnul_amd_display_report[2]!=1)
+-  panic("AMD native deferred LAPIC context rejected");
++     __atomic_load_n(&xnul_dp339_generation,__ATOMIC_ACQUIRE)!=4 ||
++     xnul_amd_mtrr_input_verified!=1 ||
++     xnul_amd_pat_init_verified!=1)
++  panic("AMD post-FPU capability context rejected");
+  cpuid_fn(0,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.max_basic || r[ebx]!=0x68747541u ||
+-     r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u)
+-  panic("AMD native deferred LAPIC vendor changed");
++ if (r[eax]<1 || r[eax]!=cpuid_cpu_info.cpuid_max_basic ||
++     r[ebx]!=0x68747541u || r[edx]!=0x69746e65u || r[ecx]!=0x444d4163u)
++  panic("AMD post-FPU vendor changed");
+  cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
++ *features=quad(r[ecx],r[edx]);
++ if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
++     *features!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE))
++  panic("AMD post-FPU capability changed");
++ return TRUE;
++}
++
++static boolean_t
++xnul_amd_native_rdrand(uint64_t features,boolean_t *supported)
++{
++ if (!supported || !(features&CPUID_FEATURE_RDRAND) ||
++     !(xnul_amd_native_mem_caps.leaf1&CPUID_FEATURE_RDRAND))
++  panic("AMD native hardware entropy unavailable");
++ *supported=!!(features&CPUID_FEATURE_RDRAND);
++ return TRUE;
++}
++
++static __attribute__((noinline)) boolean_t
++xnul_amd_native_late_zone_rdrand(boolean_t *supported)
++{
++ extern boolean_t xnul_zone_boot_entropy_complete;
++ uint64_t features;
++ if (!supported || !xnul_initial_bootstrap_thread() ||
++     startup_phase!=STARTUP_SUB_MACH_IPC ||
++     !xnul_zone_boot_entropy_complete ||
++     !xnul_amd_native_post_fpu_features(&features) ||
++     (cpuid_cpu_info.cpuid_signature&0x0fff0ff0u)!=0x00a00f10u ||
++     !(features&CPUID_FEATURE_VMM))
++  panic("AMD native late zone entropy context rejected");
++ return xnul_amd_native_rdrand(features,supported);
++}
++
++uint32_t xnul_amd_rtc_input_queries;
++/* Native diagnostic RTC capability after verified original PAT update. */
++static boolean_t
++xnul_amd_native_rtc_input(boolean_t *present)
++{
++ uint32_t width=0,r[4];
++ struct xnul_mem_snapshot now={0},expected;
++ struct xnul_pat_plan plan={0};
++ if (!xnul_native_early_clock_is_active() && !xnul_amd_native_identity_ready)
++  return FALSE;
++ if (!present || xnul_amd_pat_init_verified!=1 ||
++     !xnul_amd_native_mem_read(&width,&now,TRUE) ||
++     xnul_pat_plan(&xnul_amd_native_mem_caps.mem,xnul_amd_native_mem_before.pat,&plan)!=XNUL_MEM_OK)
++  panic("AMD native RTC input context rejected");
++ expected=xnul_amd_native_mem_before;
++ expected.pat=plan.after;
++ if (memcmp(&now,&expected,sizeof(now)))
++  panic("AMD native RTC memory state changed");
++ cpuid_fn(1,r);
++ if (r[eax]!=cpuid_cpu_info.cpuid_signature ||
+      quad(r[ecx],r[edx])!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE) ||
+-     !(r[edx]&(1u<<9)) || (r[ecx]&(1u<<24)))
++     !(r[edx]&(1u<<9)))
++  panic("AMD native RTC capability changed");
++ *present=!!(r[ecx]&(1u<<24));
++ return TRUE;
++}
++/* RTC additionally requires the scoped LAPIC/TCG timer capabilities. */
++extern boolean_t xnul_native_tcg_identity(void);
++static boolean_t
++xnul_amd_native_late_tcg(boolean_t *present,uint64_t *features)
++{
++ uint64_t live;
++ if (!xnul_amd_native_post_fpu_features(&live)) return FALSE;
++ if (!present || !(live&CPUID_FEATURE_APIC) || (live&CPUID_FEATURE_TSCTMR))
+   panic("AMD native deferred LAPIC capability changed");
+  *present=xnul_native_tcg_identity();
++ if (features) *features=live;
+  return TRUE;
+ }
+-
+-/* Lock consumer only. Preserve the DP281 validator and public fallback. */
+-uint32_t xnul_amd_native_lock_vmm_queries;
+-boolean_t xnul_amd_native_lock_vmm(boolean_t *);
++boolean_t xnul_amd_native_rtc_tcg_present(boolean_t *);
+ __attribute__((noinline)) boolean_t
+-xnul_amd_native_lock_vmm(boolean_t *present)
+-{
+- boolean_t tcg=FALSE;
++xnul_amd_native_rtc_tcg_present(boolean_t *present)
++{
++ return xnul_amd_native_late_tcg(present,NULL);
++}
++
++/* Original lock timeout setup records virtualization in virtualized.
++ * Read-only VMM capability queries must not be a prerequisite for consumers. */
++static boolean_t
++xnul_amd_native_clock_configured(void)
++{
+  extern uint32_t hz_tick_interval;
+  extern uint64_t sched_one_second_interval;
+- uint32_t r[4];
+- if (!xnul_amd_native_rtc_tcg_present(&tcg)) return FALSE;
+- if (!present || !tcg || xnul_amd_native_lock_vmm_queries ||
+-     hz_tick_interval!=10000000U || sched_one_second_interval!=1000000000ULL)
+-  panic("AMD native lock VMM context rejected");
+- cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
+-     quad(r[ecx],r[edx])!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE) ||
+-     !(r[ecx]&(1u<<31)))
+-  panic("AMD native lock VMM capability changed");
+- *present=!!(r[ecx]&(1u<<31));
+- xnul_amd_native_lock_vmm_queries++;
+- return TRUE;
+-}
+-
++ return hz_tick_interval==10000000U && sched_one_second_interval==1000000000ULL;
++}
+ boolean_t xnul_amd_boot_tsc_deadline_present(boolean_t *);
+ boolean_t
+ xnul_amd_boot_tsc_deadline_present(boolean_t *present)
+@@ -3023,9 +2786,8 @@
+ 	const char      *header)
+ {
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC) && defined(XNUL_STANDALONE_TCG_FPU_DIAGNOSTIC)
+- if(xnul_amd_native_private_display()){
+-  kprintf("%s: private basic=%016llx leaf7=%016llx leaf7edx=%016llx\n",header,(unsigned long long)xnul_amd_native_mem_caps.leaf1,(unsigned long long)xnul_amd_native_mem_caps.leaf7,(unsigned long long)xnul_amd_native_mem_caps.leaf7_ext);
+-  xnul_amd_display_report[1]++;
++ if(xnul_amd_native_pre_smp_cpu_valid()){
++  kprintf("%s: private basic=%016llx leaf7=%016llx leaf7edx=%016llx\n",header,(unsigned long long)xnul_amd_native_mem_caps.leaf1,(unsigned long long)cpuid_cpu_info.cpuid_leaf7_features,(unsigned long long)cpuid_cpu_info.cpuid_leaf7_extfeatures);
+   return;
+  }
+  if(xnul_amd_private_display()){
+@@ -3064,9 +2826,8 @@
+ 	const char      *header)
+ {
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC) && defined(XNUL_STANDALONE_TCG_FPU_DIAGNOSTIC)
+- if(xnul_amd_native_private_display()){
+-  kprintf("%s: private projected=%016llx\n",header,(unsigned long long)xnul_amd_native_mem_caps.projected_ext);
+-  xnul_amd_display_report[2]++;
++ if(xnul_amd_native_pre_smp_cpu_valid()){
++  kprintf("%s: private projected=%016llx\n",header,(unsigned long long)cpuid_cpu_info.cpuid_extfeatures);
+   return;
+  }
+  if(xnul_amd_private_display()){
+@@ -3088,9 +2849,8 @@
+ 	const char      *header)
+ {
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC) && defined(XNUL_STANDALONE_TCG_FPU_DIAGNOSTIC)
+- if(xnul_amd_native_private_display()){
+-  kprintf("%s: %s (private observation)\n",header,xnul_amd_native_brand);
+-  xnul_amd_display_report[0]++;
++ if(xnul_amd_native_pre_smp_cpu_valid()){
++  kprintf("%s: %s (private observation)\n",header,cpuid_cpu_info.cpuid_brand_string);
+   return;
+  }
+  if(xnul_amd_private_display()){
+@@ -3339,7 +3099,7 @@
+   panic("AMD public refresh extended feature transition unsupported");
+  xnul_dp332_collect(&policy);
+  cpuid_init_vmm_info(&vmm,info);
+- if (memcmp(&policy,&xnul_dp333_bundle.policy,sizeof(policy)) ||
++ if (memcmp(&policy,&xnul_amd_policy,sizeof(policy)) ||
+      memcmp(&vmm,&_cpuid_vmm_info,sizeof(vmm)))
+   panic("AMD public refresh policy or VMM transition unsupported");
+  /* Stable canonical address and content; no Intel workaround or MSR. */
+@@ -3489,8 +3249,7 @@
+   * Never honor an Intel MSR opt-out/activation on this AMD record.
+   * RSBST and SEGCHK retain the existing policy pending separate work. */
+  if (xnul_amd_native_identity_ready) {
+-  const struct xnul_dp333_bundle *bundle=xnul_dp333_read();
+-  if (bundle && bundle->cpu && !strcmp(bundle->cpu->cpuid_vendor,"AuthenticAMD")) {
++  if (xnul_amd_policy_ready() && !strcmp(cpuid_cpu_info.cpuid_vendor,"AuthenticAMD")) {
+    if (wa==CPU_INTEL_TSXFA || wa==CPU_INTEL_TSXDA || wa==CPU_INTEL_SRBDS)
+     return CWA_OFF;
+    /* Preserve existing explicit RSBST overrides. On the scoped
+@@ -3499,11 +3258,9 @@
+     * Neither result attests AMD SRSO or TSA mitigation. */
+    if (wa==CPU_INTEL_RSBST ||
+        (wa==CPU_INTEL_SEGCHK &&
+-        !(bundle->cpu->cpuid_leaf7_extfeatures &
++        !(cpuid_cpu_info.cpuid_leaf7_extfeatures &
+           (CPUID_LEAF7_EXTFEATURE_ACAPMSR|CPUID_LEAF7_EXTFEATURE_MDCLEAR))))
+-    return cpuid_wa_required_for(
+-        __atomic_load_n(&xnul_dp333_state,__ATOMIC_ACQUIRE)==3 ?
+-        &cpuid_cpu_info : bundle->cpu,wa);
++    return cpuid_wa_required_for(&cpuid_cpu_info,wa);
+   }
+  }
+ #endif
+@@ -3588,163 +3345,48 @@
+ 	}
+ }
+ 
+-/* KDP registration only: ask the original detector, not the public CPU cache. */
++/* Before publication only, the existing early allocator route is needed. */
+ #include <kern/thread.h>
+ #include <kern/task.h>
+-uint32_t xnul_dp298_kdp_queries;
+-uint64_t xnul_dp298_kdp_features;
+-boolean_t xnul_native_kdp_debug_absent(void);
+-__attribute__((noinline)) boolean_t
+-xnul_native_kdp_debug_absent(void)
+-{
+- boolean_t tcg=FALSE;
+- i386_vmm_info_t local={0};
+- if (!xnul_amd_native_rtc_tcg_present(&tcg)) return FALSE;
+- if (!tcg || _cpuid_vmm_infop || xnul_dp298_kdp_queries ||
+-     xnul_amd_native_lock_vmm_queries!=1 || startup_phase!=STARTUP_SUB_THREAD_CALL ||
+-     xnul_initial_bootstrap_thread() || get_threadtask(current_thread())!=kernel_task ||
+-     current_thread()->bound_processor!=current_processor())
+-  panic("AMD native KDP capability context rejected");
+- cpuid_vmm_detect_pv_interface(&local,APPLEPV_SIGNATURE,&cpuid_vmm_detect_applepv_features);
+- xnul_dp298_kdp_features=local.cpuid_vmm_applepv_features;
+- xnul_dp298_kdp_queries=1;
+- return !(local.cpuid_vmm_applepv_features & CPUID_LEAF_FEATURE_XNU_DEBUG);
+-}
+-
+-
+-/* Diagnostic owner is the thread created by the original bootstrap handoff. */
+-static thread_t xnul_dp303_owner;
+-static processor_t xnul_dp303_processor;
+-uint32_t xnul_dp303_state, xnul_dp303_queries;
+-void xnul_dp303_prepare(thread_t);
+-void xnul_dp303_retire(void);
+-boolean_t xnul_dp303_entropy(boolean_t *);
+-static void
+-xnul_dp303_validate(void)
+-{
+- boolean_t tcg=FALSE;
+- extern uint32_t xnul_zone_boot_entropy_report[3];
+- if (!xnul_amd_native_rtc_tcg_present(&tcg) || !tcg || _cpuid_vmm_infop ||
+-     xnul_amd_native_lock_vmm_queries!=1 ||
+-     !xnul_zone_boot_entropy_report[0] ||
+-     xnul_zone_boot_entropy_report[0]!=xnul_zone_boot_entropy_report[1] ||
+-     xnul_zone_boot_entropy_report[2]!=1)
+-  panic("AMD bootstrap entropy context rejected");
+-}
++boolean_t xnul_amd_zone_rdrand(boolean_t *,boolean_t);
++boolean_t
++xnul_amd_zone_rdrand(boolean_t *supported,boolean_t early)
++{
++ if (xnul_amd_public_ready()) return FALSE;
++ return early && xnul_amd_boot_zone_rdrand(supported);
++}
++
++/* Publish completed CPU/VMM metadata after RTC/timebase initialization. */
++void xnul_amd_publish_boot_cpu(void);
+ __attribute__((noinline)) void
+-xnul_dp303_prepare(thread_t next)
+-{
+- if (!xnul_native_early_clock_is_active() && !xnul_amd_native_identity_ready) return;
+- xnul_dp303_validate();
+- if (xnul_dp303_state || xnul_dp303_owner || !next || next==current_thread() ||
+-     !xnul_initial_bootstrap_thread() || startup_phase!=STARTUP_SUB_MACH_IPC ||
+-     get_threadtask(next)!=kernel_task)
+-  panic("AMD bootstrap entropy handoff rejected");
+- xnul_dp303_owner=next;
+- xnul_dp303_processor=current_processor();
+- xnul_dp303_state=1;
+-}
+-static void
+-xnul_dp303_validate_owner(void)
+-{
+- xnul_dp303_validate();
+- if (xnul_dp303_state!=1 || !xnul_dp303_owner || current_thread()!=xnul_dp303_owner ||
+-     xnul_initial_bootstrap_thread() || get_threadtask(current_thread())!=kernel_task ||
+-     current_processor()!=xnul_dp303_processor ||
+-     (current_thread()->bound_processor && current_thread()->bound_processor!=current_processor()) ||
+-     (startup_phase!=STARTUP_SUB_MACH_IPC && startup_phase!=STARTUP_SUB_THREAD_CALL))
+-  panic("AMD bootstrap entropy owner rejected");
+-}
+-__attribute__((noinline)) boolean_t
+-xnul_dp303_entropy(boolean_t *supported)
+-{
+- uint32_t r[4];
+- if (xnul_dp303_state!=1 || xnul_initial_bootstrap_thread()) return FALSE;
+- xnul_dp303_validate_owner();
+- if (!supported) panic("AMD bootstrap entropy output rejected");
+- cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature || !(r[ecx]&(1u<<30)) ||
+-     !(xnul_amd_native_mem_caps.leaf1&CPUID_FEATURE_RDRAND) ||
+-     quad(r[ecx],r[edx])!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE))
+-  panic("AMD bootstrap entropy capability rejected");
+- *supported=!!(r[ecx]&(1u<<30));
+- xnul_dp303_queries++;
+- return TRUE;
+-}
+-__attribute__((noinline)) void
+-xnul_dp303_retire(void)
+-{
+- if (!xnul_native_early_clock_is_active() && !xnul_amd_native_identity_ready) return;
+- xnul_dp303_validate_owner();
+- if (startup_phase!=STARTUP_SUB_THREAD_CALL || current_thread()->bound_processor!=current_processor())
+-  panic("AMD bootstrap entropy retirement rejected");
+- xnul_dp303_state=2;
+- xnul_dp303_owner=THREAD_NULL;
+- xnul_dp303_processor=PROCESSOR_NULL;
+-}
+-
+-/* Allocator-only live hardware capability, after the private owner is retired.
+- * No public CPU record is constructed or published by this query. */
+-uint32_t xnul_dp309_allocator_queries;
+-boolean_t xnul_dp309_allocator_rdrand(boolean_t *);
+-__attribute__((noinline)) boolean_t
+-xnul_dp309_allocator_rdrand(boolean_t *supported)
+-{
+- boolean_t tcg=FALSE;
+- uint32_t r[4];
+- if (cpuid_cpu_infop || xnul_dp303_state!=2 || ml_get_interrupts_enabled()) return FALSE;
+- if (!xnul_amd_native_rtc_tcg_present(&tcg)) return FALSE;
+- if (!tcg || !supported || _cpuid_vmm_infop || xnul_dp303_owner || xnul_dp303_processor ||
+-     xnul_initial_bootstrap_thread() || get_threadtask(current_thread())!=kernel_task)
+-  panic("AMD allocator live capability context rejected");
+- cpuid_fn(1,r);
+- if (r[eax]!=xnul_amd_native_mem_caps.signature ||
+-     quad(r[ecx],r[edx])!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE) ||
+-     !(r[ecx]&(1u<<30)) || !(xnul_amd_native_mem_caps.leaf1&CPUID_FEATURE_RDRAND))
+-  panic("AMD allocator live capability changed");
+- *supported=!!(r[ecx]&(1u<<30));
+- xnul_dp309_allocator_queries++;
+- return TRUE;
+-}
+-
+-/* Reference only: final private metadata, not CPU admission/publication. */
+-uint32_t xnul_dp316_report;
+-uint32_t xnul_dp317_vmm_report;
+-uint32_t xnul_dp325_metadata_report;
+-static struct xnul_tsc_feature xnul_dp325_ext;
+-
+-/* The already immutable FPU successor is the CPU member of the bundle. */
+-uint32_t xnul_dp341_shared_report;
+-void xnul_dp316_validate_record(void);
+-__attribute__((noinline)) void
+-xnul_dp316_validate_record(void)
++xnul_amd_publish_boot_cpu(void)
+ {
+  boolean_t tcg=FALSE;
+  struct xnul_mem_caps mem;
+  struct xnul_xstate_plan xs;
++ struct xnul_tsc_feature ext;
+  uint32_t lo,hi;
+  extern int nx_enabled;
+  struct xnul_tlb_plan tlb;
+  struct xnul_monitor_plan monitor;
+  struct xnul_apic_topology apic;
+  char fpu_arg[20]={0};
+- struct xnul_dp332_policy test;
+  i386_cpu_info_t scratch;
+  const i386_cpu_info_t *info=&scratch;
+  if (!xnul_amd_native_rtc_tcg_present(&tcg)) return;
+- if (!tcg || xnul_dp316_report || _cpuid_vmm_infop || xnul_dp303_state!=2 ||
+-     xnul_dp303_owner || xnul_dp303_processor || xnul_initial_bootstrap_thread() ||
+-     startup_phase!=STARTUP_SUB_EARLY_BOOT || get_threadtask(current_thread())!=kernel_task ||
+-     current_thread()->bound_processor!=current_processor() ||
+-     xnul_amd_native_lock_vmm_queries!=1)
+-  panic("DP316 private record context rejected");
+- xnul_amd_discover_cpu(&scratch,&mem,&xs);
++ extern boolean_t xnul_zone_boot_entropy_complete;
++ if (!tcg || !(cpuid_cpu_info.cpuid_features&CPUID_FEATURE_VMM) ||
++     __atomic_load_n(&xnul_dp333_state,__ATOMIC_ACQUIRE)!=0 || _cpuid_vmm_infop ||
++     !xnul_initial_bootstrap_thread() || startup_phase!=STARTUP_SUB_MACH_IPC ||
++     !xnul_zone_boot_entropy_complete || !xnul_amd_native_clock_configured())
++  panic("AMD bootstrap CPU publication context rejected");
++ xnul_amd_discover_cpu(&scratch,&mem,&xs,NULL);
+  __asm__ volatile("xgetbv" : "=a"(lo),"=d"(hi) : "c"(0));
+  if (cpuid_cpu_infop || _cpuid_vmm_infop || lo!=7 || hi ||
+-     info->cpuid_signature!=xnul_amd_native_mem_caps.signature ||
++     info->cpuid_signature!=cpuid_cpu_info.cpuid_signature ||
+      info->cpuid_features!=(xnul_amd_native_mem_caps.leaf1|CPUID_FEATURE_OSXSAVE) ||
+-     info->cpuid_leaf7_features!=xnul_amd_native_mem_caps.leaf7 ||
+-     info->cpuid_leaf7_extfeatures!=xnul_amd_native_mem_caps.leaf7_ext ||
++     info->cpuid_leaf7_features!=cpuid_cpu_info.cpuid_leaf7_features ||
++     info->cpuid_leaf7_extfeatures!=cpuid_cpu_info.cpuid_leaf7_extfeatures ||
+      info->cpuid_cpufamily!=CPUFAMILY_UNKNOWN || info->cpuid_cpu_type!=CPU_TYPE_X86 ||
+      info->cpuid_cpu_subtype!=CPU_SUBTYPE_X86_ARCH1 ||
+      info->core_count!=1 || info->thread_count!=1 || !info->cache_linesize ||
+@@ -3758,7 +3400,8 @@
+   * successor, normalizing only the embedded self-pointer. */
+  {
+   const i386_cpu_info_t *record=xnul_dp339_read();
+-  if (record!=&cpuid_cpu_info || xnul_dp339_fpu_reads!=2 ||
++  if (record!=&cpuid_cpu_info ||
++      __atomic_load_n(&xnul_dp339_generation,__ATOMIC_ACQUIRE)!=4 ||
+       record->cpuid_xsave_leafp!=&record->cpuid_xsave_leaf[0] ||
+       record->cpuid_mwait_leafp || record->cpuid_thermal_leafp ||
+       record->cpuid_arch_perf_leafp)
+@@ -3767,103 +3410,54 @@
+   if (memcmp(&scratch,record,sizeof(scratch)))
+    panic("AMD private FPU final generation mismatch");
+   info=record;
+-  xnul_dp339_final_match=1;
+  }
+- xnul_dp316_report=1;
+  /* Diagnostic only: reuse original VMM discovery with the validated private CPU record. */
+- if (xnul_dp333_read() || xnul_dp333_bundle.cpu ||
+-     !xnul_dp333_claim(&xnul_dp333_state) ||
+-     xnul_dp333_read() || xnul_dp333_claim(&xnul_dp333_state))
++ if (!xnul_dp333_claim(&xnul_dp333_state))
+   panic("AMD private bundle ownership rejected");
+- cpuid_init_vmm_info(&xnul_dp333_bundle.vmm, info);
++ cpuid_init_vmm_info(&_cpuid_vmm_info, info);
+  if (cpuid_cpu_infop || _cpuid_vmm_infop ||
+-     strcmp(xnul_dp333_bundle.vmm.cpuid_vmm_vendor,"TCGTCGTCGTCG") ||
+-     xnul_dp333_bundle.vmm.cpuid_vmm_family!=CPUID_VMM_FAMILY_UNKNOWN ||
+-     xnul_dp333_bundle.vmm.cpuid_vmm_tsc_frequency || xnul_dp333_bundle.vmm.cpuid_vmm_bus_frequency ||
+-     xnul_dp333_bundle.vmm.cpuid_vmm_applepv_features!=xnul_dp298_kdp_features)
++     strcmp(_cpuid_vmm_info.cpuid_vmm_vendor,"TCGTCGTCGTCG") ||
++     _cpuid_vmm_info.cpuid_vmm_family!=CPUID_VMM_FAMILY_UNKNOWN ||
++     _cpuid_vmm_info.cpuid_vmm_tsc_frequency || _cpuid_vmm_info.cpuid_vmm_bus_frequency ||
++     (_cpuid_vmm_info.cpuid_vmm_applepv_features&CPUID_LEAF_FEATURE_XNU_DEBUG))
+   panic("DP317 private VMM metadata rejected");
+- xnul_dp317_vmm_report=1;
+  /* Complete metadata check for the already scoped private reference only. */
+  if (PE_parse_boot_argn("_fpu",fpu_arg,sizeof(fpu_arg)) ||
+      strcmp(info->cpuid_vendor,"AuthenticAMD") ||
+-     memcmp(info->cpuid_brand_string,xnul_amd_native_brand,sizeof(xnul_amd_native_brand)) ||
+-     info->cpuid_max_basic!=xnul_amd_native_mem_caps.max_basic ||
+-     info->cpuid_max_ext!=xnul_amd_native_mem_caps.max_ext ||
+      memcmp(&mem,&xnul_amd_native_mem_caps.mem,sizeof(mem)) ||
+      info->cpuid_address_bits_physical!=mem.phys_bits ||
+      info->cpuid_address_bits_virtual!=mem.linear_bits ||
+-     xnul_amd_tsc_feature(xnul_cpuid_read,NULL,&xnul_dp325_ext)!=XNUL_OK ||
+-     xnul_dp325_ext.raw_ext!=xnul_amd_native_mem_caps.raw_ext ||
+-     xnul_dp325_ext.projected!=xnul_amd_native_mem_caps.projected_ext ||
+-     info->cpuid_extfeatures!=xnul_dp325_ext.projected ||
+-     !!(info->cpuid_extfeatures&CPUID_EXTFEATURE_TSCI)!=xnul_dp325_ext.invariant ||
++     xnul_amd_tsc_feature(xnul_cpuid_read,NULL,&ext)!=XNUL_OK ||
++     ext.raw_ext!=xnul_amd_native_mem_caps.raw_ext ||
++     info->cpuid_extfeatures!=ext.projected ||
++     !!(info->cpuid_extfeatures&CPUID_EXTFEATURE_TSCI)!=ext.invariant ||
+      !(info->cpuid_extfeatures&CPUID_EXTFEATURE_XD) || !nx_enabled ||
+      info->cpuid_microcode_version ||
+      xnul_monitor_probe(xnul_cpuid_read,NULL,0,&monitor)!=XNUL_MONITOR_OK || monitor.line_valid ||
+      xnul_amd_tlb_probe(xnul_cpuid_read,NULL,&tlb)!=XNUL_OK ||
+      memcmp(info->cpuid_tlb,tlb.entries,sizeof(tlb.entries)) ||
+      !xnul_amd_native_topology_check(info,&apic) ||
+-     cpuid_cpu_infop || _cpuid_vmm_infop || xnul_dp316_report!=1 || xnul_dp317_vmm_report!=1)
++     cpuid_cpu_infop || _cpuid_vmm_infop)
+   panic("DP325 private metadata consistency rejected");
+- xnul_dp325_metadata_report=1;
+  /* The completed canonical record is shared by the validated bundle. */
+  if (info!=xnul_dp339_read() || info!=&cpuid_cpu_info ||
+-     xnul_dp333_read() || xnul_dp333_bundle.cpu ||
++     __atomic_load_n(&xnul_dp333_state,__ATOMIC_ACQUIRE)!=1 ||
+      cpuid_cpu_infop || _cpuid_vmm_infop)
+   panic("AMD private bundle successor rejected");
+- xnul_dp333_bundle.cpu=info;
+- xnul_dp341_shared_report=1;
+- xnul_dp332_decode(&test,1,0x80000007u,~0u,~0u);
+- if (test.valid || test.ext8 || test.ext21 || test.advertised || test.applied)
+-  panic("DP332 absent leaf decode");
+- xnul_dp332_decode(&test,1,0x80000008u,0xd000u,~0u);
+- if (test.valid!=1 || test.ext8!=0xd000u || test.ext21 ||
+-     test.advertised!=7 || test.applied)
+-  panic("DP332 partial leaf decode");
+- xnul_dp332_decode(&test,1,0x80000021u,0xd000u,0x78000000u);
+- if (test.valid!=3 || test.advertised!=127 || test.applied)
+-  panic("DP332 full leaf decode");
+- xnul_dp332_collect(&xnul_dp333_bundle.policy);
+- if (xnul_dp333_bundle.policy.signature!=info->cpuid_signature ||
+-     xnul_dp333_bundle.policy.maxext!=info->cpuid_max_ext ||
+-     xnul_dp333_bundle.policy.applied)
++ xnul_dp332_collect(&xnul_amd_policy);
++ if (xnul_amd_policy.signature!=info->cpuid_signature ||
++     xnul_amd_policy.maxext!=info->cpuid_max_ext ||
++     xnul_amd_policy.applied)
+   panic("DP332 capability provenance mismatch");
+- xnul_dp332_policy_report=1;
+- if (xnul_dp333_read())
+-  panic("DP333 reader saw constructing bundle");
+  __atomic_store_n(&xnul_dp333_state,2,__ATOMIC_RELEASE);
+- if (xnul_dp333_read()!=&xnul_dp333_bundle ||
+-     xnul_dp333_bundle.cpu!=xnul_dp339_read() ||
+-     xnul_dp333_claim(&xnul_dp333_state))
+-  panic("DP333 immutable ownership rejected");
+- xnul_dp333_owner_report=1;
+- /* Exercise the actual public classifier, without exposing CPU/VMM ABI
+-  * records or invoking the Intel MSR-writing workaround dispatcher. */
+- if (cpuid_wa_required(CPU_INTEL_TSXFA)!=CWA_OFF ||
+-     cpuid_wa_required(CPU_INTEL_TSXDA)!=CWA_OFF ||
+-     cpuid_wa_required(CPU_INTEL_SRBDS)!=CWA_OFF ||
+-     xnul_dp333_bundle.policy.applied || cpuid_cpu_infop || _cpuid_vmm_infop)
+-  panic("DP334 Intel-only classification on AMD rejected");
+- xnul_dp334_consumer_report=1;
+- if ((xnul_dp333_bundle.cpu->cpuid_leaf7_extfeatures &
+-      (CPUID_LEAF7_EXTFEATURE_ACAPMSR|CPUID_LEAF7_EXTFEATURE_MDCLEAR)) ||
+-     cpuid_wa_required(CPU_INTEL_RSBST)!=
+-        cpuid_wa_required_for(&cpuid_cpu_info,CPU_INTEL_RSBST) ||
+-     cpuid_wa_required(CPU_INTEL_SEGCHK)!=
+-        cpuid_wa_required_for(&cpuid_cpu_info,CPU_INTEL_SEGCHK))
+-  panic("DP336 scoped consumer mismatch");
+- xnul_dp336_consumer_report=1;
+- {
+-  extern void ucode_update_wake_and_apply_cpu_was(void);
+-  extern int ucode_interface(uint64_t);
+-  /* Scoped actual function calls, not a real wake or userspace request. */
+-  cpuid_do_was();
+-  ucode_update_wake_and_apply_cpu_was();
+-  if (ucode_interface(0)!=ENOTSUP || xnul_dp343_amd_dispatch_count!=2 ||
+-      cpuid_cpu_infop || _cpuid_vmm_infop || xnul_dp333_bundle.policy.applied)
+-   panic("AMD vendor dispatch diagnostic mismatch");
+-  xnul_dp343_route_report=1;
+- }
++ if (!xnul_amd_policy_ready() || info!=xnul_dp339_read())
++  panic("AMD immutable metadata ownership rejected");
++ /* Retain the scoped hardware restriction; classifiers are consumed by
++  * their actual callers, not exercised as synthetic boot tests. */
++ if (cpuid_cpu_info.cpuid_leaf7_extfeatures &
++      (CPUID_LEAF7_EXTFEATURE_ACAPMSR|CPUID_LEAF7_EXTFEATURE_MDCLEAR))
++  panic("AMD scoped capability mismatch");
++
+  /* The existing bootstrap owner constructs both canonical records.
+   * State 2 readers retain the immutable private source throughout.
+   * State 3 publishes the completed canonical CPU and VMM records. */
+@@ -3875,15 +3469,6 @@
+      info->cpuid_mwait_leafp || info->cpuid_thermal_leafp ||
+      info->cpuid_arch_perf_leafp)
+   panic("AMD canonical construction context rejected");
+- _cpuid_vmm_info=xnul_dp333_bundle.vmm;
+- if (memcmp(&_cpuid_vmm_info,&xnul_dp333_bundle.vmm,sizeof(_cpuid_vmm_info)))
+-  panic("AMD canonical construction mismatch");
+- if (cpuid_wa_required(CPU_INTEL_RSBST)!=
+-      cpuid_wa_required_for(info,CPU_INTEL_RSBST) ||
+-     cpuid_wa_required(CPU_INTEL_SEGCHK)!=
+-      cpuid_wa_required_for(info,CPU_INTEL_SEGCHK) ||
+-     cpuid_cpu_infop || _cpuid_vmm_infop)
+-  panic("AMD canonical classifier mismatch");
+  /* Both ABI records are complete before the single publication event.
+   * Existing pre-public diagnostic scope is unchanged. */
+  cpuid_cpu_infop=&cpuid_cpu_info;
+--- a/osfmk/i386/i386_init.c
++++ b/osfmk/i386/i386_init.c
+@@ -690,10 +690,10 @@
+  */
+ #include "serialized_tsc.h"
+ 
+-/* Diagnostic only: file-backed, private BSP observation, not a boot epoch.
+- * Runtime scope and record mapping must be verified independently before use. */
++/* File-backed BSP reference for ordered PM measurement, not a boot epoch.
++ * Retain the existing magic, timestamp and completion contract. */
+ __attribute__((used, section("__DATA,__data"), aligned(8)))
+-volatile uint64_t xnul_dp117_bsp_anchor[8] = {0x584e554c44503117ULL,0,0,0,0,0,0,0};
++volatile uint64_t xnul_dp117_bsp_anchor[3] = {0x584e554c44503117ULL,0,0};
+ 
+ __attribute__((noreturn))
+ void
+@@ -731,7 +731,7 @@
+         if (kernelBootArgs->Version == kBootArgsVersion2 &&
+             kernelBootArgs->efiMode == 64 &&
+             xnul_dp117_bsp_anchor[0] == 0x584e554c44503117ULL &&
+-            xnul_dp117_bsp_anchor[7] == 0) {
++            xnul_dp117_bsp_anchor[2] == 0) {
+             uint32_t r[4], sig, flags;
+             do_cpuid(0, r);
+             if (r[0] >= 1 && r[1] == 0x68747541U &&
+@@ -746,12 +746,7 @@
+                         r[1] == 0x54474354U && r[2] == 0x43544743U &&
+                         r[3] == 0x47435447U) {
+                         xnul_dp117_bsp_anchor[1] = xnul_dp120_serialized_tsc();
+-                        xnul_dp117_bsp_anchor[2] = boot_args_start;
+-                        xnul_dp117_bsp_anchor[3] = sig;
+-                        xnul_dp117_bsp_anchor[4] = flags;
+-                        xnul_dp117_bsp_anchor[5] = r[0];
+-                        xnul_dp117_bsp_anchor[6] = 64;
+-                        xnul_dp117_bsp_anchor[7] = 1;
++                        xnul_dp117_bsp_anchor[2] = 1;
+                     }
+                 }
+             }
+@@ -1041,9 +1036,7 @@
+  if(!nx_supported)nx_enabled=0;
+ 
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+- extern void xnul_amd_native_pmap_preflight(void);
+  extern void xnul_native_early_clock_stop(void);
+- xnul_amd_native_pmap_preflight();
+ #endif
+ 
+ 	/*
+--- a/osfmk/kdp/ml/i386/kdp_x86_common.c
++++ b/osfmk/kdp/ml/i386/kdp_x86_common.c
+@@ -457,10 +457,7 @@
+ 	 * If the kernel is running on top of a hypervisor that supports AH#1, it will inform
+ 	 * the hypervisor of its debugging info.
+ 	 */
+-	extern boolean_t xnul_native_kdp_debug_absent(void);
+-	if (!xnul_native_kdp_debug_absent()) {
+-		hvg_hcall_set_coredump_data();
+-	}
++	hvg_hcall_set_coredump_data();
+ 
+ 	if (debug_boot_arg == 0) {
+ 		return;
+--- a/osfmk/i386/machine_check.c
++++ b/osfmk/i386/machine_check.c
+@@ -85,8 +85,7 @@
+ } xnul_boot_mca_storage;
+ _Static_assert(__builtin_offsetof(__typeof__(xnul_boot_mca_storage),banks)==sizeof(mca_state_t),"MCA trailing storage ABI");
+ _Static_assert(sizeof(mca_mci_bank_t)==32,"MCA bank ABI");
+-struct xnul_mca_snapshot xnul_boot_mca_snapshot;
+-uint32_t xnul_boot_mca_storage_report[6];
++static struct xnul_mca_snapshot xnul_boot_mca_snapshot;
+ static int
+ xnul_mca_read_cpuid(void *ctx,uint32_t leaf,uint32_t sub,struct xnul_regs *out)
+ {
+@@ -104,8 +103,6 @@
+  * Write directly to the existing panic buffer, not to the console,
+  * whose locks and platform state may not yet be initialized. */
+ #include <kern/debug.h>
+-uint64_t xnul_boot_mca_report_start;
+-uint32_t xnul_boot_mca_report_bytes;
+ static void
+ xnul_mca_report_text(const char *s)
+ {
+@@ -126,7 +123,6 @@
+  if(!base||start<base||start-base>debug_buf_size||
+     debug_buf_size-(start-base)<2048||s->count!=10)
+   panic("AMD boot MCA report buffer unavailable");
+- xnul_boot_mca_report_start=start;
+  xnul_mca_report_text("XNULINUX MCA boot snapshot: cap=");
+  xnul_mca_report_hex(s->cap);xnul_mca_report_text(" ctl=");
+  xnul_mca_report_hex(s->ctl);xnul_mca_report_text(" status=");
+@@ -140,8 +136,8 @@
+   xnul_mca_report_text(" misc=");xnul_mca_report_hex(b->misc);
+   xnul_mca_report_text("\n");
+  }
+- xnul_boot_mca_report_bytes=(uintptr_t)debug_buf_ptr-start;
+- if(!xnul_boot_mca_report_bytes||xnul_boot_mca_report_bytes>=2048)
++ uintptr_t bytes=(uintptr_t)debug_buf_ptr-start;
++ if(!bytes||bytes>=2048)
+   panic("AMD boot MCA report length rejected");
+ }
+ void xnul_boot_mca_prepare(void);
+@@ -162,20 +158,16 @@
+     xnul_mca_tcg_snapshot(&plan,xnul_mca_read_register,NULL,&xnul_boot_mca_snapshot)!=XNUL_MCA_OK||
+     xnul_boot_mca_snapshot.cap!=0x100010aULL)
+   panic("AMD boot MCA snapshot rejected");
+- xnul_boot_mca_report(&xnul_boot_mca_snapshot);
+- if(xnul_boot_mca_snapshot.status||xnul_boot_mca_snapshot.valid_count)
++ boolean_t pending=xnul_boot_mca_snapshot.status||xnul_boot_mca_snapshot.valid_count;
++ for(unsigned i=0;i<10;i++)
++  pending|=xnul_boot_mca_snapshot.bank[i].status!=0;
++ if(pending){
++  xnul_boot_mca_report(&xnul_boot_mca_snapshot);
+   panic("AMD boot MCA pending status preserved");
+- for(unsigned i=0;i<10;i++)
+-  if(xnul_boot_mca_snapshot.bank[i].status)
+-   panic("AMD boot MCA pending status preserved");
++ }
+  bzero(&xnul_boot_mca_storage,sizeof xnul_boot_mca_storage);
+  cdp->cpu_mca_state=&xnul_boot_mca_storage.state;
+- xnul_boot_mca_storage_report[0]=sizeof(mca_state_t);
+- xnul_boot_mca_storage_report[1]=sizeof(mca_mci_bank_t);
+- xnul_boot_mca_storage_report[2]=sizeof(xnul_boot_mca_storage);
+- xnul_boot_mca_storage_report[3]=10;
+- xnul_boot_mca_storage_report[4]=cdp->lcpu.package!=NULL;
+- xnul_boot_mca_storage_report[5]=cdp->cpu_mca_state==&xnul_boot_mca_storage.state;
++
+ }
+ #endif
+ 
+@@ -217,30 +209,20 @@
+ }
+ 
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-/* Prepare metadata and exercise the real capture path at the original MCA
+- * lifecycle entry. Keep the normal exception enablement gate closed.
++/* Prepare metadata and capture at the original MCA lifecycle entry.
+  * A fresh snapshot is required; no writes or clearing of hardware status. */
+ static void mca_save_state(mca_state_t *);
+-uint32_t xnul_mca_capture_checkpoint[8];
+-struct xnul_mca_snapshot xnul_mca_capture_live;
+-uint64_t xnul_mca_dump_start;
+-uint32_t xnul_mca_dump_bytes;
++static struct xnul_mca_snapshot xnul_mca_capture_live;
+ static uint32_t xnul_mca_signature, xnul_mca_stepping;
+ 
+ 
+-__attribute__((noinline)) void xnul_mca_exception_ready(void);
+-__attribute__((noinline)) void
+-xnul_mca_exception_ready(void)
+-{
+- __asm__ volatile("" ::: "memory");
+-}
+ static void
+ xnul_mca_prepare_capture(void)
+ {
+  cpu_data_t *cdp=current_cpu_datap();
+  if(!cdp||cdp!=cpu_datap(0)||real_ncpus!=1||
+     cdp->cpu_mca_state!=&xnul_boot_mca_storage.state||
+-    !xnul_boot_mca_report_bytes||mca_initialized||get_cr4()&CR4_MCE||
++    mca_initialized||get_cr4()&CR4_MCE||
+     ml_get_interrupts_enabled())
+   panic("AMD MCA capture prerequisites rejected");
+  struct xnul_mca_plan plan;
+@@ -269,30 +251,13 @@
+  mca_cmci_present=ia32_mcg_cap.bits.mcg_ext_corr_err_p;
+  simple_lock_init(&mca_lock,0);
+  mca_save_state(cdp->cpu_mca_state);
+- xnul_mca_capture_checkpoint[0]=mca_family;
+- xnul_mca_capture_checkpoint[1]=mca_error_bank_count;
+- xnul_mca_capture_checkpoint[2]=mca_MCE_present;
+- xnul_mca_capture_checkpoint[3]=mca_MCA_present;
+- xnul_mca_capture_checkpoint[4]=mca_cmci_present;
+- xnul_mca_capture_checkpoint[5]=cdp->cpu_mca_state->mca_is_saved;
+- xnul_mca_capture_checkpoint[6]=cdp->cpu_mca_state->mca_is_valid;
+- xnul_mca_capture_checkpoint[7]=cdp->lcpu.package!=NULL;
+  if(!cdp->cpu_mca_state->mca_is_saved||cdp->cpu_mca_state->mca_is_valid||
+     cdp->cpu_mca_state->mca_mcg_status.u64)
+   panic("AMD MCA capture result rejected");
+- /* Do not mark initialized or enable MCE until exception delivery and
+-  * fatal reporting are qualified. This stop is not CPU admission. */
+-
+-
+- /* Explicit isolated TCG exception test only. The normal initialization
+-  * path is still held. Firmware bank controls already permit reporting;
+-  * do not modify or clear any bank MSR. */
+- xnul_mca_dump_start=(uintptr_t)debug_buf_ptr;
++ /* The scoped firmware bank controls already permit reporting.
++  * Preserve the original saved state and enable MCE without MSR writes. */
+  mca_initialized=TRUE;
+  set_cr4(get_cr4()|CR4_MCE);
+- xnul_mca_exception_ready();
+- return;
+-
+ 
+ }
+ #endif
+--- a/osfmk/i386/machine_routines.c
++++ b/osfmk/i386/machine_routines.c
+@@ -937,10 +937,8 @@
+ 	}
+ 
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+- extern boolean_t xnul_amd_native_lock_vmm(boolean_t *);
+- boolean_t vmm=FALSE;
+- if (xnul_amd_native_lock_vmm(&vmm)) virtualized=vmm;
+- else
++ extern void xnul_amd_publish_boot_cpu(void);
++ xnul_amd_publish_boot_cpu();
+ #endif
+  virtualized=((cpuid_features()&CPUID_FEATURE_VMM)!=0);
+ 	if (virtualized) {
+--- a/osfmk/prng/prng_random.c
++++ b/osfmk/prng/prng_random.c
+@@ -83,10 +83,8 @@
+  *leaf1_ecx=r[2];do_cpuid(7,r);*leaf7_ebx=r[1];
+  return TRUE;
+ }
+-uint32_t xnul_early_entropy_used;
+-uint32_t xnul_early_entropy_observed[2];
+-/* Diagnostic status only: never retain seed values. */
+-uint32_t xnul_dp350_source, xnul_dp350_successes, xnul_dp350_attempts;
++/* Retain the existing bounded retry budget across calls. */
++static uint32_t xnul_dp350_attempts;
+ static boolean_t
+ xnul_bootseed_fallback(const struct ccdigest_info *di, ccdigest_ctx_t ctx)
+ {
+@@ -103,7 +101,6 @@
+   xnul_dp350_attempts++;
+   if (ok) {
+    seed[i++]=x;
+-   xnul_dp350_successes++;
+   } else cpu_pause();
+  }
+  if (i != sizeof(seed)/sizeof(seed[0])) goto out;
+@@ -131,11 +128,6 @@
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+  uint32_t leaf1_ecx=0,leaf7_ebx=0;
+  boolean_t fixture=xnul_early_entropy_flags(&leaf1_ecx,&leaf7_ebx);
+- if(fixture){
+-  xnul_early_entropy_used++;
+-  xnul_early_entropy_observed[0]=leaf1_ecx;
+-  xnul_early_entropy_observed[1]=leaf7_ebx;
+- }
+  if (fixture ? !!(leaf7_ebx&(1u<<18)) :
+      !!(cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_RDSEED)) {
+ #else
+@@ -195,15 +187,10 @@
+ 
+  uint32_t n=bootseed_init_bootloader(di,ctx);
+  if (n==64) {
+-#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-  xnul_dp350_source=1;
+-#endif
+   bootseed_init_native(di,ctx);
+  } else {
+ #if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-  if (xnul_bootseed_fallback(di,ctx))
+-   xnul_dp350_source=2;
+-  else
++  if (!xnul_bootseed_fallback(di,ctx))
+ #endif
+    panic("Expected %lu seed bytes from bootloader, but got %u.", (unsigned long)64, n);
+  }
+--- a/osfmk/kern/startup.c
++++ b/osfmk/kern/startup.c
+@@ -178,11 +178,6 @@
+ 
+ #include <i386/pmCPU.h>
+ static void             kernel_bootstrap_thread(void);
+-#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-extern void xnul_dp303_prepare(thread_t);
+-extern void xnul_dp303_retire(void);
+-extern void xnul_dp316_validate_record(void);
+-#endif
+ 
+ static void             load_context(
+ 	thread_t        thread);
+@@ -586,9 +581,6 @@
+ 	thread_deallocate(thread);
+ 
+ 	kernel_bootstrap_log("load_context - done");
+-#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-	xnul_dp303_prepare(thread);
+-#endif
+ 	load_context(thread);
+ 	/*NOTREACHED*/
+ }
+@@ -705,9 +697,6 @@
+ 
+ 	create_buffers_triage(TRUE /*early trace*/);
+ 
+-#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-	xnul_dp303_retire();
+-#endif
+ 	kernel_startup_initialize_upto(STARTUP_SUB_SYSCTL);
+ 
+ 	extern void xnul_prng_bootstrap(void);
+@@ -734,9 +723,6 @@
+ #if INTERRUPT_MASKED_DEBUG
+ 	// Reset interrupts masked timeout before we enable interrupts
+ 	ml_spin_debug_clear_self();
+-#endif
+-#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-	xnul_dp316_validate_record();
+ #endif
+ 	(void) spllo();         /* Allow interruptions */
+ 
+--- a/osfmk/i386/tsc.c
++++ b/osfmk/i386/tsc.c
+@@ -167,214 +167,18 @@
+ #include "serialized_tsc.h"
+ #include <i386/pal_routines.h>
+ #include <i386/rtclock_protos.h>
+-/* Private cold UP observation; original tuple layout/store/converter/reader.
+- * No public clock publication; no concurrent update claim. */
+-static struct pal_rtc_nanotime xnul_dp125_tuple, xnul_dp125_before;
+-volatile uint64_t xnul_dp125_rows[32][6];
+-volatile uint64_t xnul_dp125_meta[4];
+-static uint64_t dp125_convert(uint64_t t)
+-{
+- return xnul_dp125_tuple.ns_base +
+-     _rtc_tsc_to_nanoseconds(t-xnul_dp125_tuple.tsc_base,&xnul_dp125_tuple);
+-}
+-static __attribute__((noinline)) void dp125_observe(uint64_t hz)
+-{
+- uint32_t r[4];
+- do_cpuid(0x80000000U,r);
+- if(r[0]<0x80000001U) return;
+- do_cpuid(0x80000001U,r);
+- if(!(r[3]&(1U<<27)) || hz<=1000067800ULL || hz>20000000000ULL) return;
+- uint32_t scale=(uint32_t)((1000000000ULL<<32)/hz);
+- uint64_t base=xnul_dp120_serialized_tsc();
+- _pal_rtc_nanotime_store(base,0,scale,0,&xnul_dp125_tuple);
+- xnul_dp125_before=xnul_dp125_tuple;
+- for(unsigned i=0;i<32;i++){
+-  unsigned m=(i%4+i/4)%4;
+-  if(i==16){
+-   uint64_t t=xnul_dp120_serialized_tsc(),v=dp125_convert(t);
+-   _pal_rtc_nanotime_store(t,v,scale,0,&xnul_dp125_tuple);
+-   xnul_dp125_meta[1]=t;xnul_dp125_meta[2]=v;
+-  }
+-  uint64_t a=xnul_dp120_serialized_tsc(),t=0,v;
+-  uint32_t g=xnul_dp125_tuple.generation;
+-  if(m==1) v=_rtc_nanotime_read(&xnul_dp125_tuple);
+-  else{
+-   if(m==0) t=xnul_dp120_serialized_tsc();
+-   else{
+-    uint32_t lo,hi,aux;
+-    if(m==2) __asm__ volatile("rdtscp":"=a"(lo),"=d"(hi),"=c"(aux)::"memory");
+-    else __asm__ volatile("mfence; rdtsc; mfence":"=a"(lo),"=d"(hi)::"memory");
+-    t=((uint64_t)hi<<32)|lo;
+-   }
+-   v=dp125_convert(t);
+-  }
+-  uint64_t b=xnul_dp120_serialized_tsc();
+-  xnul_dp125_rows[i][0]=m;xnul_dp125_rows[i][1]=a;xnul_dp125_rows[i][2]=t;
+-  xnul_dp125_rows[i][3]=b;xnul_dp125_rows[i][4]=v;
+-  xnul_dp125_rows[i][5]=((uint64_t)g<<32)|xnul_dp125_tuple.generation;
+- }
+- xnul_dp125_meta[0]=hz;xnul_dp125_meta[3]=32;
+-}
+-
+-extern volatile uint64_t xnul_dp117_bsp_anchor[8];
+-/* Private observation, never the public clock plan. Fields: BSP reference,
+- * measured median Hz, sample count, ordering method (1 = CPUID), reserved
+- * loader epoch value, loader epoch validity (always false here), complete. */
+-volatile uint64_t xnul_dp120_discovery[7];
+-/* DP134: private primitive diagnostic; never live clock or entry state. */
+-#include <kern/timer.h>
+-_Static_assert(sizeof(timer_data_t)==16,"LP64 timer layout");
+-static timer_data_t dp134_timers[6];
+-/* File-backed record with explicit initial marker. No fabricated CPU/thread. */
+-volatile uint64_t xnul_dp134_record[12][32];
+-volatile uint64_t xnul_dp134_status[12]={0x4450313334ULL};
+-static void dp134_snapshot(volatile uint64_t *p)
+-{
+- for(unsigned i=0;i<6;i++){p[2*i]=dp134_timers[i].tstamp;p[2*i+1]=dp134_timers[i].all_bits;}
+-}
+-/* Inputs are volatile fixture fields, not compile-time arguments. */
+-volatile uint64_t xnul_dp135_negative[7][32];
+-static __attribute__((noinline)) unsigned dp134_check(volatile const uint64_t *r)
+-{
+- uint64_t raw=r[0],ns=r[1],prev=r[2],gen=r[3],active=r[4],alias=r[5],total=r[6];
+- if(raw<xnul_dp125_tuple.tsc_base) return 1;
+- if(gen!=2 || gen!=xnul_dp125_tuple.generation) return 2;
+- if(!active) return 3;
+- if(ns<prev) return 4;
+- if(!alias) return 5;
+- if(total>~0ULL-(ns-prev)) return 6;
+- return 0;
+-}
+-static __attribute__((noinline)) void dp134_observe(void)
+-{
+- if(xnul_dp134_status[1] || real_ncpus!=1 || cpu_number()!=0 ||
+-    ml_get_interrupts_enabled() || xnul_dp125_meta[3]!=32 ||
+-    xnul_dp125_tuple.generation!=2 || xnul_dp125_tuple.shift!=0 ||
+-    xnul_dp120_discovery[2]!=21 || xnul_dp120_discovery[4] ||
+-    xnul_dp120_discovery[5] || xnul_dp120_discovery[6]!=1) return;
+- xnul_dp134_status[1]=1;
+- for(unsigned j=0;j<6;j++){
+-  xnul_dp134_status[4+j]=(uintptr_t)&dp134_timers[j];
+-  timer_init(&dp134_timers[j]);
+-  if(dp134_timers[j].tstamp || dp134_timers[j].all_bits) return;
+- }
+- uint64_t prev=0,last=0,first=0,idle=0,expect[6]={0};
+- for(unsigned i=0;i<12;i++){
+-  volatile uint64_t *row=xnul_dp134_record[i];
+-  uint64_t a=xnul_dp120_serialized_tsc(),t=xnul_dp120_serialized_tsc();
+-  uint32_t g=xnul_dp125_tuple.generation;
+-  uint64_t b=xnul_dp120_serialized_tsc();
+-  if(a<=last || a>t || t>b || t<xnul_dp125_tuple.tsc_base ||
+-     b-xnul_dp125_tuple.tsc_base>4000000000ULL || g!=2) return;
+-  uint64_t measured=dp125_convert(t),n=measured; if(i==11)n=prev; /* explicit equal replay */
+-  if((i && (n<prev || measured<prev)) || xnul_dp125_tuple.generation!=g) return;
+-  row[0]=a;row[1]=t;row[2]=b;row[3]=n;row[4]=g;row[5]=i;row[30]=measured;row[31]=xnul_dp125_tuple.generation;
+-  dp134_snapshot(row+6);
+-  if(i==0){first=n;timer_start(&dp134_timers[1],n);timer_start(&dp134_timers[3],n);}
+-  else if(i<8){
+-   unsigned old=(i==2||i==4)?0:1;
+-   unsigned next=(i==1||i==3)?0:1;
+-   expect[old]+=n-prev;expect[old+2]+=n-prev;
+-   if(i==7){timer_update(&dp134_timers[1],n);timer_update(&dp134_timers[3],n);}
+-   else {timer_switch(&dp134_timers[old],n,&dp134_timers[next]);timer_switch(&dp134_timers[old+2],n,&dp134_timers[next+2]);}
+-   if(dp134_timers[next].tstamp!=n || dp134_timers[next+2].tstamp!=n) return;
+-  }else if(i==8){idle=n;timer_start(&dp134_timers[4],n);timer_start(&dp134_timers[5],n);}
+-  else if(i<11){expect[4]+=n-prev;expect[5]+=n-prev;
+-   if(i==9){timer_switch(&dp134_timers[4],n,&dp134_timers[4]);timer_switch(&dp134_timers[5],n,&dp134_timers[5]);}
+-   else {timer_update(&dp134_timers[4],n);timer_update(&dp134_timers[5],n);}
+-   if(dp134_timers[4].tstamp!=n || dp134_timers[5].tstamp!=n) return;
+-  }else {timer_update(&dp134_timers[4],n);timer_update(&dp134_timers[5],n);}
+-  dp134_snapshot(row+18);
+-  for(unsigned j=0;j<6;j++)if(dp134_timers[j].all_bits!=expect[j])return;
+-  if(i==7 && (expect[0]+expect[1]!=n-first || expect[2]+expect[3]!=n-first))return;
+-  if(i==10 && (expect[4]!=n-idle || expect[5]!=n-idle))return;
+-  prev=n;last=b;xnul_dp134_status[2]=i+1;
+- }
+- /* Negative fixture is consumed from volatile records by one non-inlined
+-  * validator. No invalid input reaches original timer primitives. */
+- unsigned bad=0;uint64_t raw=xnul_dp125_tuple.tsc_base;
+- if(!raw || !prev || prev==~0ULL)return;
+- for(unsigned j=0;j<7;j++){
+-  volatile uint64_t *nr=xnul_dp135_negative[j];
+-  nr[0]=raw;nr[1]=prev;nr[2]=prev;nr[3]=2;nr[4]=1;nr[5]=1;nr[6]=0;
+-  switch(j){
+-   case 0:nr[0]=raw-1;break;
+-   case 1:nr[3]=1;break;
+-   case 2:nr[4]=0;break;
+-   case 3:nr[1]=prev-1;break;
+-   case 4:nr[5]=0;break;
+-   case 5:nr[1]=prev+1;nr[6]=~0ULL;break;
+-   default:break; /* valid control, no primitive call */
+-  }
+-  dp134_snapshot(nr+8);
+-  unsigned rc=dp134_check(nr);
+-  nr[7]=rc;
+-  dp134_snapshot(nr+20);
+-  for(unsigned k=0;k<12;k++)if(nr[8+k]!=nr[20+k])return;
+-  if(rc!=(j<6?j+1:0))return;
+-  bad|=1U<<j;
+- }
+- xnul_dp134_status[3]=bad;
+- if(bad==127)xnul_dp134_status[1]=2;
+-}
+-
+-/* DP144: isolated first-store fixture, not a public initializer.
+- * Existing Milan cold-UP discovery/DP134 scope only. */
+-static struct pal_rtc_nanotime dp144_tuple={0,0,0,0,1,0};
+-volatile uint64_t xnul_dp144_record[16]={0x4450313434ULL};
+-_Static_assert(sizeof(dp144_tuple)==32,"nanotime layout");
+-static __attribute__((noinline)) void dp144_observe(void)
+-{
+- volatile struct pal_rtc_nanotime *p=&dp144_tuple;
+- uint64_t hz=xnul_dp120_discovery[1],a,b,t,n,prev=0;
+- if(xnul_dp144_record[1] || real_ncpus!=1 || cpu_number()!=0 ||
+-    ml_get_interrupts_enabled() || xnul_dp134_status[1]!=2 ||
+-    xnul_dp120_discovery[2]!=21 || xnul_dp120_discovery[3]!=1 ||
+-    xnul_dp120_discovery[4] || xnul_dp120_discovery[5] ||
+-    xnul_dp120_discovery[6]!=1 || hz!=xnul_dp125_meta[0] ||
+-    hz<=1000067800ULL || hz>20000000000ULL ||
+-    p->tsc_base || p->ns_base || p->scale || p->shift ||
+-    p->generation!=1 || p->spare1) return;
+- uint32_t scale=(uint32_t)((1000000000ULL<<32)/hz);
+- if(!scale) return;
+- xnul_dp144_record[1]=1;
+- xnul_dp144_record[2]=hz;
+- p->scale=scale; p->shift=0;
+- a=xnul_dp120_serialized_tsc();
+- b=xnul_dp120_serialized_tsc();
+- if(!a || b<=a || a<=xnul_dp134_record[11][2] ||
+-    b-a>4000000000ULL) return;
+- xnul_dp144_record[3]=a; /* distinct counter, NOT a loader epoch */
+- xnul_dp144_record[4]=b;
+- _pal_rtc_nanotime_store(b,0,scale,0,&dp144_tuple);
+- if(p->generation!=2 || p->tsc_base!=b || p->ns_base ||
+-    p->scale!=scale || p->shift || p->spare1) return;
+- n=_rtc_tsc_to_nanoseconds(b-p->tsc_base,&dp144_tuple);
+- xnul_dp144_record[5]=n;
+- if(n) return;
+- for(unsigned j=0;j<4;j++){
+-  t=xnul_dp120_serialized_tsc();
+-  if(t<=b || t-b>4000000000ULL ||
+-     (j && t<=xnul_dp144_record[6+2*(j-1)])) return;
+-  n=_rtc_tsc_to_nanoseconds(t-p->tsc_base,&dp144_tuple);
+-  if(n<prev || p->generation!=2) return;
+-  xnul_dp144_record[6+2*j]=t;xnul_dp144_record[7+2*j]=n;
+-  prev=n;
+- }
+- xnul_dp144_record[1]=2;
+-}
+-
++extern volatile uint64_t xnul_dp117_bsp_anchor[3];
++/* Accepted native PM measurement, returned to its sole caller. */
++struct xnul_pm_measurement {
++ uint64_t hz, last_end;
++};
+ extern uint64_t physmap_base, physmap_max;
+ volatile uint64_t xnul_dp089_pm_result[8];
+ volatile uint64_t xnul_dp090_samples[3][7][8];
+ /* Private diagnostic: first rejected row, then terminal row if any. */
+ volatile uint64_t xnul_dp151_rejected[2][12];
+ volatile uint64_t xnul_dp151_retry_state[5];
+-/* Separate native Milan diagnostic evidence: row, position, target, classification.
+- * State: rejected count, accepted before last rejection, retry used,
+- * terminal rejection, one-shot eligibility. */
+-volatile uint64_t xnul_dp357_rejected[2][12];
+-volatile uint64_t xnul_dp357_retry_state[5];
++static boolean_t native_pm_attempted;
+ void xnul_dp089_pm_done(void);
+ __attribute__((noinline)) void xnul_dp089_pm_done(void)
+ {
+@@ -453,7 +257,8 @@
+ }
+ 
+ static void
+-dp089_pm_probe(boolean_t milan_fixture, boolean_t retry_fixture)
++dp089_pm_probe(boolean_t milan_fixture, boolean_t retry_fixture,
++    struct xnul_pm_measurement *measurement)
+ {
+  DTEntry e;
+  const void *v=NULL;
+@@ -461,7 +266,7 @@
+  uint64_t rsaddr=0;
+  const uint8_t *rs,*root,*f=NULL;
+  uint32_t port,mask;
+- xnul_dp089_pm_result[0]=1;
++ if (!milan_fixture) xnul_dp089_pm_result[0]=1;
+  if (SecureDTLookupEntry(NULL,"/efi/configuration-table/EB9D2D30-2D88-11D3-9A16-0090273FC14D",&e)!=kSuccess ||
+      SecureDTGetProperty(e,"table",&v,&n)!=kSuccess || !v || n!=8) goto done;
+  memcpy(&rsaddr,v,8);
+@@ -479,14 +284,16 @@
+  port=dp089_u32(f+76);
+  if(!port || port>0xfffc) goto done;
+  mask=(dp089_u32(f+112)&(1U<<8))?0xffffffffU:0xffffffU;
+- xnul_dp089_pm_result[1]=port;xnul_dp089_pm_result[2]=mask;
++ if (!milan_fixture) {
++  xnul_dp089_pm_result[1]=port;xnul_dp089_pm_result[2]=mask;
++ }
+ 
+  /* Independently authored midpoint measurement. No GPL source copied.
+   * Three bounded interval groups; report every raw sample, do not publish rates. */
+  const uint32_t targets[3]={35795U,107386U,357955U};
+  uint64_t rate=0;
+  unsigned int accepted=0, retries=0;
+- uint64_t longest[6]={0}, previous_end=0;
++ uint64_t longest[6]={0}, previous_end=0, first_begin=0;
+  for(unsigned int g=0;g<3;g++){
+   for(unsigned int j=0;j<7;j++){
+ retry_sample: ;
+@@ -508,6 +315,7 @@
+     delta=(end-start)&mask;
+     if(delta>=targets[g]) break;
+    }
++   if (!milan_fixture) {
+    xnul_dp090_samples[g][j][0]=start;
+    xnul_dp090_samples[g][j][1]=end;
+    xnul_dp090_samples[g][j][2]=a0;
+@@ -516,31 +324,21 @@
+    xnul_dp090_samples[g][j][5]=b1;
+    xnul_dp090_samples[g][j][6]=loops;
+    xnul_dp090_samples[g][j][7]=delta;
++   }
+    int valid=dp091_rate(start,end,mask,targets[g],loops,a0,a1,b0,b1,&rate);
+    if (milan_fixture && retry_fixture && (!valid || a0<=previous_end)) {
+-    unsigned int index=retries;
+     int width=!valid && a0>previous_end &&
+         xnul_dp117_bsp_anchor[0]==0x584e554c44503117ULL &&
+-        xnul_dp117_bsp_anchor[7]==1 &&
++        xnul_dp117_bsp_anchor[2]==1 &&
+         xnul_dp117_bsp_anchor[1]!=0 &&
+         xnul_dp117_bsp_anchor[1]<a0 &&
+         dp151_width_only(start,end,mask,targets[g],loops,a0,a1,b0,b1);
+-    for(unsigned int i=0;i<8;i++)
+-     xnul_dp357_rejected[index][i]=xnul_dp090_samples[g][j][i];
+-    xnul_dp357_rejected[index][8]=g;
+-    xnul_dp357_rejected[index][9]=j;
+-    xnul_dp357_rejected[index][10]=targets[g];
+-    xnul_dp357_rejected[index][11]=(uint64_t)width;
+-    xnul_dp357_retry_state[0]=index+1;
+-    xnul_dp357_retry_state[1]=accepted;
+     if (!retries && width) {
+      retries=1;
+-     xnul_dp357_retry_state[2]=1;
+      /* Replacement must also follow the discarded bracket in time. */
+      previous_end=b1;
+      goto retry_sample;
+     }
+-    xnul_dp357_retry_state[3]=1;
+     goto done;
+    }
+    if(!valid) {
+@@ -565,93 +363,71 @@
+    }
+    if (milan_fixture) {
+     if (a0 <= previous_end) goto done;
++    if (!accepted) first_begin=a0;
+     previous_end=b1;
+     if (g==2 && j>0) longest[j-1]=rate;
+    }
+    accepted++;
+   }
+  }
+- xnul_dp089_pm_result[3]=accepted;
+- xnul_dp089_pm_result[0]=2;
++ if (!milan_fixture) {
++  xnul_dp089_pm_result[3]=accepted;
++  xnul_dp089_pm_result[0]=2;
++ }
+  if (milan_fixture && accepted==21 &&
+      xnul_dp117_bsp_anchor[0]==0x584e554c44503117ULL &&
+-     xnul_dp117_bsp_anchor[7]==1 &&
++     xnul_dp117_bsp_anchor[2]==1 &&
+      xnul_dp117_bsp_anchor[1]!=0 &&
+-     xnul_dp117_bsp_anchor[1]<xnul_dp090_samples[0][0][2]) {
++     xnul_dp117_bsp_anchor[1]<first_begin && measurement) {
+   for (unsigned i=1;i<6;i++) {
+    uint64_t v=longest[i]; unsigned j=i;
+    while (j && longest[j-1]>v) { longest[j]=longest[j-1]; --j; }
+    longest[j]=v;
+   }
+-  xnul_dp120_discovery[0]=xnul_dp117_bsp_anchor[1];
+-  xnul_dp120_discovery[1]=longest[2]+(longest[3]-longest[2])/2;
+-  xnul_dp120_discovery[2]=accepted;
+-  xnul_dp120_discovery[3]=1;
+-  /* No loader epoch recovered or published by this diagnostic. */
+-  xnul_dp120_discovery[4]=0;
+-  xnul_dp120_discovery[5]=0;
+-  xnul_dp120_discovery[6]=1;
+-  dp125_observe(xnul_dp120_discovery[1]);
+-  dp134_observe();
+-  dp144_observe();
++  measurement->hz=longest[2]+(longest[3]-longest[2])/2;
++  measurement->last_end=previous_end;
+  }
+ 
+ 
+ done:
+- xnul_dp089_pm_done();
+-}
+-
+-
+-/* Private native clock input, not a legacy packet or admission result.
+- * Keep the BSP anchor, live zero base and historical loader epoch distinct.
+- * Raw EFI metadata has no measured APIC-rate or epoch provenance here. */
+-struct xnul_native_clock_input {
+- uint64_t tsc_hz, tsc_to_ns, ns_to_tsc;
+- uint64_t bsp_reference, live_base;
+- uint64_t initial_tsc_present, initial_tsc_size, initial_tsc_raw;
+-};
+-static volatile struct xnul_native_clock_input xnul_native_clock_input;
++ if (!milan_fixture) xnul_dp089_pm_done();
++}
++
++
++/* Commit conversion factors from the accepted native PM measurement.
++ * The loader epoch remains absent in this scoped firmware path. */
+ static __attribute__((noinline)) void
+-xnul_native_clock_prepare(void)
++xnul_native_clock_prepare(uint64_t hz,uint64_t last_end)
+ {
+  DTEntry platform;
+  const void *value=NULL;
+  unsigned int size=0;
+- uint64_t raw=0;
+- struct xnul_native_clock_input in={0};
+- const volatile struct pal_rtc_nanotime *p=&dp144_tuple;
+- uint64_t hz=xnul_dp120_discovery[1];
+- if (xnul_native_clock_input.tsc_hz || tscFreq || busFreq || tsc_at_boot ||
++ uint64_t scale,base;
++ uint32_t r[4];
++ if (tscFreq || busFreq || tsc_at_boot ||
+      tscFCvtt2n || tscFCvtn2t || busFCvtt2n || busFCvtn2t ||
+      tscGranularity || bus2tsc || real_ncpus!=1 || cpu_number()!=0 ||
+      ml_get_interrupts_enabled())
+   panic("AMD native clock preparation context rejected");
+- /* Consume the existing first-store result, not a new calibration or
+-  * a substitute for the public nanotime writer. */
+- if (xnul_dp144_record[1]!=2 || xnul_dp144_record[2]!=hz ||
+-     hz<=1000067800ULL || hz>20000000000ULL ||
+-     p->generation!=2 || p->shift || p->ns_base || p->spare1 ||
+-     p->scale!=(1000000000ULL<<32)/hz ||
+-     p->tsc_base!=xnul_dp144_record[4] ||
+-     p->tsc_base<=xnul_dp120_discovery[0])
+-  panic("AMD native private clock input rejected");
++ do_cpuid(0x80000000U,r);
++ if (r[0]<0x80000001U || hz<=1000067800ULL || hz>20000000000ULL)
++  panic("AMD native clock input rejected");
++ do_cpuid(0x80000001U,r);
++ if (!(r[3]&(1U<<27)))
++  panic("AMD native clock capability rejected");
++ scale=(1000000000ULL<<32)/hz;
++ base=xnul_dp120_serialized_tsc();
++ if (!scale || scale>UINT32_MAX || !xnul_dp117_bsp_anchor[1] ||
++     base<=xnul_dp117_bsp_anchor[1] || !last_end || base<=last_end)
++  panic("AMD native clock measurement rejected");
+  if (SecureDTLookupEntry(NULL,"/efi/platform",&platform)!=kSuccess)
+   panic("AMD native clock firmware context rejected");
+- in.tsc_hz=hz; in.tsc_to_ns=p->scale;
+- in.ns_to_tsc=UINT64_MAX/in.tsc_to_ns;
+- in.bsp_reference=xnul_dp120_discovery[0]; in.live_base=p->tsc_base;
+- if (SecureDTGetProperty(platform,"InitialTSC",&value,&size)==kSuccess) {
+-  in.initial_tsc_present=1; in.initial_tsc_size=size;
+-  if (!value || size!=sizeof(raw))
+-   panic("AMD native clock epoch metadata malformed");
+-  memcpy(&raw,value,sizeof(raw));
+-  in.initial_tsc_raw=raw; /* raw metadata, not a qualified loader epoch */
+- }
+- xnul_native_clock_input=in;
+- /* No APIC measurement before LAPIC initialization. No complete native
+-  * clock plan and no permission to return successfully from tsc_init. */
+-}
+-
++ if (SecureDTGetProperty(platform,"InitialTSC",&value,&size)==kSuccess)
++  panic("AMD native early TSC context rejected");
++ tscFreq=hz;
++ tscFCvtt2n=scale;
++ tscFCvtn2t=UINT64_MAX/scale;
++}
+ 
+ /* Only the exact existing native Milan diagnostic branch sets this latch.
+  * The caller must stop at the bounded original pre-SMP CPU return. */
+@@ -723,28 +499,16 @@
+      real_ncpus==1 && cpu_number()==0 && !ml_get_interrupts_enabled()) {
+   if (xnul_native_tcg_identity()) {
+      extern void xnul_amd_native_discover_cpu(void);
+-     boolean_t retry_fixture=FALSE;
+-     if (!xnul_dp357_retry_state[4]) {
+-      xnul_dp357_retry_state[4]=1;
+-      retry_fixture=TRUE;
+-     }
+-     dp089_pm_probe(TRUE, retry_fixture);
+-     if (xnul_dp089_pm_result[0]!=2 || xnul_dp120_discovery[2]!=21 ||
+-         xnul_dp120_discovery[3]!=1 || xnul_dp120_discovery[4] ||
+-         xnul_dp120_discovery[5] || xnul_dp120_discovery[6]!=1)
++     struct xnul_pm_measurement measurement={0};
++     boolean_t retry_fixture=!native_pm_attempted;
++     native_pm_attempted=TRUE;
++     dp089_pm_probe(TRUE,retry_fixture,&measurement);
++     if (!measurement.hz || !measurement.last_end)
+       panic("AMD native TSC discovery rejected");
+      xnul_amd_native_discover_cpu();
+-     xnul_native_clock_prepare();
+-     if (xnul_native_clock_input.initial_tsc_present ||
+-         xnul_native_clock_input.initial_tsc_size ||
+-         xnul_native_clock_input.initial_tsc_raw ||
+-         xnul_native_early_tsc_active)
++     if (xnul_native_early_tsc_active)
+       panic("AMD native early TSC context rejected");
+-     /* Owner-approved bounded TCG experiment: TSC readiness only.
+-      * No loader epoch, APIC rate, or complete clock admission. */
+-     tscFreq=xnul_native_clock_input.tsc_hz;
+-     tscFCvtt2n=xnul_native_clock_input.tsc_to_ns;
+-     tscFCvtn2t=xnul_native_clock_input.ns_to_tsc;
++     xnul_native_clock_prepare(measurement.hz,measurement.last_end);
+      xnul_native_early_tsc_active=1;
+      return;
+   }
+@@ -893,7 +657,7 @@
+    if (xnul_dp151_retry_state[4]) retry_fixture=FALSE;
+    else xnul_dp151_retry_state[4]=1;
+   }
+-  dp089_pm_probe(FALSE, retry_fixture);
++  dp089_pm_probe(FALSE, retry_fixture,NULL);
+   if (xnul_dp089_pm_result[0]!=2) goto dp091_stop;
+   for(j=0;j<6;j++) {
+    const volatile uint64_t *s=xnul_dp090_samples[2][j+1];
+--- a/osfmk/kern/zalloc.c
++++ b/osfmk/kern/zalloc.c
+@@ -3023,17 +3023,9 @@
+  * bare metal is made to limp along (with reduced security) this way.
+  */
+ #if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-extern boolean_t xnul_amd_boot_zone_rdrand(boolean_t *);
+-extern uint32_t xnul_dp303_state;
+-extern boolean_t xnul_dp303_entropy(boolean_t *);
+-extern boolean_t xnul_dp309_allocator_rdrand(boolean_t *);
++extern boolean_t xnul_amd_zone_rdrand(boolean_t *,boolean_t);
+ static boolean_t xnul_zone_boot_entropy_active;
+-uint32_t xnul_zone_boot_entropy_report[3];
+-uint32_t xnul_zone_init_entropy_calls;
+-uint32_t xnul_zone_locks_entropy_calls;
+-uint32_t xnul_zone_oslog_entropy_calls;
+-uint32_t xnul_zone_postoslog_entropy_calls;
+-uint32_t xnul_zone_machipc_entropy_calls;
++boolean_t xnul_zone_boot_entropy_complete;
+ #endif
+ static uint64_t
+ zalloc_random_mask64(uint32_t bits)
+@@ -3044,33 +3036,17 @@
+ #if __x86_64__
+ 	boolean_t rdrand_present;
+ #if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+- boolean_t private_entropy=FALSE;
+- boolean_t handoff_entropy=xnul_dp303_state==1 && xnul_dp303_entropy(&rdrand_present);
+- private_entropy=handoff_entropy;
+- if(!private_entropy && xnul_dp303_state==2)
+-  handoff_entropy=private_entropy=xnul_dp309_allocator_rdrand(&rdrand_present);
+- /* During STARTUP_SUB_ZALLOC callbacks the startup driver records
+-  * STARTUP_SUB_KMEM. Keep this feature-only query restricted to this
+-  * early phase and observed LOCKS, OSLOG and Mach IPC bootstrap. */
+- if(!private_entropy && (xnul_zone_boot_entropy_active ||
+-    (xnul_zone_boot_entropy_report[2]==1 && (startup_phase==STARTUP_SUB_KMEM || startup_phase==STARTUP_SUB_PERCPU || startup_phase==STARTUP_SUB_CODESIGNING || startup_phase==STARTUP_SUB_OSLOG || startup_phase==STARTUP_SUB_MACH_IPC))))
+-  private_entropy=xnul_amd_boot_zone_rdrand(&rdrand_present);
+- if(!private_entropy)
++ boolean_t early=xnul_zone_boot_entropy_active ||
++    (xnul_zone_boot_entropy_complete && (startup_phase==STARTUP_SUB_KMEM ||
++     startup_phase==STARTUP_SUB_PERCPU || startup_phase==STARTUP_SUB_CODESIGNING ||
++     startup_phase==STARTUP_SUB_OSLOG || startup_phase==STARTUP_SUB_MACH_IPC));
++ if (!xnul_amd_zone_rdrand(&rdrand_present,early))
+ #endif
+   rdrand_present=!!(cpuid_features()&CPUID_FEATURE_RDRAND);
+  if (__probable(rdrand_present)) {
+ 		asm volatile ("1: rdrand %0; jnc 1b\n" : "=r" (v) :: "cc");
+ 		v &= mask;
+-#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+-  if(private_entropy && !handoff_entropy){
+-   if(xnul_zone_boot_entropy_active)xnul_zone_boot_entropy_report[1]++;
+-   else if(startup_phase==STARTUP_SUB_KMEM)xnul_zone_init_entropy_calls++;
+-   else if(startup_phase==STARTUP_SUB_PERCPU)xnul_zone_locks_entropy_calls++;
+-   else if(startup_phase==STARTUP_SUB_CODESIGNING)xnul_zone_oslog_entropy_calls++;
+-   else if(startup_phase==STARTUP_SUB_OSLOG)xnul_zone_postoslog_entropy_calls++;
+-   else xnul_zone_machipc_entropy_calls++;
+-  }
+-#endif
++
+ 
+ 	} else {
+ 		disable_preemption();
+@@ -9377,7 +9353,6 @@
+ 	 * Woops, you can't guarantee that anymore.
+ 	 */
+ #if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+- xnul_zone_boot_entropy_report[0]=MAX_ZONES-1;
+  xnul_zone_boot_entropy_active=TRUE;
+ #endif
+ 	for (zone_id_t i = 1; i < MAX_ZONES; i++) {
+@@ -9389,7 +9364,7 @@
+ 	}
+ #if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
+  xnul_zone_boot_entropy_active=FALSE;
+- xnul_zone_boot_entropy_report[2]=1;
++ xnul_zone_boot_entropy_complete=TRUE;
+ #endif
+ 
+ #endif /* ZSECURITY_CONFIG(SAD_FENG_SHUI) */

@@ -1,0 +1,11 @@
+--- a/iokit/Kernel/IODMACommand.cpp
++++ b/iokit/Kernel/IODMACommand.cpp
+@@ -988,7 +988,7 @@
+ 						ret = md->dmaCommandOperation(mdOp, &walkState, sizeof(walkState));
+ 						mdOp = kIOMDWalkSegments;
+ 						if (ret != kIOReturnSuccess) {
+-							panic("dmaCommandOperation 0x%x", ret);
++							panic("dmaCommandOperation 0x%x", static_cast<unsigned int>(ret));
+ 						}
+ 						phys = walkArgs->fIOVMAddr;
+ 						segLen = walkArgs->fLength;

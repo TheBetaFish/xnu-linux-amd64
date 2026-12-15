@@ -1,0 +1,78 @@
+--- a/osfmk/kern/kalloc.c
++++ b/osfmk/kern/kalloc.c
+@@ -986,6 +986,44 @@
+ 	}
+ }
+ 
++
++#if defined(__x86_64__) && defined(XNULINUX_STANDALONE_KALLOC)
++/*
++ * Standalone zero-slide linked MH_EXECUTE: no embedded kext images, and
++ * both typed view sections are the actual linker's coalesced kernel views.
++ * This is a consumer-specific contract, not a new global KC format.
++ */
++__startup_func
++static bool
++xnulinux_standalone_kalloc(const kalloc_type_variant_t type)
++{
++	kernel_mach_header_t *mh = &_mh_execute_header;
++	if (vm_kernel_slide || mh->magic != MH_MAGIC_64 ||
++	    mh->cputype != CPU_TYPE_X86_64 || mh->filetype != MH_EXECUTE ||
++	    !(mh->flags & MH_NOUNDEFS) || kernel_mach_header_is_in_fileset(mh) ||
++	    PE_get_kc_header(KCKindPrimary) || PE_get_kc_header(KCKindPageable) ||
++	    PE_get_kc_header(KCKindAuxiliary)) {
++		return false;
++	}
++	const kernel_segment_command_t *pt = getsegbynamefromheader(mh, "__PRELINK_TEXT");
++	const kernel_segment_command_t *pi = getsegbynamefromheader(mh, "__PRELINK_INFO");
++	if (!pt || !pi || pt->vmsize || pt->filesize || pi->vmsize || pi->filesize) {
++		return false;
++	}
++	if (type != KTV_FIXED && type != KTV_VAR) {
++		return false;
++	}
++	const kernel_section_t *sec = getsectbynamefromheader(mh,
++	    KALLOC_TYPE_SEGMENT, KALLOC_TYPE_SECTION(type));
++	vm_offset_t start = kalloc_type_var(type, sec_start);
++	vm_offset_t end = kalloc_type_var(type, sec_end);
++	vm_size_t stride = kalloc_type_func(type, view_sz);
++	return sec && start && end > start && !(start & 7) &&
++	       sec->addr == start && sec->size == end - start &&
++	       !(sec->size % stride) && sec->size / stride < kt_count;
++}
++#endif
++
+ __startup_func
+ static uint64_t
+ kalloc_type_view_parse(const kalloc_type_variant_t type)
+@@ -997,6 +1035,13 @@
+ 		panic("kalloc_type_view_parse: wasn't able to determine kc format");
+ 	}
+ 
++#if defined(__x86_64__) && defined(XNULINUX_STANDALONE_KALLOC)
++	if (kc_format == KCFormatDynamic && xnulinux_standalone_kalloc(type)) {
++		kalloc_type_view_copy(type, kalloc_type_var(type, sec_start),
++		    kalloc_type_var(type, sec_end), &cur_count, false);
++		return cur_count;
++	}
++#endif
+ 	if (kc_format == KCFormatStatic) {
+ 		/*
+ 		 * If kc is static or KCGEN, __kalloc_type sections from kexts and
+@@ -1450,8 +1495,16 @@
+ 			continue;
+ 		}
+ 
++#if defined(__x86_64__) && defined(XNULINUX_STANDALONE_KALLOC)
++		/* A size class can receive the entire policy budget. */
++		zone_t kt_zones_for_size[MAX(1, ZSECURITY_CONFIG_KT_BUDGET)] = {};
++		if (n_zones > sizeof(kt_zones_for_size) / sizeof(kt_zones_for_size[0])) {
++			panic("kalloc_type: zone policy exceeds local capacity");
++		}
++#else
+ 		assert(n_zones <= 20);
+ 		zone_t kt_zones_for_size[20] = {};
++#endif
+ #if ZSECURITY_CONFIG(KALLOC_TYPE)
+ 		kalloc_type_create_zone_for_size(kt_zones_for_size,
+ 		    n_zones, z_size);

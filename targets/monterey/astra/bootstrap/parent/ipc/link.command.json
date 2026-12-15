@@ -1,0 +1,18 @@
+[
+  "@ROOT@/research/m1-reassess/prefix/bin/x86_64-apple-darwin-ld",
+  "-static",
+  "-dead_strip",
+  "-arch",
+  "x86_64",
+  "-e",
+  "_start",
+  "-o",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/fixture/init.unsigned",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/fixture/init.o",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/fixture/ipc.o",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/mach-msg.o",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/mach_traps.o",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/mach_absolute_time.o",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/cpu-get.o",
+  "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/memmove-static.o"
+]

@@ -1,0 +1,33 @@
+--- a/osfmk/i386/mp.c
++++ b/osfmk/i386/mp.c
+@@ -206,6 +206,17 @@
+ static timer_call_t     grab_warm_timer_call(void);
+ static void             free_warm_timer_call(timer_call_t call);
+ 
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++static boolean_t
++xnul_smp_vmm_present(void)
++{
++ extern boolean_t xnul_amd_boot_vmm_present(boolean_t *);
++ boolean_t present;
++ if(xnul_amd_boot_vmm_present(&present))return present;
++ return cpuid_vmm_present();
++}
++#endif
++
+ void
+ smp_init(void)
+ {
+@@ -235,7 +246,11 @@
+ 	if (PE_parse_boot_argn("TSC_sync_margin",
+ 	    &TSC_sync_margin, sizeof(TSC_sync_margin))) {
+ 		kprintf("TSC sync Margin 0x%x\n", TSC_sync_margin);
+-	} else if (cpuid_vmm_present()) {
++	#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ } else if (xnul_smp_vmm_present()) {
++#else
++ } else if (cpuid_vmm_present()) {
++#endif
+ 		kprintf("TSC sync margin disabled\n");
+ 		TSC_sync_margin = 0;
+ 	}

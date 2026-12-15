@@ -1,0 +1,56 @@
+--- a/xnu/osfmk/i386/tsc.c
++++ b/xnu/osfmk/i386/tsc.c
+@@ -62,6 +62,7 @@
+ #include <machine/commpage.h>
+ #include <sys/kdebug.h>
+ #include <pexpert/device_tree.h>
++#include <pexpert/i386/boot.h>
+ 
+ uint64_t        busFCvtt2n = 0;
+ uint64_t        busFCvtn2t = 0;
+@@ -140,6 +141,45 @@
+ {
+ 	boolean_t       N_by_2_bus_ratio = FALSE;
+ 
++	/* XNULinux Legacy clock handoff v1: measured in this boot, never a
++	 * fabricated EFI FSB ratio. busFreq denotes the local APIC timer rate,
++	 * as in the existing hypervisor-frequency path.
++	 * Method 2: measured ACPI PM timer reference (default Legacy loader);
++	 * method 1: historical PIT calibration, retained for explicit compatibility. */
++	const boot_args *args = (const boot_args *)PE_state.bootArgs;
++	if (args && args->efiMode == 0) {
++		struct {
++			uint32_t version, method;
++			uint64_t tsc_hz, apic_hz, initial_tsc;
++		} measured;
++		DTEntry chosen;
++		const void *value = NULL;
++		unsigned int length = 0;
++		if (SecureDTLookupEntry(NULL, "/chosen", &chosen) != kSuccess ||
++		    SecureDTGetProperty(chosen, "xnu-clock-v1", &value, &length) != kSuccess ||
++		    !value || length != sizeof(measured)) {
++			panic("Missing XNULinux Legacy clock calibration");
++		}
++		memcpy(&measured, value, sizeof(measured));
++		if (measured.version != 1 || (measured.method != 1 && measured.method != 2) ||
++		    measured.tsc_hz < 10000000ULL || measured.tsc_hz > 20000000000ULL ||
++		    measured.apic_hz < 1000000ULL || measured.apic_hz > 20000000000ULL ||
++		    !measured.initial_tsc || measured.initial_tsc > rdtsc64()) {
++			panic("Invalid XNULinux Legacy clock calibration");
++		}
++		tscFreq = measured.tsc_hz;
++		busFreq = measured.apic_hz;
++		tsc_at_boot = measured.initial_tsc;
++		busFCvtt2n = (Giga << 32) / busFreq;
++		busFCvtn2t = UINT64_MAX / busFCvtt2n;
++		tscFCvtt2n = (Giga << 32) / tscFreq;
++		tscFCvtn2t = UINT64_MAX / tscFCvtt2n;
++		tscGranularity = tscFreq / busFreq;
++		bus2tsc = tmrCvt(busFCvtt2n, tscFCvtn2t);
++		return;
++	}
++
++
+ 	if (cpuid_vmm_present()) {
+ 		kprintf("VMM vendor %s TSC frequency %u KHz bus frequency %u KHz\n",
+ 		    cpuid_vmm_family_string(),

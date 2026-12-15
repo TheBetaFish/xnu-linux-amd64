@@ -1,0 +1,46 @@
+--- a/iokit/Kernel/IOInterruptController.cpp
++++ b/iokit/Kernel/IOInterruptController.cpp
+@@ -52,6 +52,22 @@
+ 
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ 
++// Intel-only legacy ABI boundary. The raw controller API is public and
++// exposes target/refCon/handler to external controllers. Do not promote this
++// probe until the incompatible invocation contract is audited end to end.
++#if !defined(__x86_64__)
++#error Intel interrupt ABI probe only
++#endif
++static_assert(sizeof(IOInterruptAction) == sizeof(IOInterruptHandler), "interrupt pointer representation");
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++static inline IOInterruptHandler intelLegacyInterruptHandler(IOInterruptAction action)
++{
++	return reinterpret_cast<IOInterruptHandler>(action);
++}
++#pragma clang diagnostic pop
++
+ IOReturn
+ IOInterruptController::registerInterrupt(IOService *nub, int source,
+     void *target,
+@@ -170,7 +186,7 @@
+ 			}
+ 
+ 			// Fill in vector with the shared controller's info.
+-			vector->handler = (IOInterruptHandler)vector->sharedController->getInterruptHandlerAddress();
++			vector->handler = intelLegacyInterruptHandler(vector->sharedController->getInterruptHandlerAddress());
+ 			vector->nub     = vector->sharedController;
+ 			vector->source  = 0;
+ 			vector->target  = vector->sharedController;
+@@ -796,8 +812,9 @@
+ IOInterruptAction
+ IOSharedInterruptController::getInterruptHandlerAddress(void)
+ {
+-	return OSMemberFunctionCast(IOInterruptAction,
+-	           this, &IOSharedInterruptController::handleInterrupt);
++	return [](OSObject *target, void *ref, IOService *nub, int source) {
++		(void) static_cast<IOSharedInterruptController *>(target)->handleInterrupt(ref, nub, source);
++	};
+ }
+ 
+ IOReturn

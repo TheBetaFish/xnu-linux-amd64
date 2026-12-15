@@ -1,0 +1,77 @@
+--- a/drivers/fki/x86_64/exec/cpu.c	2026-12-15 09:02:27.615633314 +0000
++++ b/drivers/fki/x86_64/exec/cpu.c	2026-12-15 09:02:27.655117049 +0000
+@@ -725,6 +725,40 @@
+ 		!(pa & ~PAGE_MASK), pa < start, in_loan);
+ }
+ 
++/*
++ * XNULINUX 2026-12-15. Private DEBUG_ENTRY receipt for a refused XNUMAPS1
++ * (R112 e6ef6207 seq 120043, -ESTALE). It separates the direct generation
++ * check from a refusal returned by xnufusion_mm_switch_task and records the
++ * CPU and interval predicates that commit_kernel_view and
++ * fki_interval_replace_view test. Booleans and error codes only, never an
++ * address. It runs before the revoke, reads state only and changes no
++ * result, register, sequence or view. The worker stops on the refusal, so
++ * this prints at most once per run. Remove it with the fix it selects.
++ *
++ * window_stack compares the hostcall RSP with the stack that the last CPL3
++ * delivery recorded (fki_cpu_user_deliver); 4 pages is MONTEREY_STACK_SIZE
++ * in arch/x86/kernel/fki_cpu.c. service is fki_interval_check_service for
++ * this exact sequence: sequence, flush receipt, phase and MM binding.
++ */
++#define BH_MONTEREY_STACK_BYTES (4 * PAGE_SIZE)
++
++static noinline void bh_bsp_maps_rejected(struct bh_loan_work *run, struct fki_task_mm *task,
++					  const struct fki_cpu *c, u64 seq, int rc, bool called,
++					  bool from_task, unsigned long idle_end)
++{
++	const u64 rsp = c->regs.rsp, kbase = c->user_kstack_base;
++	const bool window_stack = kbase && rsp >= kbase && rsp - kbase < BH_MONTEREY_STACK_BYTES;
++	int service = fki_interval_check_service(task, task->epoch, run->generation, seq);
++
++	pr_info("fki: maps rejected seq=%llu rc=%d called=%d gen_ok=%d to_task=%d from_task=%d "
++		"user_mode=%d window=%d window_stack=%d kernel_cr3=%d user_cr3=%d "
++		"owned_gen=%d dynamic=%d service=%d\n",
++		seq, rc, called, c->regs.rdx == run->generation, !!c->regs.rsi, from_task,
++		c->user_mode, c->user_window, window_stack, c->foreign_cr3 == c->kernel_cr3,
++		!!c->user_cr3, c->owned_generation == run->generation,
++		c->dynamic_start == idle_end, service);
++}
++
+ static int bh_cpu_enter_bsp(struct bh_loan_work *run)
+ {
+ 	const struct fki_first_start *s = &run->start;
+@@ -971,7 +1005,9 @@
+ 						task->epoch, sequence, c, c->regs.rdi, c->regs.rsi);
+ 			}
+ 			break;
+-		case BH_BSP_MAPS_CALL:
++		case BH_BSP_MAPS_CALL: {
++			bool maps_called = false;
++
+ 			/* RDI is a logical kernel PML4, RSI the separate user
+ 			 * PML4 (zero only for Idle). Keep MAPS off the PMAP
+ 			 * revision stream. Interval sequence always advances. */
+@@ -986,15 +1022,21 @@
+ 				rc = -EPERM;
+ 			else if (c->regs.rsi && !c->user_abi)
+ 				rc = -EOPNOTSUPP;
+-			else
++			else {
++				maps_called = true;
+ 				rc = xnufusion_mm_switch_task(&task->lease, &task->interval,
+ 						task->epoch, sequence, c, c->regs.rdi,
+ 						c->regs.rsi, idle_end);
++			}
++			if (IS_ENABLED(CONFIG_DEBUG_ENTRY) && rc)
++				bh_bsp_maps_rejected(run, task, c, sequence, rc, maps_called,
++						     !!task_root, idle_end);
+ 			if (!rc) {
+ 				task_root = c->regs.rsi ? c->regs.rdi : 0;
+ 				task_user = c->regs.rsi;
+ 			}
+ 			break;
++		}
+ 		case BH_BSP_PAGE_CALL:
+ 			rc = !idle ? -EPERM :
+ 				fki_interval_page(&task->interval, task->epoch, run->generation,

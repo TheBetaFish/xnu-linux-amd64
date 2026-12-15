@@ -1,0 +1,69 @@
+--- a/iokit/Kernel/IODeviceTreeSupport.cpp
++++ b/iokit/Kernel/IODeviceTreeSupport.cpp
+@@ -37,6 +37,10 @@
+ #include <IOKit/IOKitKeys.h>
+ 
+ #include <pexpert/device_tree.h>
++#if __x86_64__
++#include <pexpert/pexpert.h>
++#include <pexpert/i386/boot.h>
++#endif
+ 
+ #if __arm64__
+ typedef UInt64  dtptr_t;
+@@ -119,7 +123,12 @@
+ 	OSArray *                   stack;
+ 	OSData *                    prop;
+ 	OSDictionary *              allInts;
++#if __x86_64__
++    const void *dtMap;
++    dtptr_t dtRange[2] = {};
++#else
+ 	vm_offset_t *               dtMap;
++#endif
+ 	unsigned int                propSize;
+ 	bool                        intMap;
+ 	bool                        foundDTNode;
+@@ -181,6 +190,19 @@
+ 	    "DeviceTree", (void const **) &dtMap, &propSize ))
+ 	    && ((2 * sizeof(uint32_t)) == propSize);
+ 
++#if __x86_64__
++    // Copy the exact x86 wire format before the original tree is released.
++    if (foundDTNode) {
++        memcpy(dtRange, dtMap, sizeof(dtRange));
++        const boot_args *args = (const boot_args *)PE_state.bootArgs;
++        const uint64_t end = (uint64_t)dtRange[0] + round_page_64((uint64_t)dtRange[1]);
++        foundDTNode = args && dtRange[0] && dtRange[1] &&
++            dtRange[0] == args->deviceTreeP && dtRange[1] == args->deviceTreeLength &&
++            (vm_offset_t)dtTop == ml_static_ptovirt(dtRange[0]) &&
++            !(dtRange[0] & PAGE_MASK) && round_page_64((uint64_t)dtRange[1]) <= INT_MAX &&
++            dtRange[0] >= args->kaddr && end <= (uint64_t)args->kaddr + args->ksize;
++    }
++#endif
+ 	freeDT = foundDTNode && !SecureDTIsLockedDown();
+ 
+ 	parent = MakeReferenceTable((DTEntry)dtTop, freeDT );
+@@ -227,8 +249,13 @@
+ 	if (freeDT) {
+ 		// free original device tree
+ 		SecureDTInit(NULL, 0);
++#if __x86_64__
++        IODTFreeLoaderInfo("DeviceTree", (void *)(uintptr_t)dtRange[0],
++            (int)round_page_64((uint64_t)dtRange[1]));
++#else
+ 		IODTFreeLoaderInfo( "DeviceTree",
+ 		    (void *)dtMap[0], (int) round_page(dtMap[1]));
++#endif
+ 	}
+ 
+ 	// adjust tree
+@@ -801,7 +828,7 @@
+ 			if (nw) {
+ 				skip = IODTMapOneInterrupt( regEntry, localBits, index, &map, &controller );
+ 				if (0 == skip) {
+-					IOLog("%s: error mapping interrupt[%d]\n",
++					IOLog("%s: error mapping interrupt[%u]\n",
+ 					    regEntry->getName(), mapped->getCount());
+ 					OSSafeReleaseNULL(map);
+ 					OSSafeReleaseNULL(controller);

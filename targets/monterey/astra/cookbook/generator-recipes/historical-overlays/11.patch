@@ -1,0 +1,31 @@
+--- /workspace/research/m1/xnu/osfmk/kern/kalloc.h
++++ /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-monterey-rpc-probe-01/kalloc-overlay/kern/kalloc.h
+@@ -803,12 +803,28 @@
+  * @param ptr           the pointer whose type needs to be checked.
+  * @param type          the type which the pointer will be checked against.
+  */
++#ifdef __cplusplus
++extern "C++" {
++template <typename T> struct xnulinux_kalloc_pointee;
++template <typename T> struct xnulinux_kalloc_pointee<T *> { using type = T; };
++template <typename T> struct xnulinux_kalloc_pointee<T *const> { using type = T; };
++template <typename T> struct xnulinux_kalloc_pointee<T *volatile> { using type = T; };
++template <typename T> struct xnulinux_kalloc_pointee<T *const volatile> { using type = T; };
++template <typename T, size_t N> struct xnulinux_kalloc_pointee<T[N]> { using type = T; };
++template <typename T> struct xnulinux_kalloc_pointee<T[]> { using type = T; };
++}
++#define KALLOC_TYPE_IS_COMPATIBLE_PTR(ptr, TYPE) \
++    (__builtin_xnu_types_compatible(typename xnulinux_kalloc_pointee<__typeof__(ptr)>::type, TYPE) || \
++     __builtin_xnu_types_compatible(typename xnulinux_kalloc_pointee<__typeof__(ptr)>::type, void))
++#else
+ #define KALLOC_TYPE_IS_COMPATIBLE_PTR(ptr, type)                   \
+ 	_Pragma("clang diagnostic push")                               \
+ 	_Pragma("clang diagnostic ignored \"-Wvoid-ptr-dereference\"") \
+ 	(__builtin_xnu_types_compatible(__typeof__(*ptr), type) ||     \
+ 	    __builtin_xnu_types_compatible(__typeof__(*ptr), void))    \
+ 	_Pragma("clang diagnostic pop")
++
++#endif
+ 
+ #define KALLOC_TYPE_ASSERT_COMPATIBLE_POINTER(ptr, type)                  \
+ 	_Static_assert(KALLOC_TYPE_IS_COMPATIBLE_PTR(ptr, type),           \

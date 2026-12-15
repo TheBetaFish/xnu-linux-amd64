@@ -1,0 +1,71 @@
+{
+ "scope": "all drivers in AFK-surf/xnulinux ed27e1a3 and surprizeattackxx-dotcom/xnulinux x86_64-port 7cff022c; sources preserved under src/upstream",
+ "drivers": {
+  "XnuDisk": {
+   "status": "INTEGRATE",
+   "variant": "project storage/external XnuDisk.o (AFK-based, Monterey adapted)",
+   "family": "IOStorageFamily resident",
+   "transport": "linux64_disk_* present in R112"
+  },
+  "XnuEthernet": {
+   "status": "INTEGRATE",
+   "variant": "AFK original object 1d35721e",
+   "family": "IONetworkingFamily resident (GPT compiled 12 units)",
+   "transport": "linux64_net_* present",
+   "open": "poll-thread lifetime review"
+  },
+  "XnuChan": {
+   "status": "INTEGRATE",
+   "variant": "AFK unchanged",
+   "family": "none (core IOKit, BSD devfs/cdevsw)",
+   "transport": "linux64_chan_open/close/read/write/state: prototypes identical to R112 bsd/kern/linux64_host.c; channel 1 (LINUX64_CHANNELS 2)",
+   "include": "linux64/linux64_abi.h from slot 1114 EXTERNAL_HEADERS"
+  },
+  "XnuSysCfg": {
+   "status": "INTEGRATE",
+   "variant": "AFK unchanged",
+   "family": "none",
+   "note": "publishes AppleDiagnosticDataAccessReadOnly (Tahoe libMobileGestalt wait); harmless on Monterey, effect there unmeasured"
+  },
+  "XnuInput": {
+   "status": "INTEGRATE_AFTER_HID",
+   "variant": "AFK unchanged",
+   "family": "IOHIDFamily resident",
+   "transport": "linux64_input_read present",
+   "conflict": "project XnuDisplay also publishes XnuVirtualHID keyboard/pointer over the display hostcall; profile selection (Fusion: XnuInput, Hosted X11: XnuVirtualHID) is a runtime decision for GPT"
+  },
+  "XnuCpuMetal": {
+   "status": "INTEGRATE_AFTER_GRAPHICS",
+   "variant": "port (AFK variant imports closed-source IOSurface symbols and matches a device-tree gpu node absent on x86 FKI)",
+   "family": "IOGraphicsFamily IOAccelerator: Monterey 05f72983 IOAccelerator has no virtuals beyond IOService, so the upstream local declaration has the same vtable without KC vtable patching",
+   "note": "userspace Metal plugin (metal2vulkan/Mesa) is out of kernel scope; IOUserClientClass AGXDeviceUserClient comes from XnuDrm, which is blocked"
+  },
+  "XnuDisplay": {
+   "status": "INTEGRATE_AFTER_GRAPHICS_AND_HID",
+   "variant": "project Monterey adaptation XnuDisplay.cpp + XnuProvider.cpp (XnuSoftwareFramebuffer on XnuDisplayNub, IOFramebuffer)",
+   "upstream": "preserved; IOMobileFramebufferLegacy/IOMobileGraphicsFamily/IOAVFamily/IOSurface do not exist on Monterey x86_64",
+   "note": "XnuDisplayNub is created by slot 1114 only with xnudisplay=2"
+  },
+  "XnuDrm": {
+   "status": "BLOCKED",
+   "blocker": "needs linux64_alias_map and linux64_alias_unmap (host memory aliasing hostcalls); absent from R112 and from the Monterey linux64_abi.h. Needs an agreed FKI transport contract, not a driver change."
+  },
+  "XnuCPU": {
+   "status": "BLOCKED",
+   "blocker": "arm64 interface: ml_processor_info_t ml_processor_register, ml_get_cluster_number, ml_get_boot_cluster_type, linux64_cpu_signal, linux64_ipi_take. x86 Monterey ml_processor_register takes (cpu_id_t, lapic_id, processor_t*, boot_cpu, start); R112 brings up CPUs through its own FKI x86 path (cpu_discovery, linux64_x86_call). No x86 equivalent of this driver's contract exists to adapt to."
+  },
+  "XnuEAN": {
+   "status": "BLOCKED",
+   "blocker": "Apple silicon virtualization only: AppleNVMeEAN, AppleVirtIOStorage, AppleVirtualPlatform, InvalidatePoU_IcacheRegion, ptrauth.h. None exists in Monterey x86_64."
+  }
+ },
+ "families": {
+  "IOStorageFamily a944358b": "existing 15 objects + iig object (recipe)",
+  "IONetworkingFamily 01cb0c42": "12 units (GPT compiled; recipe accepts --net-objects)",
+  "IOGraphicsFamily 05f72983": "12 units, recipe r112-desktop-units.py graphics",
+  "IOHIDFamily f9edab5e": "86 units + IOHIDEventServiceFastPathUserClient from 1633.40.25 + 3 iig (IOHIDInterface, IOHIDDevice, IOHIDEventService) via portable iig, recipe hid-iig/hid",
+  "IONDRVSupport": "not built; no consumer in the project display path",
+  "IOSurface": "closed source; only the AFK XnuCpuMetal variant needed it",
+  "IOAudioFamily": "no upstream driver uses it; not touched"
+ }
+}

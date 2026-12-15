@@ -1,0 +1,39 @@
+--- a/linux-overlay/drivers/fki/x86_64/exec/cpu.c
++++ b/linux-overlay/drivers/fki/x86_64/exec/cpu.c
+@@ -648,6 +648,27 @@
+ #define BH_BSP_MAPS_CALL 0x584e554d41505331ULL /* XNUMAPS1 */
+ #define BH_BSP_PAGE_CALL 0x584e555041474531ULL /* XNUPAGE1 */
+ #define BH_BSP_URET_CALL 0x584e555552455431ULL /* XNUURET1 */
++
++/* Private DEBUG_ENTRY receipt. The interval has dropped its lock.
++ * Report only grant-relative page indices, never absolute addresses.
++ * -1 marks an invalid action or an index outside the bound loan. */
++static noinline void bh_bsp_page_rejected(const struct fki_cpu *c, u64 seq)
++{
++	const u64 pa = c->regs.rdi, op = c->regs.rsi;
++	const u64 base = c->irq_loan_pa, bytes = c->irq_loan_bytes;
++	const u64 start = c->dynamic_start;
++	const bool in_loan = pa >= base && pa - base < bytes;
++	const bool valid_start = start && start >= base && start - base < bytes;
++	const s64 page = in_loan ? (s64)((pa - base) >> PAGE_SHIFT) : -1;
++	const s64 first = valid_start ? (s64)((start - base) >> PAGE_SHIFT) : -1;
++
++	pr_info("fki: page rejected seq=%llu action=%d page=%lld first_dynamic=%lld "
++		"owned=%d start=%d cs_ok=%d site_ok=%d aligned=%d below=%d in_loan=%d\n",
++		seq, op <= 3 ? (int)op : -1, page, first, !!c->owned, !!start,
++		c->regs.cs == FKI_FOREIGN_CS,
++		c->regs.rip == (op == 3 ? c->high_receipt : c->page_receipt),
++		!(pa & ~PAGE_MASK), pa < start, in_loan);
++}
+ 
+ static int bh_cpu_enter_bsp(struct bh_loan_work *run)
+ {
+@@ -923,6 +944,8 @@
+ 			rc = !idle ? -EPERM :
+ 				fki_interval_page(&task->interval, task->epoch, run->generation,
+ 						  sequence, c);
++			if (IS_ENABLED(CONFIG_DEBUG_ENTRY) && rc == -EACCES)
++				bh_bsp_page_rejected(c, sequence);
+ 			break;
+ 		case BH_BSP_URET_CALL:
+ 			/* RDI: the thread's x86_saved_state64 (kernel VA). On

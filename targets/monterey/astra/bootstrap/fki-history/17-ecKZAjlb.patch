@@ -1,0 +1,119 @@
+--- a/linux-overlay/arch/x86/kernel/fki_cpu.c
++++ b/linux-overlay/arch/x86/kernel/fki_cpu.c
+@@ -1057,6 +1057,11 @@
+  * translation. A pmap invalidation may land with the PTE lock still set. */
+ #define XNU_PTE_SWLOCK	BIT_ULL(52)
+ #define XNU_PTE_WIRED	BIT_ULL(54)
++/* pmap_nest() tags the PDPTE of each whole 1 GiB subtree it shares from
++ * a nested (shared region) pmap. pmap_unnest() and
++ * pmap_adjust_unnest_parameters() read it back from the logical tables,
++ * so it is cleared only in an unpublished Linux copy. */
++#define XNU_PDPTE_NESTED	BIT_ULL(53)
+ 
+ /*
+  * Monterey pmap_create_options copies the kernel PML4 slots and keeps
+@@ -1130,6 +1135,19 @@
+ 	return rc;
+ }
+ 
++/* Debug-only reason for an import refusal that is not a rights decision.
++ * Same offset rule as view_denied(); want names unrecognized or offending
++ * entry bits (never a frame), have the entry's diagnostic flags. */
++static noinline int import_invalid(const struct fki_view_import *in, int rc,
++				   const char *reason, unsigned long pa, int level,
++				   int slot, unsigned long want, unsigned long have)
++{
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++		pr_info("fki: view rejected stage=import reason=%s off=%#lx level=%d slot=%d want=%#lx have=%#lx rc=%d\n",
++			reason, import_off(in, pa), level, slot, want, have, rc);
++	return rc;
++}
++
+ /* In a landed walk copies is NULL. Levels 1..4 mark source tables.
+  * Mark task data in the same PFN array, including all large-leaf PFNs.
+  * A table discovered later will therefore reject a prior data alias.
+@@ -1225,6 +1243,17 @@
+ 			e &= ~(XNU_PTE_SWLOCK | XNU_PTE_WIRED);
+ 			table[i] = e;
+ 		}
++		/* Monterey shared region (vm_shared_region_enter -> pmap_nest):
++		 * only a present table pointer in the user half of a task
++		 * pmap may carry the nesting tag. Everything below, including
++		 * ownership, rights, roles and range, applies unchanged to the
++		 * shared subtree. A tag anywhere else stays an unknown bit. */
++		if (in->kernel_sync && u && level == 3 && !leaf &&
++		    (e & (_PAGE_PRESENT | XNU_PDPTE_NESTED)) ==
++		    (_PAGE_PRESENT | XNU_PDPTE_NESTED)) {
++			e &= ~XNU_PDPTE_NESTED;
++			table[i] = e;
++		}
+ 		if (in->first_view) {
+ 			/* This snapshot came from writable staging. Admit only the
+ 			 * bits used by Monterey, including hardware A/D status. */
+@@ -1237,12 +1266,14 @@
+ 			if (u)
+ 				allowed |= _PAGE_USER;
+ 			if (e & ~allowed)
+-				return -EINVAL;
++				return import_invalid(in, -EINVAL, "entry-bits", pa, level, i,
++						      e & ~allowed, e & FKI_DIAG_BITS);
+ 		}
+ 
+ 		if (!(e & _PAGE_PRESENT)) {
+ 			if (e)
+-				return -EINVAL;
++				return import_invalid(in, -EINVAL, "absent-bits", pa, level, i,
++						      e & ~PTE_PFN_MASK, 0);
+ 			continue;
+ 		}
+ 		/* A lower-half tag cannot override a supervisor ancestor. */
+@@ -1251,11 +1282,13 @@
+ 					   e & FKI_DIAG_BITS, inherited);
+ 		if (level == 4 && ((e & _PAGE_PSE) ||
+ 				   (in->loan && i < PTRS_PER_PTE / 2 && !in->user_half)))
+-			return -EINVAL;
++			return import_invalid(in, -EINVAL, "root-entry", pa, level, i,
++					      e & _PAGE_PSE, e & FKI_DIAG_BITS);
+ 		if (leaf) {
+ 			size = level == 1 ? PAGE_SIZE : level == 2 ? PMD_SIZE : PUD_SIZE;
+ 			if (in->first_view && (pa & (size - 1)))
+-				return -EINVAL;
++				return import_invalid(in, -EINVAL, "leaf-align", pa, level, i,
++						      size - 1, e & FKI_DIAG_BITS);
+ 			if (level > 1)
+ 				pa &= ~(size - 1) & PTE_PFN_MASK;
+ 			if ((e & (u ? FKI_LEAF_BAD & ~_PAGE_USER : FKI_LEAF_BAD)) ||
+@@ -1304,7 +1337,11 @@
+ 		}
+ 		if ((e & ((u ? 0 : _PAGE_USER) | _PAGE_PWT | _PAGE_PCD)) || pa < in->table_pa ||
+ 		    pa - in->table_pa >= in->nr_pages * PAGE_SIZE)
+-			return -EINVAL;
++			return import_invalid(in, -EINVAL, pa < in->table_pa ||
++					      pa - in->table_pa >= in->nr_pages * PAGE_SIZE ?
++					      "table-range" : "table-flags", pa, level, i,
++					      e & ((u ? 0 : _PAGE_USER) | _PAGE_PWT | _PAGE_PCD),
++					      e & FKI_DIAG_BITS);
+ 		child = (pa - in->table_pa) >> PAGE_SHIFT;
+ 		/* The loader shares subtrees between its two known aliases.
+ 		 * IdlePML4 has independent kernel, physmap and doublemap tables.
+@@ -1315,14 +1352,17 @@
+ 					   "user-table-owner", import_off(in, pa), PAGE_SIZE,
+ 					   level, i, e & FKI_DIAG_BITS, 0);
+ 		if (child == in->root_index)
+-			return -EINVAL;
++			return import_invalid(in, -EINVAL, "table-root", pa, level, i, 0,
++					      e & FKI_DIAG_BITS);
+ 		if (levels[child]) {
+ 			if (!copies || levels[child] != level - 1)
+-				return -EINVAL;
++				return import_invalid(in, -EINVAL, "table-reuse", pa, level, i,
++						      level - 1, levels[child]);
+ 			copy = copies[child];
+ 		} else {
+ 			if (v->nr_tables >= FKI_VIEW_IMPORT_MAX)
+-				return -E2BIG;
++				return import_invalid(in, -E2BIG, "table-limit", pa, level, i,
++						      FKI_VIEW_IMPORT_MAX, v->nr_tables);
+ 			cond_resched();
+ 			levels[child] = level - 1;
+ 			copy = view_table_alloc(v);

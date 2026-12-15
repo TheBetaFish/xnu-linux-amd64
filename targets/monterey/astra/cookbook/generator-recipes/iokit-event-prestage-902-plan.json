@@ -1,0 +1,86 @@
+{
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "units": [
+    {
+      "index": 964,
+      "source": "iokit/Kernel/IOCommandGate.cpp",
+      "original_sha256": "e03da4850d313ed62add094a0710fb5d19eaf06b74045b9700b982377abf136f",
+      "patch": "--- /workspace/research/m1/xnu/iokit/Kernel/IOCommandGate.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/callback-storage-01/IOCommandGate.cpp\n@@ -72,10 +72,24 @@\n \n #endif /* IOKITSTATS */\n \n+// IOEventSource stores the typed gate callback without invoking the erased type.\n+#pragma clang diagnostic push\n+#pragma clang diagnostic ignored \"-Wcast-function-type-strict\"\n+#pragma clang diagnostic ignored \"-Wcast-function-type-mismatch\"\n+static inline IOEventSource::Action gateStoreAction(IOCommandGate::Action fn)\n+{\n+\treturn reinterpret_cast<IOEventSource::Action>(fn);\n+}\n+static inline IOCommandGate::Action gateLoadAction(IOEventSource::Action fn)\n+{\n+\treturn reinterpret_cast<IOCommandGate::Action>(fn);\n+}\n+#pragma clang diagnostic pop\n+\n bool\n IOCommandGate::init(OSObject *inOwner, Action inAction)\n {\n-\tbool res = super::init(inOwner, (IOEventSource::Action) inAction);\n+\tbool res = super::init(inOwner, gateStoreAction(inAction));\n \tif (res) {\n \t\tIOStatisticsInitializeCounter();\n \t}\n@@ -163,14 +177,14 @@\n IOCommandGate::runCommand(void *arg0, void *arg1,\n     void *arg2, void *arg3)\n {\n-\treturn runAction((Action) action, arg0, arg1, arg2, arg3);\n+\treturn runAction(gateLoadAction(action), arg0, arg1, arg2, arg3);\n }\n \n IOReturn\n IOCommandGate::attemptCommand(void *arg0, void *arg1,\n     void *arg2, void *arg3)\n {\n-\treturn attemptAction((Action) action, arg0, arg1, arg2, arg3);\n+\treturn attemptAction(gateLoadAction(action), arg0, arg1, arg2, arg3);\n }\n \n \n",
+      "patch_sha256": "b64e383afaee086de0e29549be5a19dbf8d89196d81d815f7ae94788de08e33c",
+      "expected_source_sha256": "e7c582e08decebf11f6bca3b29f62d1d2cc7f75b2eb2120d3336f2ae2629eee7"
+    },
+    {
+      "index": 970,
+      "source": "iokit/Kernel/IOTimerEventSource.cpp",
+      "original_sha256": "97ddf1e91351f4e034250412c81e8e6541c95a64435ef28a2529c316492b1141",
+      "patch": "--- /workspace/research/m1/xnu/iokit/Kernel/IOTimerEventSource.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/startup-timer-01/IOTimerEventSource/IOTimerEventSource.cpp\n@@ -101,6 +101,20 @@\n // the timeout interval expires.\n //\n \n+// Store a typed callback in IOEventSource's erased slot; restore before calling.\n+#pragma clang diagnostic push\n+#pragma clang diagnostic ignored \"-Wcast-function-type-strict\"\n+#pragma clang diagnostic ignored \"-Wcast-function-type-mismatch\"\n+static inline IOEventSource::Action timerStoreAction(IOTimerEventSource::Action fn)\n+{\n+\treturn reinterpret_cast<IOEventSource::Action>(fn);\n+}\n+static inline IOTimerEventSource::Action timerLoadAction(IOEventSource::Action fn)\n+{\n+\treturn reinterpret_cast<IOTimerEventSource::Action>(fn);\n+}\n+#pragma clang diagnostic pop\n+\n __inline__ void\n IOTimerEventSource::invokeAction(IOEventSource::Action _action, IOTimerEventSource * ts,\n     OSObject * _owner, IOWorkLoop * _workLoop)\n@@ -123,7 +137,7 @@\n \tif (kActionBlock & flags) {\n \t\t((IOTimerEventSource::ActionBlock) actionBlock)(ts);\n \t} else {\n-\t\t((IOTimerEventSource::Action)_action)(_owner, ts);\n+\t\ttimerLoadAction(_action)(_owner, ts);\n \t}\n \n #if CONFIG_DTRACE\n@@ -306,7 +320,7 @@\n bool\n IOTimerEventSource::init(OSObject *inOwner, Action inAction)\n {\n-\tif (!super::init(inOwner, (IOEventSource::Action) inAction)) {\n+\tif (!super::init(inOwner, timerStoreAction(inAction))) {\n \t\treturn false;\n \t}\n \n",
+      "patch_sha256": "92859226baa2a0db7c40cb5f78d6b682df71d12b51803ec9e97a24379ca48c85",
+      "expected_source_sha256": "447c3d0c762700e2fdab309d0125c255066643ace5cb5bbc40ce3d968805e968"
+    },
+    {
+      "index": 971,
+      "source": "iokit/Kernel/IOFilterInterruptEventSource.cpp",
+      "original_sha256": "bc609e351ffe83cdf6229014fde5c15c7a0e0096b9d96f5c3787e2f218b5498b",
+      "patch": "--- /workspace/research/m1/xnu/iokit/Kernel/IOFilterInterruptEventSource.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/startup-timer-01/IOFilterInterruptEventSource/IOFilterInterruptEventSource.cpp\n@@ -130,6 +130,16 @@\n }\n \n \n+// Legacy init takes a Filter token; block invocation uses the tagged block member.\n+#pragma clang diagnostic push\n+#pragma clang diagnostic ignored \"-Wcast-function-type-strict\"\n+#pragma clang diagnostic ignored \"-Wcast-function-type-mismatch\"\n+static inline IOFilterInterruptEventSource::Filter filterBlockStorage(IOFilterInterruptEventSource::FilterBlock block)\n+{\n+\treturn (IOFilterInterruptEventSource::Filter) block;\n+}\n+#pragma clang diagnostic pop\n+\n OSSharedPtr<IOFilterInterruptEventSource>\n IOFilterInterruptEventSource\n ::filterInterruptEventSource(OSObject *inOwner,\n@@ -139,6 +149,9 @@\n     FilterBlock inFilterAction)\n {\n \tOSSharedPtr<IOFilterInterruptEventSource> me = OSMakeShared<IOFilterInterruptEventSource>();\n+\tif (!me) {\n+\t\treturn nullptr;\n+\t}\n \n \tFilterBlock filter = Block_copy(inFilterAction);\n \tif (!filter) {\n@@ -146,7 +159,7 @@\n \t}\n \n \tif (me\n-\t    && !me->init(inOwner, (Action) NULL, (Filter) filter, inProvider, inIntIndex)) {\n+\t    && !me->init(inOwner, (Action) NULL, filterBlockStorage(filter), inProvider, inIntIndex)) {\n \t\tBlock_release(filter);\n \t\treturn nullptr;\n \t}\n",
+      "patch_sha256": "352c2ac1fec840e6dfaef29ba9c4d5e042be90f604e9a9a991ad795f94a9b483",
+      "expected_source_sha256": "5618c5968fc13dab0073ffd1e7526bd12c461f9e118bf317624d2235fdb6d84b"
+    },
+    {
+      "index": 974,
+      "source": "iokit/Kernel/IOInterruptEventSource.cpp",
+      "original_sha256": "4aafeccb9f0e84949e0488d933fe2ddefd08e095123ef42cfea357e9095395c3",
+      "patch": "--- /workspace/research/m1/xnu/iokit/Kernel/IOInterruptEventSource.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/interrupt-power-01/IOInterruptEventSource/IOInterruptEventSource.cpp\n@@ -76,6 +76,20 @@\n OSMetaClassDefineReservedUnused(IOInterruptEventSource, 6);\n OSMetaClassDefineReservedUnused(IOInterruptEventSource, 7);\n \n+// Store a typed callback in IOEventSource's erased slot; restore before calling.\n+#pragma clang diagnostic push\n+#pragma clang diagnostic ignored \"-Wcast-function-type-strict\"\n+#pragma clang diagnostic ignored \"-Wcast-function-type-mismatch\"\n+static inline IOEventSource::Action interruptStoreAction(IOInterruptEventSource::Action fn)\n+{\n+\treturn reinterpret_cast<IOEventSource::Action>(fn);\n+}\n+static inline IOInterruptEventSource::Action interruptLoadAction(IOEventSource::Action fn)\n+{\n+\treturn reinterpret_cast<IOInterruptEventSource::Action>(fn);\n+}\n+#pragma clang diagnostic pop\n+\n bool\n IOInterruptEventSource::init(OSObject *inOwner,\n     Action inAction,\n@@ -84,7 +98,7 @@\n {\n \tbool res = true;\n \n-\tif (!super::init(inOwner, (IOEventSourceAction) inAction)) {\n+\tif (!super::init(inOwner, interruptStoreAction(inAction))) {\n \t\treturn false;\n \t}\n \n@@ -139,11 +153,13 @@\n \n \tautoDisable = (intType == kIOInterruptTypeLevel);\n \tif (autoDisable) {\n-\t\tintHandler = OSMemberFunctionCast(IOInterruptAction,\n-\t\t    this, &IOInterruptEventSource::disableInterruptOccurred);\n+\t\tintHandler = [](OSObject *target, void *ref, IOService *nub, int source) {\n+\t\t\tstatic_cast<IOInterruptEventSource *>(target)->disableInterruptOccurred(ref, nub, source);\n+\t\t};\n \t} else {\n-\t\tintHandler = OSMemberFunctionCast(IOInterruptAction,\n-\t\t    this, &IOInterruptEventSource::normalInterruptOccurred);\n+\t\tintHandler = [](OSObject *target, void *ref, IOService *nub, int source) {\n+\t\t\tstatic_cast<IOInterruptEventSource *>(target)->normalInterruptOccurred(ref, nub, source);\n+\t\t};\n \t}\n \n \tret = provider->registerInterrupt(inIntIndex, this, intHandler);\n@@ -353,7 +369,7 @@\n \t\tif (kActionBlock & flags) {\n \t\t\t(intActionBlock)(this, numInts);\n \t\t} else {\n-\t\t\t((IOInterruptEventAction)intAction)(owner, this, numInts);\n+\t\t\tinterruptLoadAction(intAction)(owner, this, numInts);\n \t\t}\n \n \t\tif (reserved->statistics) {\n@@ -405,7 +421,7 @@\n \t\tif (kActionBlock & flags) {\n \t\t\t(intActionBlock)(this, numInts);\n \t\t} else {\n-\t\t\t((IOInterruptEventAction)intAction)(owner, this, numInts);\n+\t\t\tinterruptLoadAction(intAction)(owner, this, numInts);\n \t\t}\n \n \t\tif (reserved->statistics) {\n",
+      "patch_sha256": "a19ec22793316f78b75440ffdce720b16738e761791a3a351a8db680703539e3",
+      "expected_source_sha256": "6a3fd38750991aa285f3d171565ac7268687b8c2628e2725ae94836fd0f69cc4"
+    },
+    {
+      "index": 975,
+      "source": "iokit/Kernel/IOPMPowerStateQueue.cpp",
+      "original_sha256": "fbc3a24fe2c023674b76674cb8ad96f594a5e5beef88d7b7fea43e495625cb20",
+      "patch": "--- /workspace/research/m1/xnu/iokit/Kernel/IOPMPowerStateQueue.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/interrupt-power-01/IOPMPowerStateQueue/IOPMPowerStateQueue.cpp\n@@ -27,6 +27,16 @@\n  */\n \n #include \"IOPMPowerStateQueue.h\"\n+// Store a typed callback in IOEventSource's erased slot; restore before calling.\n+#pragma clang diagnostic push\n+#pragma clang diagnostic ignored \"-Wcast-function-type-strict\"\n+#pragma clang diagnostic ignored \"-Wcast-function-type-mismatch\"\n+static inline IOPMPowerStateQueueAction powerQueueLoadAction(IOEventSource::Action fn)\n+{\n+\treturn reinterpret_cast<IOPMPowerStateQueueAction>(fn);\n+}\n+#pragma clang diagnostic pop\n+\n \n #define super IOEventSource\n OSDefineMetaClassAndStructors( IOPMPowerStateQueue, IOEventSource )\n@@ -86,7 +96,7 @@\n bool\n IOPMPowerStateQueue::checkForWork( void )\n {\n-\tIOPMPowerStateQueueAction queueAction = (IOPMPowerStateQueueAction) action;\n+\tIOPMPowerStateQueueAction queueAction = powerQueueLoadAction(action);\n \tPowerEventEntry * entry;\n \n \tIOLockLock(queueLock);\n",
+      "patch_sha256": "315dd071d8ef2631d8407fab964179657be571fc4d49c72f59206c953c5f3dec",
+      "expected_source_sha256": "a51613795e26231f8a9e1482b612706279d2f0d365960de036eebf4eb9e9ec6c"
+    },
+    {
+      "index": 977,
+      "source": "iokit/Kernel/IOWorkLoop.cpp",
+      "original_sha256": "10f6d04e18a5fb60fda7782b13c5b551d7e27bb191e798ad1011429c0ef66bc3",
+      "patch": "--- /workspace/research/m1/xnu/iokit/Kernel/IOWorkLoop.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/continuation-01/IOWorkLoop/IOWorkLoop.cpp\n@@ -155,10 +155,9 @@\n \tif (controlG == NULL) {\n \t\tcontrolG = IOCommandGate::commandGate(\n \t\t\tthis,\n-\t\t\tOSMemberFunctionCast(\n-\t\t\t\tIOCommandGate::Action,\n-\t\t\t\tthis,\n-\t\t\t\t&IOWorkLoop::_maintRequest));\n+\t\t\t[](OSObject *target, void *a, void *b, void *c, void *d) -> IOReturn {\n+\t\t\t\treturn static_cast<IOWorkLoop *>(target)->_maintRequest(a, b, c, d);\n+\t\t\t});\n \n \t\tif (!controlG) {\n \t\t\treturn false;\n@@ -173,10 +172,9 @@\n \t}\n \n \tif (workThread == NULL) {\n-\t\tthread_continue_t cptr = OSMemberFunctionCast(\n-\t\t\tthread_continue_t,\n-\t\t\tthis,\n-\t\t\t&IOWorkLoop::threadMain);\n+\t\tthread_continue_t cptr = [](void *parameter, wait_result_t) {\n+\t\t\tstatic_cast<IOWorkLoop *>(parameter)->threadMain();\n+\t\t};\n \t\tif (KERN_SUCCESS != kernel_thread_start(cptr, this, &workThread)) {\n \t\t\treturn false;\n \t\t}\n@@ -441,8 +439,9 @@\n \t\t\tIOSimpleLockUnlockEnableInterrupt(workToDoLock, is);\n \t\t\tthread_continue_t cptr = NULL;\n \t\t\tif (!reserved || !(kPreciousStack & reserved->options)) {\n-\t\t\t\tcptr = OSMemberFunctionCast(\n-\t\t\t\t\tthread_continue_t, this, &IOWorkLoop::threadMain);\n+\t\t\t\tcptr = [](void *parameter, wait_result_t) {\n+\t\t\t\t\tstatic_cast<IOWorkLoop *>(parameter)->threadMain();\n+\t\t\t\t};\n \t\t\t}\n \t\t\tthread_block_parameter(cptr, this);\n \t\t\tgoto restartThread;\n@@ -710,8 +709,13 @@\n \t\tvoid *  ptr1;\n \t\tvoid *  ptr2;\n \n+\t\t// Compare resolved code addresses only; never invoke the erased member type.\n+#pragma clang diagnostic push\n+#pragma clang diagnostic ignored \"-Wcast-function-type-strict\"\n+#pragma clang diagnostic ignored \"-Wcast-function-type-mismatch\"\n \t\tptr1 = OSMemberFunctionCast(void*, inEventSource, &IOEventSource::checkForWork);\n \t\tptr2 = OSMemberFunctionCast(void*, controlG, &IOEventSource::checkForWork);\n+#pragma clang diagnostic pop\n \n \t\tif (ptr1 == ptr2) {\n \t\t\tresult = false;\n@@ -729,9 +733,9 @@\n \tif (time > reserved->lockInterval) {\n \t\tabsolutetime_to_nanoseconds(time, &time);\n \t\tif (kTimeLockPanics & reserved->options) {\n-\t\t\tpanic(\"IOWorkLoop %p lock time %qd us\", this, time / 1000ULL);\n+\t\t\tpanic(\"IOWorkLoop %p lock time %qu us\", this, time / 1000ULL);\n \t\t} else {\n-\t\t\tOSReportWithBacktrace(\"IOWorkLoop %p lock time %qd us\", this, time / 1000ULL);\n+\t\t\tOSReportWithBacktrace(\"IOWorkLoop %p lock time %qu us\", this, time / 1000ULL);\n \t\t}\n \t}\n }\n",
+      "patch_sha256": "78f57411f50860a38da5113450fdcf1ca0db9dffdd25e6acf7a466ae0c67d2d4",
+      "expected_source_sha256": "a221b5baaa66c65281cfe300de3705767d2c256314f6147564ea6f22168d172f"
+    }
+  ],
+  "headers": [
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/iokit/IOKit/IOTimerEventSource.h",
+      "source": "iokit/IOKit/IOTimerEventSource.h",
+      "sha256": "a84f2b9683eed968eba158de88bb9d33f7278cd781121717cb59bdbfd46944f4"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/libkern/libkern/Block_private.h",
+      "source": "libkern/libkern/Block_private.h",
+      "sha256": "ecedee97443ac7b03fe5dd7d8868ad64175a63283194f38af6e0a748573daf56"
+    },
+    {
+      "historical_path": "research/m1/xnu/EXTERNAL_HEADERS/AvailabilityMacros.h",
+      "source": "EXTERNAL_HEADERS/AvailabilityMacros.h",
+      "sha256": "d8ae97d21cb3e8a0f1f83675f4d0fe58a15fb4ef9afadfd73a96ee32e4bfd882"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/iokit/IOKit/IOFilterInterruptEventSource.h",
+      "source": "iokit/IOKit/IOFilterInterruptEventSource.h",
+      "sha256": "08d6d62f2dcbade3ac40ccfae2e97c8a2c3f5212756881a1ae8824127c4e3020"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/iokit/IOKit/IOInterruptEventSource.h",
+      "source": "iokit/IOKit/IOInterruptEventSource.h",
+      "sha256": "4d93f783c6693b3b9505edc9e3762a6a367d9836d3b16fb4a0c15ef46951a6c2"
+    },
+    {
+      "historical_path": "research/m1/xnu/iokit/Kernel/IOPMPowerStateQueue.h",
+      "source": "iokit/Kernel/IOPMPowerStateQueue.h",
+      "sha256": "2c7ace9074e918779eb5c6396db1e17aff6ff9bc9515d9e1863f409b99407e5d"
+    }
+  ],
+  "scope": "Six historical IOKit callback, event and continuation source identities; original pinned headers; no compile, runtime or license qualification."
+}

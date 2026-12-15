@@ -20,6 +20,10 @@ python3 WORKING_FOLDER/recovery/check.py
 
 The checker reads local JSON and hashes the inventory when an object directory is provided. It does not download, build, admit or delete anything. A missing object is reported as missing, not recovered from its checksum.
 
+## Astra source recovery
+
+For the newer R112 source snapshot, enter `targets/monterey/astra` and read [NEXT.md](../targets/monterey/astra/NEXT.md). Use [HISTORY.md](../targets/monterey/astra/HISTORY.md) for the kernel and Linux source stages and [STAGES.md](../targets/monterey/astra/STAGES.md) for the actual offline clone check. Do not assume that a fresh clone can reproduce every private owner runtime output. Preserve the unqualified inputs and all protection gates. The older public checkpoint recovery below remains useful for its recorded scope.
+
 ## The factual minimum
 
 | Item | Location or status |

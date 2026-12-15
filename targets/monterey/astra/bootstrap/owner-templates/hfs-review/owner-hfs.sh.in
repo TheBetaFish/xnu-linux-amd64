@@ -1,0 +1,52 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# R112 slot 1065, derived from the SIDT owner script. Miko builds on owner host.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+work=$(dirname -- "$here")
+root=@PROJECT_ROOT@
+[[ $(hostname -s) == @OWNER_HOST@ && $(id -un) == @OWNER_USER@ ]] || { echo "owner host, user owner host only"; exit 2; }
+[[ $# == 1 && ( $1 == --check || $1 == --kernel ) ]] || { echo "usage: $0 --check|--kernel"; exit 2; }
+[[ $here == "$root/FUSION-NOVA/testing/astra-recovery-20261215/hfs-review" ]] || exit 2
+for t in bwrap python3 clang git sha256sum flock llvm-nm llvm-objdump nm make gcc; do
+    command -v "$t" >/dev/null || { echo "missing tool: $t"; exit 1; }
+done
+exec 9<"$root/.xnulinux-storage.lock"
+flock -n 9 || { echo "Workspace busy"; exit 1; }
+(cd "$here" && sha256sum --strict --quiet -c SHA256SUMS)
+[[ ! -e $here/components && ! -L $here/components ]] || [[ $1 == --check ]] ||
+    { echo "hfs-review/components exists: review or move that attempt first"; exit 1; }
+
+# Read-only view of /, project root writable at /workspace, private /tmp.
+view=(bwrap --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --unshare-cgroup-try)
+for entry in /*; do
+    name=${entry#/}
+    case $name in proc|dev|sys|tmp|workspace|lost+found) continue ;; esac
+    if [[ -L $entry ]]; then view+=(--symlink "$(readlink -- "$entry")" "/$name")
+    elif [[ -d $entry ]]; then view+=(--ro-bind "$entry" "/$name"); fi
+done
+view+=(--proc /proc --dev /dev --tmpfs /tmp --bind "$root" /workspace --setenv TMPDIR /tmp)
+inside() { local dir=$1; shift; "${view[@]}" --chdir "$dir" "$@"; }
+ws=/workspace/FUSION-NOVA/testing/astra-recovery-20261215
+inside "$ws" /usr/bin/test -f "$ws/hfs-review/xnu/hfs_catalog.c" || { echo "bubblewrap view failed"; exit 1; }
+
+inside "$ws" python3 -IB -c 'import runpy; runpy.run_path("hfs-review/recipes/r112_guard.py")["require_lock"]()'
+echo "== verify.py: slot 1065 HFS+ and checked copy sizes"
+inside "$ws" python3 -IB hfs-review/verify.py
+if [[ $1 == --check ]]; then
+    echo "HFS 1065 CHECK PASSED (no relink, no outputs)"
+    exit 0
+fi
+
+kext=/workspace/FUSION-NOVA/inputs/astra-r94-parity-20261212/fusion-kext
+mkdir -m 700 "$here/components"
+echo "== relink: 2167cdf5 + slot 1065"
+inside "$kext" python3 -IB "$ws/hfs-review/recipes/r112-xnu-link.py" 2>&1 | tee "$here/components/owner-relink.log"
+echo "== binding: gates, vector header, loader xnu.o"
+inside "$kext" python3 -IB "$ws/hfs-review/recipes/r112-binding.py" 2>&1 | tee "$here/components/owner-binding.log"
+(cd "$here/components" && sha256sum r112-kernel-x86_64.unstripped r112-xnu.o r112-xnu_owned_input.h \
+    r112-xnu_vector_input.h r112-bsp_identity.h r112-link-verify.json r112-binding.json > HFS-1065.sha256)
+cat "$here/components/HFS-1065.sha256"
+echo "HFS 1065 KERNEL AND LOADER BOUND (not loaded, not packed). Next: GPT review, then the module pair."

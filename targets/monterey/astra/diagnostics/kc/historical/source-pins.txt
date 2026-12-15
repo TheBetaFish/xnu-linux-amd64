@@ -1,0 +1,14 @@
+c23cbd7f9216d0faba4539bf633ae7fcb5e4710fae7cf4cd4a0d593974a0ca22  ../upstream/port/tools/x86/kcbuild.py
+6b499476028198e155f6ab6263d9bd5c628807a7258f28289a51f1e48dddfd2d  ../upstream/port/tools/x86/kcpageable.py
+8bf70c2dd6da1870f9a3e475743d67fbc3f6034da4851158516d1147db8c049e  ../upstream/port/tools/x86/build-g83.sh
+a9de2a3babbe1200f0a78c3d70597b4218ff5a9da21cb7f0d79c137da4ba7d61  ../upstream/port/tools/x86/vmtest/build-g83.sh
+ffad7f478cc1d1f69fe4a21ec7c1224998ae8120cd8225a52f55bd03eb08a2e5  ../upstream/port/tools/x86/userland/mkroot-recovery.sh
+5d7cc625f580a0eadcbfb5226189b60d6a9a711c49bc1e7d3d1762a4b6015dad  ../upstream/port/xnu-ko/xnu_main.c
+315ef42ce60eabecf5ab4adde6c7babb354d9f48971e0b541b2fb5f53edb5448  ../../bsp-runtime/build/loader-z649jfik/view/xnu-ko/xnu_payload.c
+03f2112f9e4f3c48279f835e61994ddaf4055f19eadbd90eb9df7f09d39af8f8  ../../bsp-runtime/build/loader-z649jfik/view/xnu-ko/xnu_boot.c
+53939be7a9e5c301bffcfc8c69f9e84482800c07567f1baa2c2a5284bff1cdb8  ../../bsp-runtime/build/loader-z649jfik/view/xnu-ko/xnu_loader.c
+8864519a5b1c9ea92b15c154a44eede34d394762210d6b0f64943fa0210dea96  ../../bsp-exec/xnu/osfmk/i386/i386_init.c
+b2854384b68854f760b9ceecffbfd13275d1520ea3986f14a569ec910b2043de  /workspace/xnufusion-linux-build/fki-common56-kbuild/gpt-monterey-shared-build-20261210/source/libkern/c++/OSKext.cpp
+6ba4758b1bcabb811d246cf23bb3acbe240268ba097b3934aa68a2c689297609  /workspace/xnulinux/xnu-ko/macho.c
+cf4043170b841a630444fdbcad9168c30ad99272d5d4d84de93f32f435b41227  ../abi/R95.json
+9a8ce84fb97fbe7a5185e4ba3272093e621db0f550a4a1caff4101ab8125bb70  ../abi/recovery.json

@@ -1,0 +1,61 @@
+# R112 production Kconfig fragment (PROPOSAL, NOT APPLIED).
+# Claude (Anthropic) candidate, 2026-12-14. Source of truth for the values
+# below: build.Visv5leu/owner-bsp-build.config.after (e9d690b7...), the
+# config that produced the R112 development image. Every option listed is
+# =y there and is development diagnostics only.
+#
+# Not applied in this candidate because:
+#  - The owner build reuses the persistent Kbuild output incrementally and
+#    `cmp /receipts/Visv5leu.config out/.config` requires an unchanged .config.
+#    Changing it forces a near-full rebuild, which MASTER-06 section 7 places
+#    on the designated build host.
+#  - There is no production userspace yet (production root, init, console
+#    service, shell); the R112 stage refuses PROFILE != development.
+#  - Removing lockdep/PROVE_* changes timing; the R112 boot must first be
+#    compared against R112 with only the 60 s wait removals changing.
+#
+# Apply with scripts/kconfig/merge_config.sh -m on top of the Visv5leu config,
+# then `make olddefconfig`, on the designated build host, in a separate owner build. Re-run the
+# FKI component regressions afterwards: lockdep currently catches FKI
+# interval/grant ordering mistakes, so the first production build must keep
+# a development twin built from the same tree.
+
+# Lock correctness proving (largest runtime and size cost)
+# CONFIG_PROVE_LOCKING is not set
+# CONFIG_PROVE_RAW_LOCK_NESTING is not set
+# CONFIG_PROVE_RCU is not set
+# CONFIG_LOCKDEP is not set
+# CONFIG_DEBUG_LOCK_ALLOC is not set
+# CONFIG_TRACE_IRQFLAGS is not set
+
+# Lock primitive debugging
+# CONFIG_DEBUG_SPINLOCK is not set
+# CONFIG_DEBUG_MUTEXES is not set
+# CONFIG_DEBUG_RT_MUTEXES is not set
+# CONFIG_DEBUG_RWSEMS is not set
+# CONFIG_DEBUG_WW_MUTEX_SLOWPATH is not set
+# CONFIG_DEBUG_ATOMIC_SLEEP is not set
+
+# Boot-path debugging and noisy subsystems
+# (CONFIG_DEBUG_ENTRY stays as in the parent: it carries Linux's functional
+#  entry checks. The FKI diagnostics it gates today move to the project
+#  condition XNUFUSION_DEVELOPMENT; see config/INVENTORY.md.)
+# CONFIG_DEBUG_BOOT_PARAMS is not set
+# CONFIG_DEBUG_STACK_USAGE is not set
+# CONFIG_DEBUG_DEVRES is not set
+# CONFIG_ACPI_DEBUG is not set
+# CONFIG_PNP_DEBUG_MESSAGES is not set
+
+# Not forced here: symbols that olddefconfig derives (PROVE_RAW_LOCK_NESTING,
+# TRACE_IRQFLAGS and friends follow their parents). Review the resolved
+# .config, not this list, before accepting a production build. The owner
+# build recipe's expected strings (uret-owner-build.sh 104-164, 200-202:
+# "failed worker stage=", "fki: page rejected seq=", "fki: view rejected
+# stage=", "first failure epoch=", "XNU debugger state") are development
+# expectations and must come from the profile, not stay literal.
+#
+# Kept deliberately:
+#  CONFIG_DEBUG_WX=y        one boot-time W^X scan; it guards the FKI exec
+#                           mappings and costs milliseconds.
+#  CONFIG_PANIC_TIMEOUT=0   production should reboot (e.g. 10) only once a
+#                           crash-report path exists; decide with the owner.

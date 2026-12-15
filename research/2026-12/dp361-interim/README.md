@@ -1,5 +1,8 @@
 # DP361: The road to a desktop
 
+[December 15 source snapshot and original Monterey launchd](reports/2026-12-15-astra-source-and-recovery.md) records the latest Recovery boot evidence and open FKI failure. The historical results below are retained.
+
+
 December 5, 2026. Interim report following DP356 (CP1355), covering CP1356-1359 and open DP361. No new release or technical review closure.
 
 DP361 is our kernel baseline for the hosted desktop; QEMU provides isolated kernel and userspace diagnostics. The integrated 1,114-object build produces the same kernel on two independent development hosts. Standard GNU GRUB reaches the project-owned PID 1 on Intel Broadwell-v2 and AMD EPYC-Milan-v1 under single-vCPU QEMU TCG. The original console captures show XNUL_PID1_624_PASS, HFS root mount and SMEP/SMAP enabled. We now test original Darwin userspace components incrementally on this kernel, changing it only when a demonstrated functional need warrants a reproducible test. This is not bare-metal or desktop qualification.

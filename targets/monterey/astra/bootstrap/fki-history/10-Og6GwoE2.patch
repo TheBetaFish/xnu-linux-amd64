@@ -1,0 +1,182 @@
+--- a/linux-overlay/arch/x86/include/asm/fki_switch.h
++++ b/linux-overlay/arch/x86/include/asm/fki_switch.h
+@@ -6,7 +6,7 @@
+  * Ownership contract (see Documentation in the candidate, ARCH-ENTRY.md):
+  *  - Linux keeps its TSS loaded (TR is never reloaded) and owns every
+  *    descriptor table that is loaded while the foreign code runs: a foreign
+- *    IDT, a foreign GDT and a transition GDT, all built by Linux in one
++ *    IDT, a foreign GDT, optional LDT and transition GDT, built by Linux in one
+  *    Linux-allocated block. A separate Linux-root-only IDT covers the
+  *    IST handoff. CR0.WP and CR4 are never written.
+  *  - Every foreign IDT gate uses an IST stack inside that block, so the
+@@ -104,6 +104,8 @@
+ #define FKI_A_HANDOFF_IDT	0x1b8
+ #define FKI_A_INJECT_RIP	0x1c8	/* injected IRQ: foreign vector entry */
+ #define FKI_A_INJECT_RSP	0x1d0	/* its prepared frame, or 0 */
++#define FKI_A_LINUX_LDTR	0x1d8
++#define FKI_A_FOREIGN_LDTR	0x1da
+ #define FKI_A_REGS		0x200
+ 
+ /* struct fki_regs offsets: the exit stubs push this layout. */
+@@ -169,7 +171,9 @@
+ 	struct fki_dt handoff_idt;
+ 	u64 inject_rip;			/* set by the worker, checked in the view */
+ 	u64 inject_rsp;			/* set only by fki_interval_run before commit */
+-	u8 pad[FKI_A_REGS - FKI_A_INJECT_RSP - sizeof(u64)];
++	/* Survive the data selector resets on both sides of a user slice. */
++	u16 linux_ldtr, foreign_ldtr;
++	u8 pad[FKI_A_REGS - FKI_A_FOREIGN_LDTR - sizeof(u16)];
+ 	struct fki_regs regs;		/* foreign state, loaded on entry, saved on exit */
+ 	/* C-only fields follow the asm-visible part. */
+ #if defined(CONFIG_X86_FKI_XROOT_SELFTEST) || defined(CONFIG_X86_FKI_ENTRY_SELFTEST)
+@@ -236,6 +240,9 @@
+ struct fki_foreign_layout {
+ 	u64 gdt[16];		/* entry 1 (0x08) must be 64-bit DPL0 code */
+ 	unsigned int nr_gdt;
++	/* Optional fixed system LDT. Its descriptor follows the code/data slots. */
++	unsigned int nr_ldt;
++	const u64 *ldt;
+ };
+ 
+ /* Block lifetime, on the owner kthread. */
+--- a/linux-overlay/arch/x86/kernel/fki_cpu.c
++++ b/linux-overlay/arch/x86/kernel/fki_cpu.c
+@@ -81,6 +81,8 @@
+ CHECK_OFF(handoff_idt, FKI_A_HANDOFF_IDT);
+ CHECK_OFF(inject_rip, FKI_A_INJECT_RIP);
+ CHECK_OFF(inject_rsp, FKI_A_INJECT_RSP);
++CHECK_OFF(linux_ldtr, FKI_A_LINUX_LDTR);
++CHECK_OFF(foreign_ldtr, FKI_A_FOREIGN_LDTR);
+ CHECK_OFF(regs, FKI_A_REGS);
+ static_assert(sizeof(struct fki_regs) == FKI_R_SIZE);
+ static_assert(offsetof(struct fki_regs, vector) == FKI_R_VECTOR);
+@@ -120,12 +122,19 @@
+ 	struct fki_cpu *c;
+ 	struct page *page;
+ 	u64 *gdt;
+-	unsigned int v, i;
++	unsigned int v, i, slots;
+ 
+ 	if (!layout || layout->nr_gdt <= cs_index ||
+ 	    layout->nr_gdt > ARRAY_SIZE(layout->gdt) ||
+ 	    !code64_dpl0(layout->gdt[cs_index] | (1ULL << 40)))
+ 		return NULL;
++	slots = layout->nr_gdt;
++	if (layout->nr_ldt) {
++		if (!layout->ldt || slots + 2 > ARRAY_SIZE(layout->gdt) ||
++		    layout->nr_ldt > (FKI_TGDT_OFFSET - sizeof(layout->gdt)) / sizeof(u64))
++			return NULL;
++		slots += 2;
++	}
+ 	page = alloc_pages_node(cpu_to_node(cpu), GFP_KERNEL | __GFP_ZERO, FKI_BLOCK_ORDER);
+ 	if (!page)
+ 		return NULL;
+@@ -145,7 +154,18 @@
+ 	gdt = block_page(c, FKI_PG_GDT);
+ 	for (i = 0; i < layout->nr_gdt; i++)
+ 		gdt[i] = layout->gdt[i] ? layout->gdt[i] | (1ULL << 40) : 0;
+-	set_dt(&c->foreign_gdt, gdt, layout->nr_gdt * 8);
++	/* Keep the LDT on the same RO/NX page, outside both GDT limits.
++	 * Only code/data entries have an accessed bit. Build the 16-byte
++	 * system descriptor separately, with the actual per-CPU address. */
++	if (layout->nr_ldt) {
++		u64 *ldt = gdt + ARRAY_SIZE(layout->gdt);
++
++		for (i = 0; i < layout->nr_ldt; i++)
++			ldt[i] = layout->ldt[i] ? layout->ldt[i] | BIT_ULL(40) : 0;
++		set_tssldt_descriptor(gdt + layout->nr_gdt, (unsigned long)ldt,
++				      DESC_LDT, layout->nr_ldt * sizeof(*ldt) - 1);
++	}
++	set_dt(&c->foreign_gdt, gdt, slots * sizeof(*gdt));
+ 
+ 	/* Transition GDT: Linux's, with 0x08 also 64-bit kernel code. */
+ 	tgdt = block_page(c, FKI_PG_GDT) + FKI_TGDT_OFFSET;
+--- a/linux-overlay/arch/x86/kernel/fki_switch_64.S
++++ b/linux-overlay/arch/x86/kernel/fki_switch_64.S
+@@ -11,10 +11,10 @@
+  *
+  *   enter: save Linux state -> entry stack -> transition GDT -> handoff IDT
+  *          -> repoint IST slots -> foreign IDT -> arm recall -> CS 0x08 -> foreign
+- *          CR3 -> foreign GDT -> foreign selectors and bases -> IRETQ
++ *          CR3 -> foreign GDT -> foreign LDTR -> foreign selectors and bases -> IRETQ
+  *   exit:  any foreign IDT gate (IST stack in the block) -> save foreign
+  *          state -> transition GDT -> Linux CR3 -> CS 0x10 -> Linux
+- *          selectors and bases -> handoff IDT -> Linux IST slots -> Linux IDT/GDT
++ *          handoff IDT -> Linux GDT/LDTR -> selectors and bases -> Linux IST slots -> Linux IDT
+  *          -> kthread stack -> return to the C caller
+  *
+  * An NMI or #MC whose interrupted RIP lies in this text is held in the
+@@ -92,6 +92,7 @@
+ 	movq	%cr3, %rax
+ 	movq	%rax, FKI_A_LINUX_CR3(%rbx)
+ 	sgdt	FKI_A_LINUX_GDT(%rbx)
++	sldt	FKI_A_LINUX_LDTR(%rbx)
+ 	sidt	FKI_A_LINUX_IDT(%rbx)
+ 	movw	%ds, FKI_A_LINUX_SEL+0(%rbx)
+ 	movw	%es, FKI_A_LINUX_SEL+2(%rbx)
+@@ -155,6 +156,8 @@
+ 	movq	FKI_A_FOREIGN_CR2(%rbx), %rax
+ 	movq	%rax, %cr2
+ 	lgdt	FKI_A_FOREIGN_GDT(%rbx)
++	/* Initially null. Restore before any selector that could use the LDT. */
++	lldt	FKI_A_FOREIGN_LDTR(%rbx)
+ 	movw	FKI_A_FOREIGN_SEL+0(%rbx), %ds
+ 	movw	FKI_A_FOREIGN_SEL+2(%rbx), %es
+ 	movw	FKI_A_FOREIGN_SEL+4(%rbx), %fs
+@@ -212,6 +215,12 @@
+ .Lfki_linux_cs:
+ 	UNWIND_HINT_UNDEFINED
+ 	ANNOTATE_NOENDBR
++	/* Linux CS and CR3 are live. Switch the gates to CS 0x10 before
++	 * dropping 0x08. Restore LDTR from the real Linux GDT even on
++	 * abandoned entry, before reloading any Linux data selector. */
++	lidt	FKI_A_HANDOFF_IDT(%rbx)
++	lgdt	FKI_A_LINUX_GDT(%rbx)
++	lldt	FKI_A_LINUX_LDTR(%rbx)
+ 	movw	FKI_A_LINUX_SEL+0(%rbx), %ds
+ 	movw	FKI_A_LINUX_SEL+2(%rbx), %es
+ 	movw	FKI_A_LINUX_SEL+4(%rbx), %fs
+@@ -222,10 +231,8 @@
+ 	WRMSR_FROM MSR_TSC_AUX, FKI_A_LINUX_TSC_AUX
+ 	movq	FKI_A_LINUX_CR2(%rbx), %rax
+ 	movq	%rax, %cr2
+-	lidt	FKI_A_HANDOFF_IDT(%rbx)
+ 	LOAD_IST FKI_A_SAVED_IST
+ 	lidt	FKI_A_LINUX_IDT(%rbx)
+-	lgdt	FKI_A_LINUX_GDT(%rbx)
+ 	movw	FKI_A_LINUX_SEL+8(%rbx), %ss
+ 
+ 	movq	FKI_A_LINUX_RSP(%rbx), %rsp
+@@ -384,6 +391,8 @@
+ 	leaq	FKI_A_REGS(%rbx), %rdi
+ 	movl	$(FKI_R_SIZE / 8), %ecx
+ 	rep movsq
++	/* Only a foreign exit advances this state. A held entry does not. */
++	sldt	FKI_A_FOREIGN_LDTR(%rbx)
+ 	movw	%ds, FKI_A_FOREIGN_SEL+0(%rbx)
+ 	movw	%es, FKI_A_FOREIGN_SEL+2(%rbx)
+ 	movw	%fs, FKI_A_FOREIGN_SEL+4(%rbx)
+--- a/linux-overlay/drivers/fki/x86_64/exec/cpu.c
++++ b/linux-overlay/drivers/fki/x86_64/exec/cpu.c
+@@ -213,13 +213,19 @@
+ }
+ 
+ #ifdef CONFIG_X86_FKI_INTERVAL_ENTRY
+-/* These selectors are Monterey's KERNEL64_CS and KERNEL64_SS. XNU's
+- * in-memory IDT, LDT and TSS are never installed on this early BSP. */
++/* Monterey master_ldt[0..LDTSZ_MIN), verified against the selected
++ * __HIB,__desc. Only USER_CTHREAD is present. The admitted 64-bit path
++ * uses GS base and does not rewrite it. No private task LDT or compat.
++ * Linux owns the live tables, TR and the storage for this fixed copy. */
++static const u64 monterey_kernel_ldt[3] = { [1] = 0x00cff2000000ffffULL };
++static_assert(((XNU_ASSYM_USER64_CS >> 3) + 1) * sizeof(u64) == 0x30);
+ static const struct fki_foreign_layout monterey_bsp_layout = {
+ 	.gdt = { 0, 0x00af9b000000ffffULL, 0x00cf93000000ffffULL,
+ 		 [XNU_ASSYM_USER_DS >> 3] = 0x00cff3000000ffffULL,
+ 		 [XNU_ASSYM_USER64_CS >> 3] = 0x00affb000000ffffULL },
+ 	.nr_gdt = (XNU_ASSYM_USER64_CS >> 3) + 1,
++	.ldt = monterey_kernel_ldt,
++	.nr_ldt = ARRAY_SIZE(monterey_kernel_ldt),
+ };
+ 
+ /* xnu_boot_args.MemoryMap follows the 8-byte prefix and 1024-byte command

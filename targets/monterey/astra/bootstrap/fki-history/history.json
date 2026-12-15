@@ -1,0 +1,211 @@
+{
+  "paths": [
+    "binding/bsp_identity.h.in",
+    "linux-overlay/arch/x86/Kconfig",
+    "linux-overlay/arch/x86/entry/common.c",
+    "linux-overlay/arch/x86/entry/entry.S",
+    "linux-overlay/arch/x86/entry/entry_64_fred.S",
+    "linux-overlay/arch/x86/entry/entry_fred.c",
+    "linux-overlay/arch/x86/include/asm/fki_entry.h",
+    "linux-overlay/arch/x86/include/asm/fki_interval.h",
+    "linux-overlay/arch/x86/include/asm/fki_switch.h",
+    "linux-overlay/arch/x86/include/asm/fki_task_mm.h",
+    "linux-overlay/arch/x86/include/asm/idtentry.h",
+    "linux-overlay/arch/x86/include/asm/xnufusion_mm.h",
+    "linux-overlay/arch/x86/kernel/Makefile",
+    "linux-overlay/arch/x86/kernel/fki_cpu.c",
+    "linux-overlay/arch/x86/kernel/fki_entry.c",
+    "linux-overlay/arch/x86/kernel/fki_interval.c",
+    "linux-overlay/arch/x86/kernel/fki_selftest.c",
+    "linux-overlay/arch/x86/kernel/fki_selftest_payload.S",
+    "linux-overlay/arch/x86/kernel/fki_switch_64.S",
+    "linux-overlay/arch/x86/kernel/fki_task_mm.c",
+    "linux-overlay/arch/x86/kernel/nmi.c",
+    "linux-overlay/arch/x86/mm/Makefile",
+    "linux-overlay/arch/x86/mm/fki_xroot_test.c",
+    "linux-overlay/arch/x86/mm/tlb.c",
+    "linux-overlay/arch/x86/mm/xnufusion_mm.c",
+    "linux-overlay/arch/x86/mm/xnufusion_mm_kunit.c",
+    "linux-overlay/drivers/Kconfig",
+    "linux-overlay/drivers/Makefile",
+    "linux-overlay/drivers/fki/fki.h",
+    "linux-overlay/drivers/fki/x86_64/Kbuild",
+    "linux-overlay/drivers/fki/x86_64/exec/arch/x86_64/world.c",
+    "linux-overlay/drivers/fki/x86_64/exec/arch/x86_64/world.h",
+    "linux-overlay/drivers/fki/x86_64/exec/arch/x86_64/world_asm.S",
+    "linux-overlay/drivers/fki/x86_64/exec/bsp_deadline.h",
+    "linux-overlay/drivers/fki/x86_64/exec/cpu.c",
+    "linux-overlay/drivers/fki/x86_64/exec/include/beringia/host.h",
+    "linux-overlay/drivers/fki/x86_64/exec/internal.h",
+    "linux-overlay/drivers/fki/x86_64/fki.h",
+    "linux-overlay/drivers/fki/x86_64/fki_chan.c",
+    "linux-overlay/drivers/fki/x86_64/fki_common.c",
+    "linux-overlay/drivers/fki/x86_64/fki_first_layout.h",
+    "linux-overlay/drivers/fki/x86_64/fki_foreign_wire.h",
+    "linux-overlay/drivers/fki/x86_64/fki_hostcall.c",
+    "linux-overlay/drivers/fki/x86_64/fki_internal.h",
+    "linux-overlay/drivers/fki/x86_64/fki_io_bounds.h",
+    "linux-overlay/drivers/fki/x86_64/fki_x86_clock.c",
+    "linux-overlay/drivers/fki/x86_64/fki_x86_clock.h",
+    "linux-overlay/drivers/fki/x86_64/fki_x86_contig.c",
+    "linux-overlay/drivers/fki/x86_64/fki_x86_contig_bound.h",
+    "linux-overlay/drivers/fki/x86_64/fki_x86_exec.c",
+    "linux-overlay/drivers/fki/x86_64/fki_x86_exec.h",
+    "linux-overlay/drivers/fki/x86_64/fki_x86_exec_api.h",
+    "linux-overlay/drivers/fki/x86_64/fki_x86_module.c",
+    "loader/fki-ko/fki.h",
+    "loader/fki-ko/x86_64/Kbuild",
+    "loader/fki-ko/x86_64/exec/arch/x86_64/world.c",
+    "loader/fki-ko/x86_64/exec/arch/x86_64/world.h",
+    "loader/fki-ko/x86_64/exec/arch/x86_64/world_asm.S",
+    "loader/fki-ko/x86_64/exec/cpu.c",
+    "loader/fki-ko/x86_64/exec/include/beringia/host.h",
+    "loader/fki-ko/x86_64/exec/internal.h",
+    "loader/fki-ko/x86_64/fki.h",
+    "loader/fki-ko/x86_64/fki_chan.c",
+    "loader/fki-ko/x86_64/fki_common.c",
+    "loader/fki-ko/x86_64/fki_first_layout.h",
+    "loader/fki-ko/x86_64/fki_foreign_wire.h",
+    "loader/fki-ko/x86_64/fki_hostcall.c",
+    "loader/fki-ko/x86_64/fki_internal.h",
+    "loader/fki-ko/x86_64/fki_io_bounds.h",
+    "loader/fki-ko/x86_64/fki_x86_clock.c",
+    "loader/fki-ko/x86_64/fki_x86_clock.h",
+    "loader/fki-ko/x86_64/fki_x86_contig.c",
+    "loader/fki-ko/x86_64/fki_x86_contig_bound.h",
+    "loader/fki-ko/x86_64/fki_x86_exec.c",
+    "loader/fki-ko/x86_64/fki_x86_exec.h",
+    "loader/fki-ko/x86_64/fki_x86_exec_api.h",
+    "loader/fki-ko/x86_64/fki_x86_module.c",
+    "loader/xnu-ko/Kbuild",
+    "loader/xnu-ko/adt.c",
+    "loader/xnu-ko/adt.h",
+    "loader/xnu-ko/include/beringia/abi.h",
+    "loader/xnu-ko/linux64_services.c",
+    "loader/xnu-ko/linux64_services.h",
+    "loader/xnu-ko/macho.h",
+    "loader/xnu-ko/xnu_boot.c",
+    "loader/xnu-ko/xnu_boot.h",
+    "loader/xnu-ko/xnu_fki.h",
+    "loader/xnu-ko/xnu_linux_input.h",
+    "loader/xnu-ko/xnu_loader.c",
+    "loader/xnu-ko/xnu_loan_plan.h",
+    "loader/xnu-ko/xnu_machine.c",
+    "loader/xnu-ko/xnu_machine.h",
+    "loader/xnu-ko/xnu_payload.c",
+    "loader/xnu-ko/xnu_payload.h",
+    "loader/xnu-ko/xrt.h",
+    "loader/xnu-patches/monterey/include/linux64_abi.h",
+    "loader/xnu-patches/monterey/include/xnufusion_root_owner.h"
+  ],
+  "steps": [
+    {
+      "stage": "pair",
+      "sha256": "d1dce8604d11d0a60e778be2983ddceb03b84d37602fade30bbd7bd60981b73c"
+    },
+    {
+      "stage": "direct",
+      "sha256": "60e0edee6c953ed1745fccb63947a1ebb871ac4e3f12e22b4adf7348b7d62a54",
+      "patch": "01-direct.patch",
+      "patch_sha256": "f55a2e41c4b666e7eaebabe3239545ae77b45a4d1e9f9a18945595b99a0033b0"
+    },
+    {
+      "stage": "kaby",
+      "sha256": "e14ff2c5557685f834a18acc60d7703b2e70acae775a35dc0fbcad51c93ec564",
+      "patch": "02-kaby.patch",
+      "patch_sha256": "b176ff28750f09914b42260d06af95a9c94b5e7154c8677f78497555bec4d5e4"
+    },
+    {
+      "stage": "LmkeBzZP",
+      "sha256": "e14ff2c5557685f834a18acc60d7703b2e70acae775a35dc0fbcad51c93ec564"
+    },
+    {
+      "stage": "05vHgiWk",
+      "sha256": "c857f8e5a8ffe3f2319c5c9ab4dd5edbd8f4708d63883aedaab03dbc7831f99a",
+      "patch": "04-05vHgiWk.patch",
+      "patch_sha256": "759f64bcc1e07f62623dad7cb391b625694d9eb773907211e1a632ea294f2a60"
+    },
+    {
+      "stage": "4aAdygHg",
+      "sha256": "011b50cc2bc72def3013e11ec4b768e60efbec4439fe9a7f575a3f3dc45fe299",
+      "patch": "05-4aAdygHg.patch",
+      "patch_sha256": "1de20089cb45c843921776143ce881a9ea723420f610e7d5cec5511a80b66170"
+    },
+    {
+      "stage": "iQxHhMuU",
+      "sha256": "48019570b0e98f539a93f109a028604d4029d8384c8da55916890da9560a8b24",
+      "patch": "06-iQxHhMuU.patch",
+      "patch_sha256": "6ac02b39a9afba24626a79d3d0f1eabb18cc565a02830097b8a69ce64b06f6e2"
+    },
+    {
+      "stage": "iBaeU7z4",
+      "sha256": "48019570b0e98f539a93f109a028604d4029d8384c8da55916890da9560a8b24"
+    },
+    {
+      "stage": "DxeQkYxO",
+      "sha256": "48019570b0e98f539a93f109a028604d4029d8384c8da55916890da9560a8b24"
+    },
+    {
+      "stage": "glgjAkKe",
+      "sha256": "7e27b3ba4e0a9e16e0e630a25b9bf428482231ea37e11e600923845eb54d19e4",
+      "patch": "09-glgjAkKe.patch",
+      "patch_sha256": "6ca4e7cfb034a0e699e1159a1eac80701f6c6ee4a8d9c8aaaf235b8ea5059d86"
+    },
+    {
+      "stage": "Og6GwoE2",
+      "sha256": "d7ffcff1280d6861c2550b5ad394d184260c97c40e9a389a83367f05185cd13c",
+      "patch": "10-Og6GwoE2.patch",
+      "patch_sha256": "a32d585807219218025140fb8566cf5cb9489c4182c783b12ad40dd859b66ba9"
+    },
+    {
+      "stage": "nvram",
+      "sha256": "366615edb2d54874a65dbd9380ad3df7ca794dd27370c03888c8446c245283c1",
+      "patch": "11-nvram.patch",
+      "patch_sha256": "9e40822a449ccb1bebfcfb1a3fd0d2f707f278b283e42597b6341cafe6b957cb"
+    },
+    {
+      "stage": "UQFNb8Sa",
+      "sha256": "e231fce9780d8230352de34bbda17ec89952486deaaec391dc8b61a8130a6805",
+      "patch": "12-UQFNb8Sa.patch",
+      "patch_sha256": "3b04bcb36b716a9814446db9e3dad98aa188627dff7bbf2e7942cb1f9a1d2647"
+    },
+    {
+      "stage": "Wt6NSljs",
+      "sha256": "e231fce9780d8230352de34bbda17ec89952486deaaec391dc8b61a8130a6805"
+    },
+    {
+      "stage": "M6Gn84zB",
+      "sha256": "e231fce9780d8230352de34bbda17ec89952486deaaec391dc8b61a8130a6805"
+    },
+    {
+      "stage": "gzKWHya1",
+      "sha256": "92e68d142a0c9e63be9ac6a36ca0f7775dd94500c957f663180cd72bff9ffc58",
+      "patch": "15-gzKWHya1.patch",
+      "patch_sha256": "a7f2cb537005dc7b4d01ddbc9c1fa6c209725afe78f19a29664607938dfac95c"
+    },
+    {
+      "stage": "S5inon9h",
+      "sha256": "d2fcd80e4e3d93bef547f3476703c86809582f67649fccc6f0a3221d6fb05750",
+      "patch": "16-S5inon9h.patch",
+      "patch_sha256": "81b8684e15b82d4768f2282474efa5cfb8f5b78d0d9ce8a3be4fb18d5271cdbc"
+    },
+    {
+      "stage": "ecKZAjlb",
+      "sha256": "78000db8aadbe3f176e0275dce5f918ed5aeb9d52918d8dfabe5b52bf777e118",
+      "patch": "17-ecKZAjlb.patch",
+      "patch_sha256": "1de01d951467fd7118422d718f51c61bc05aa9cf2c17e2b30465005f0ea0e20b"
+    },
+    {
+      "stage": "Visv5leu",
+      "sha256": "ac3e4d01b92b9f15b3a94a10c3afc7cda05fff75c3b64890c38ff1cd65273ed5",
+      "patch": "18-Visv5leu.patch",
+      "patch_sha256": "df335aa84194dd6f2c6aeb5bc3631505bbe7e1761a55654baa63d5a2fb967633"
+    },
+    {
+      "stage": "100UHhXH",
+      "sha256": "fd37b29af2f4dab81ca6d7bee359dc2c4de3caa1278578f2e61d8e1143669736",
+      "patch": "19-100UHhXH.patch",
+      "patch_sha256": "c76298fa8a26274637ec0270ca231599690783258d6bbac97a517fb7d384742b"
+    }
+  ]
+}

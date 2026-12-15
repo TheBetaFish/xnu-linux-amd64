@@ -1,0 +1,114 @@
+--- a/osfmk/i386/i386_init.c
++++ b/osfmk/i386/i386_init.c
+@@ -688,6 +688,13 @@
+  * Non-bootstrap processors are called with argument boot_args_start NULL.
+  * These processors switch immediately to the existing kernel page tables.
+  */
++#include "serialized_tsc.h"
++
++/* File-backed BSP reference for ordered PM measurement, not a boot epoch.
++ * Retain the existing magic, timestamp and completion contract. */
++__attribute__((used, section("__DATA,__data"), aligned(8)))
++volatile uint64_t xnul_dp117_bsp_anchor[3] = {0x584e554c44503117ULL,0,0};
++
+ __attribute__((noreturn))
+ void
+ vstart(vm_offset_t boot_args_start)
+@@ -720,6 +727,31 @@
+ 		 * Get startup parameters.
+ 		 */
+ 		kernelBootArgs = (boot_args *)boot_args_start;
++        /* No public CPUID or GS-based access; cold isolated diagnostic only. */
++        if (kernelBootArgs->Version == kBootArgsVersion2 &&
++            kernelBootArgs->efiMode == 64 &&
++            xnul_dp117_bsp_anchor[0] == 0x584e554c44503117ULL &&
++            xnul_dp117_bsp_anchor[2] == 0) {
++            uint32_t r[4], sig, flags;
++            do_cpuid(0, r);
++            if (r[0] >= 1 && r[1] == 0x68747541U &&
++                r[3] == 0x69746e65U && r[2] == 0x444d4163U) {
++                do_cpuid(1, r);
++                sig = r[0]; flags = r[3];
++                if ((sig & 0x0fff0ff0U) == 0x00a00f10U &&
++                    (r[2] & (1U << 31)) &&
++                    (flags & (1U << 4)) && (flags & (1U << 26))) {
++                    do_cpuid(0x40000000U, r);
++                    if (r[0] >= 0x40000000U && r[0] <= 0x4000ffffU &&
++                        r[1] == 0x54474354U && r[2] == 0x43544743U &&
++                        r[3] == 0x47435447U) {
++                        xnul_dp117_bsp_anchor[1] = xnul_dp120_serialized_tsc();
++                        xnul_dp117_bsp_anchor[2] = 1;
++                    }
++                }
++            }
++        }
++
+ 		lphysfree = kernelBootArgs->kaddr + kernelBootArgs->ksize;
+ 		physfree = (void *)(uintptr_t)((lphysfree + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1));
+ 
+@@ -846,6 +878,11 @@
+ 	boolean_t       IA32e = TRUE;
+ 
+ 	postcode(I386_INIT_ENTRY);
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC) && CONFIG_MCA
++ extern void xnul_boot_mca_prepare(void);
++ xnul_boot_mca_prepare();
++#endif
++
+ 
+ 	pal_i386_init();
+ 	tsc_init();
+@@ -985,9 +1022,22 @@
+ 	    &urgency_notification_assert_abstime_threshold,
+ 	    sizeof(urgency_notification_assert_abstime_threshold));
+ 
+-	if (!(cpuid_extfeatures() & CPUID_EXTFEATURE_XD)) {
+-		nx_enabled = 0;
+-	}
++ /* Use only verified private NX capability at the pre-VM boundary.
++  * Global CPU metadata publication remains gated. Preserve the original
++  * NX policy; this path cannot enable NX or modify EFER. */
++ boolean_t nx_supported;
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ extern boolean_t xnul_amd_native_nx_capability(boolean_t *);
++ extern boolean_t xnul_amd_boot_nx_capability(boolean_t *);
++ if(!xnul_amd_native_nx_capability(&nx_supported) &&
++    !xnul_amd_boot_nx_capability(&nx_supported))
++#endif
++  nx_supported=!!(cpuid_extfeatures()&CPUID_EXTFEATURE_XD);
++ if(!nx_supported)nx_enabled=0;
++
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ extern void xnul_native_early_clock_stop(void);
++#endif
+ 
+ 	/*
+ 	 * VM initialization, after this we're using page tables...
+@@ -995,16 +1045,19 @@
+ 	 */
+ 	kernel_debug_string_early("i386_vm_init");
+ 	i386_vm_init(maxmemtouse, IA32e, kernelBootArgs);
++
+ 
+ 	/* create the console for verbose or pretty mode */
+ 	/* Note: doing this prior to tsc_init() allows for graceful panic! */
+ 	PE_init_platform(TRUE, kernelBootArgs);
+ 	PE_create_console();
+ 
++
+ 	kernel_debug_string_early("power_management_init");
+ 	power_management_init();
+ 	xcpm_bootstrap();
+ 
++
+ #if MONOTONIC
+ 	mt_cpu_up(cpu_datap(0));
+ #endif /* MONOTONIC */
+@@ -1012,6 +1065,7 @@
+ 	processor_bootstrap();
+ 	thread_t thread = thread_bootstrap();
+ 	machine_set_current_thread(thread);
++
+ 
+ 	pstate_trace();
+ 	kernel_debug_string_early("machine_startup");

@@ -1,0 +1,82 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Local owner entry. Repack existing verified components only.
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+[[ $(hostname -s) == @OWNER_HOST@ && $(id -un) == @OWNER_USER@ ]] || exit 2
+[[ $# == 1 && ( $1 == --check || $1 == --iso || $1 == --kvm ) ]] || exit 2
+exec 9<../../../.xnulinux-storage.lock
+flock -n 9 || { echo "Workspace busy"; exit 1; }
+out=hfs-review/module-run.@RUN_ID@
+display=owner-recovery/runs/@READER_BUILD@/out/display
+build=hfs-review/fki-run.@RUN_ID@/build
+bz=$build/kbuild/arch/x86/boot/bzImage
+parent=inputs/parent/media/terminal.iso
+candidate=hfs-review/monterey-root
+for tool in grub-mkrescue grub-script-check xorriso mformat readelf python3; do
+    command -v "$tool" >/dev/null
+done
+sha256sum --strict --quiet -c - <<PINS
+037b3c1db22d5bc2a35dae86bbb4ad82a28d41cec412e1bc580b2d538dca2b44  hfs-review/components/HFS-1065.sha256
+5fa51835152c021aa276ceea0fa6eceb4b81f8279b1457bbc4e87113516025a8  $candidate/SHA256SUMS
+e6ef620764340d1e6e15bbbdd9e2efd088e99b2fcf73b84030e215be2988125e  hfs-review/components/r112-kernel-x86_64.unstripped
+af8962000d4b94f98de6fd3c96ab9f231f5c6f194c2b65a3a01ff685a502bdb0  owner-recovery/MODULE-PREP.sha256
+b5a8f73ffb488cfeb04b2997b37f98505435767d41b32377bfbbd17056664049  $display/display.sha256
+94cc57bc125bc70003d330b27d94522b0e773f60c00983c32c0d2a5e949402f8  $out/xnu-pair.sha256
+PINS
+(cd hfs-review/components && sha256sum --strict --quiet -c HFS-1065.sha256)
+(cd owner-recovery && sha256sum --strict --quiet -c MODULE-PREP.sha256)
+(cd "$candidate" && sha256sum --strict --quiet -c SHA256SUMS)
+grub-script-check "$candidate/boot/grub-recovery.cfg"
+src='../../../XNU Fusion/Monterey-Recovery/com.apple.recovery.boot'
+python3 -IB "$candidate/tests/monterey-layout.py" "$src"
+if [[ $1 == --check ]]; then
+    exec python3 -IB "$candidate/tests/monterey-root.py" "$parent" "$bz" "$out" "$display"
+fi
+if [[ $1 == --kvm ]]; then
+    for tool in qemu-system-x86_64 mkfs.fat mmd mcopy mdir; do command -v "$tool" >/dev/null; done
+    [[ -r /dev/kvm && -w /dev/kvm ]]
+fi
+avail=$(df -B1 --output=avail . | tail -1)
+((avail >= 18*1024*1024*1024)) || { echo "Storage reserve"; exit 1; }
+run=$(mktemp -d ./hfs-review/monterey-iso.XXXXXXXX)
+echo "Output directory: $run"
+python3 -IB "$candidate/recipes/make-astra-media.py" "$parent" "$bz" "$run/media" \
+    --pair "$out" --display "$display" 2>&1 | tee "$run/pack.log"
+[[ $1 == --kvm ]] || exit 0
+iso="$run/media/xnu-fusion-astra1-monterey-x86_64.iso"
+dir="$run/kvm-private"
+mkdir -m700 "$dir"
+img="$dir/astra.img"
+recipe="$candidate/recipes/make-usb-image.py"
+python3 -IB "$recipe" "$iso" 896 "$img"
+offset=$(python3 -IB - "$recipe" "$img" "$iso" <<'END'
+import runpy,sys,struct,os
+api=runpy.run_path(sys.argv[1])
+with open(sys.argv[2],'rb') as f:
+    h,arr=api['read_gpt'](f)
+e=arr[512:640]
+first,last=struct.unpack_from('<QQ',e,32)
+if (e[:16]!=api['BASIC_DATA'] or not any(e[16:32]) or
+    e[56:].decode('utf-16-le').rstrip(chr(0))!='XNUFUSION' or
+    first*512 < os.stat(sys.argv[3]).st_size or last>h['last'] or
+    (last-first+1)*512!=896*1024*1024):
+    raise SystemExit('Unexpected GPT5 data geometry')
+print(first*512)
+END
+)
+fat="$img@@$offset"
+mcopy -i "$fat" "$src/BaseSystem.dmg" "$src/BaseSystem.chunklist" ::/com.apple.recovery.boot/
+for f in BaseSystem.dmg BaseSystem.chunklist; do
+    mcopy -i "$fat" "::/com.apple.recovery.boot/$f" - | cmp - "$src/$f"
+done
+chmod 400 "$img"
+sha256sum "$img" > "$dir/image.sha256"
+args=(-machine q35,accel=kvm -cpu host,+invtsc,enforce -smp 2 -m 6144 -nic none -no-reboot -vga std -device qemu-xhci,id=xhci -device usb-kbd,bus=xhci.0 -device usb-tablet,bus=xhci.0 -monitor none)
+log=$(mktemp "$dir/serial.XXXXXXXX")
+echo "VNC 127.0.0.1:5905  Serial $log  Exit Ctrl-a x"
+flock -u 9
+exec qemu-system-x86_64 "${args[@]}" -vnc 127.0.0.1:5 -chardev stdio,id=term,mux=on,signal=off,logfile="$log" -serial chardev:term -drive "if=none,id=astra,file=$img,format=raw,snapshot=on" -device usb-storage,bus=xhci.0,drive=astra,bootindex=1
+

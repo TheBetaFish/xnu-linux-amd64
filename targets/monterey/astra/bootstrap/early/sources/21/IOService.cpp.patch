@@ -1,0 +1,335 @@
+--- a/xnu/iokit/Kernel/IOService.cpp
++++ b/xnu/iokit/Kernel/IOService.cpp
+@@ -1171,7 +1171,7 @@
+ 	IOLockUnlock(gJobsLock);
+ 
+ 	if (array) {
+-		IOLog("deferred rematching count %d\n", array->getCount());
++		IOLog("deferred rematching count %u\n", array->getCount());
+ 		array->iterateObjects(^bool (OSObject * obj)
+ 		{
+ 			((IOService *)obj)->startMatching(kIOServiceAsynchronous);
+@@ -1987,20 +1987,29 @@
+ #endif /* DEBUG_NOTIFIER_LOCKED */
+ }
+ 
++struct ServiceApplierContext {
++	IOServiceApplierFunction function;
++	void *context;
++};
++static void serviceRegistryApplier(IORegistryEntry *entry, void *opaque)
++{
++	auto *ctx = static_cast<ServiceApplierContext *>(opaque);
++	ctx->function(static_cast<IOService *>(entry), ctx->context);
++}
+ void
+ IOService::applyToProviders( IOServiceApplierFunction applier,
+     void * context )
+ {
+-	applyToParents((IORegistryEntryApplierFunction) applier,
+-	    context, gIOServicePlane );
++	ServiceApplierContext ctx = {applier, context};
++	applyToParents(&serviceRegistryApplier, &ctx, gIOServicePlane);
+ }
+ 
+ void
+ IOService::applyToClients( IOServiceApplierFunction applier,
+     void * context )
+ {
+-	applyToChildren((IORegistryEntryApplierFunction) applier,
+-	    context, gIOServicePlane );
++	ServiceApplierContext ctx = {applier, context};
++	applyToChildren(&serviceRegistryApplier, &ctx, gIOServicePlane);
+ }
+ 
+ 
+@@ -2122,7 +2131,11 @@
+     void * context )
+ {
+ 	if (gIOGeneralInterest == typeOfInterest) {
+-		applyToClients((IOServiceApplierFunction) applier, context );
++		struct Context { OSObjectApplierFunction fn; void *arg; } ctx = {applier, context};
++		applyToClients([](IOService *service, void *opaque) {
++			auto *c = static_cast<Context *>(opaque);
++			c->fn(service, c->arg);
++		}, &ctx);
+ 	}
+ 	applyToInterestNotifiers(this, typeOfInterest, applier, context);
+ }
+@@ -2497,7 +2510,7 @@
+ 	bool                 didInactive;
+ 	bool                 startPhase2 = false;
+ 
+-	TLOG("%s[0x%qx]::terminatePhase1(%08llx)\n", getName(), getRegistryEntryID(), (long long)options);
++	TLOG("%s[0x%qx]::terminatePhase1(%08llx)\n", getName(), getRegistryEntryID(), (unsigned long long)options);
+ 
+ 	callerOptions = options;
+ 	rematchProvider = NULL;
+@@ -2629,7 +2642,7 @@
+ 				while ((client = (IOService *) iter->getNextObject())) {
+ 					TLOG("%s[0x%qx]::requestTerminate(%s[0x%qx], %08llx)\n",
+ 					    client->getName(), client->getRegistryEntryID(),
+-					    victim->getName(), victim->getRegistryEntryID(), (long long)options);
++					    victim->getName(), victim->getRegistryEntryID(), (unsigned long long)options);
+ 					ok = client->requestTerminate( victim, options );
+ 					TLOG("%s[0x%qx]::requestTerminate(%s[0x%qx], ok = %d)\n",
+ 					    client->getName(), client->getRegistryEntryID(),
+@@ -2932,7 +2945,7 @@
+ 			regID1 = client->getRegistryEntryID();
+ 			TLOG("%s[0x%qx]::willTerminate(%s[0x%qx], %08llx)\n",
+ 			    client->getName(), regID1,
+-			    victim->getName(), regID2, (long long)options);
++			    victim->getName(), regID2, (unsigned long long)options);
+ 			IOServiceTrace(
+ 				IOSERVICE_TERMINATE_WILL,
+ 				(uintptr_t) regID1,
+@@ -2965,7 +2978,7 @@
+ 			regID1 = client->getRegistryEntryID();
+ 			TLOG("%s[0x%qx]::didTerminate(%s[0x%qx], %08llx)\n",
+ 			    client->getName(), regID1,
+-			    victim->getName(), regID2, (long long)options);
++			    victim->getName(), regID2, (unsigned long long)options);
+ 			defer = false;
+ 			client->didTerminate( victim, options, &defer );
+ 
+@@ -3002,7 +3015,7 @@
+ 			regID1 = provider->getRegistryEntryID();
+ 			TLOG("%s[0x%qx]::willTerminate(%s[0x%qx], %08llx)\n",
+ 			    victim->getName(), regID2,
+-			    provider->getName(), regID1, (long long)options);
++			    provider->getName(), regID1, (unsigned long long)options);
+ 			IOServiceTrace(
+ 				IOSERVICE_TERMINATE_WILL,
+ 				(uintptr_t) regID2,
+@@ -3032,7 +3045,7 @@
+ 			regID1 = provider->getRegistryEntryID();
+ 			TLOG("%s[0x%qx]::didTerminate(%s[0x%qx], %08llx)\n",
+ 			    victim->getName(), regID2,
+-			    provider->getName(), regID1, (long long)options);
++			    provider->getName(), regID1, (unsigned long long)options);
+ 			victim->didTerminate( provider, options, &defer );
+ 
+ 			IOServiceTrace(
+@@ -3058,7 +3071,7 @@
+     void *unused3 __unused )
+ {
+ 	uint64_t regID1 = victim->getRegistryEntryID();
+-	TLOG("%s[0x%qx]::finalize(%08llx)\n", victim->getName(), regID1, (long long)options);
++	TLOG("%s[0x%qx]::finalize(%08llx)\n", victim->getName(), regID1, (unsigned long long)options);
+ 	IOServiceTrace(
+ 		IOSERVICE_TERMINATE_FINALIZE,
+ 		(uintptr_t) regID1,
+@@ -3182,7 +3195,10 @@
+ 				if (doPhase2) {
+ 					if (kIOServiceNeedWillTerminate & victim->__state[1]) {
+ 						if (NULL == victim->reserved->uvars) {
+-							_workLoopAction((IOWorkLoop::Action) &actionWillStop,
++							_workLoopAction([](OSObject *target, void *a, void *b, void *c, void *d) -> IOReturn {
++					actionWillStop(static_cast<IOService *>(target), static_cast<IOOptionBits>(reinterpret_cast<uintptr_t>(a)), b, c, d);
++					return kIOReturnSuccess;
++				},
+ 							    victim, (void *)(uintptr_t) options);
+ 						} else {
+ 							actionWillStop(victim, options, NULL, NULL, NULL);
+@@ -3193,7 +3209,10 @@
+ 					notifiers = victim->copyNotifiers(gIOWillTerminateNotification, 0, 0xffffffff);
+ 					victim->invokeNotifiers(&notifiers);
+ 
+-					_workLoopAction((IOWorkLoop::Action) &actionWillTerminate,
++					_workLoopAction([](OSObject *target, void *a, void *b, void *c, void *d) -> IOReturn {
++					actionWillTerminate(static_cast<IOService *>(target), static_cast<IOOptionBits>(reinterpret_cast<uintptr_t>(a)), static_cast<OSArray *>(b), c != nullptr, d);
++					return kIOReturnSuccess;
++				},
+ 					    victim,
+ 					    (void *)(uintptr_t) options,
+ 					    (void *)(uintptr_t) doPhase2List,
+@@ -3219,10 +3238,16 @@
+ 					scheduleFinalize = (NULL == victim->getClient());
+ 					victim->unlockForArbitration();
+ 				}
+-				_workLoopAction((IOWorkLoop::Action) &actionDidTerminate,
++				_workLoopAction([](OSObject *target, void *a, void *b, void *c, void *d) -> IOReturn {
++					actionDidTerminate(static_cast<IOService *>(target), static_cast<IOOptionBits>(reinterpret_cast<uintptr_t>(a)), b, c, d);
++					return kIOReturnSuccess;
++				},
+ 				    victim, (void *)(uintptr_t) options );
+ 				if (kIOServiceNeedWillTerminate & victim->__state[1]) {
+-					_workLoopAction((IOWorkLoop::Action) &actionDidStop,
++					_workLoopAction([](OSObject *target, void *a, void *b, void *c, void *d) -> IOReturn {
++					actionDidStop(static_cast<IOService *>(target), static_cast<IOOptionBits>(reinterpret_cast<uintptr_t>(a)), b, c, d);
++					return kIOReturnSuccess;
++				},
+ 					    victim, (void *)(uintptr_t) options, NULL );
+ 				}
+ 				// no clients - will go to finalize
+@@ -3249,7 +3274,10 @@
+ 					victim->unlockForArbitration();
+ 				}
+ 				if (sendFinal) {
+-					_workLoopAction((IOWorkLoop::Action) &actionFinalize,
++					_workLoopAction([](OSObject *target, void *a, void *b, void *c, void *d) -> IOReturn {
++					actionFinalize(static_cast<IOService *>(target), static_cast<IOOptionBits>(reinterpret_cast<uintptr_t>(a)), b, c, d);
++					return kIOReturnSuccess;
++				},
+ 					    victim, (void *)(uintptr_t) options );
+ 				}
+ 				IOLockLock( gJobsLock );
+@@ -3298,7 +3326,10 @@
+ 							continue;
+ 						}
+ 					}
+-					_workLoopAction((IOWorkLoop::Action) &actionStop,
++					_workLoopAction([](OSObject *target, void *a, void *b, void *c, void *d) -> IOReturn {
++					actionStop(static_cast<IOService *>(target), static_cast<IOService *>(a), b, c, d);
++					return kIOReturnSuccess;
++				},
+ 					    provider, (void *) client );
+ 					IOLockLock( gJobsLock );
+ 					// check the finalize list now
+@@ -3319,7 +3350,7 @@
+ 		moreToDo = (gIOTerminateWork != 0);
+ 
+ 		if (!moreToDo) {
+-			TLOG("iokit terminate done, %d stops remain\n", gIOStopList->getCount());
++			TLOG("iokit terminate done, %u stops remain\n", gIOStopList->getCount());
+ 			IOServiceTrace(
+ 				IOSERVICE_TERMINATE_DONE,
+ 				(uintptr_t) gIOStopList->getCount(), 0, 0, 0);
+@@ -4449,7 +4480,7 @@
+ 	}
+ 
+ 	if (deferredMatches) {
+-		DKLOG("sleep deferred rematching count %d\n", deferredMatches->getCount());
++		DKLOG("sleep deferred rematching count %u\n", deferredMatches->getCount());
+ 		deferredMatches->iterateObjects(^bool (OSObject * obj)
+ 		{
+ 			((IOService *)obj)->startMatching(kIOServiceAsynchronous);
+@@ -4461,8 +4492,18 @@
+ 	serverAck(NULL);
+ }
+ 
++__startup_func
++static void typed_kernel_startup_tunable_init(const void *arg)
++{
++	kernel_startup_tunable_init(static_cast<const struct startup_tunable_spec *>(arg));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ TUNABLE(uint32_t, dk_shutdown_timeout_ms, "dk_shutdown_timeout_ms", 5000);
+ TUNABLE(bool, dk_panic_on_shutdown_hang, "dk_panic_on_shutdown_hang", false);
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ 
+ void
+ IOServicePH::systemHalt(int howto)
+@@ -5023,7 +5064,11 @@
+ 	bool                wasHiding;
+ 
+ 	iomediaClass = OSMetaClass::getMetaClassWithName(gIOMediaKey);
+-	assert(iomediaClass);
++	/* A RAM disk or network root need not have any IOMedia class.
++	 * A non-null storage parent still requires the real storage stack. */
++	if (!iomediaClass && parent) {
++		panic("publishHiddenMedia: missing IOMedia for storage parent");
++	}
+ 
+ 	LOCKWRITENOTIFY();
+ 	wasHiding = gIOServiceHideIOMedia;
+@@ -5034,7 +5079,7 @@
+ 
+ 	FindRootMediaContext ctx = { .services = NULL, .parent = parent };
+ 
+-	if (wasHiding) {
++	if (wasHiding && iomediaClass) {
+ 		iomediaClass->applyToInstances(publishHiddenMediaApplier, &ctx);
+ 	}
+ 	if (ctx.services) {
+@@ -5076,7 +5121,9 @@
+ 	bool unhide;
+ 
+ 	ioblockstoragedriverClass = OSMetaClass::getMetaClassWithName(gIOBlockStorageDriverKey);
+-	assert(ioblockstoragedriverClass);
++	if (!ioblockstoragedriverClass && root) {
++		panic("setRootMedia: missing IOBlockStorageDriver for non-null root");
++	}
+ 
+ 	while (root) {
+ 		if (root->metaCast(ioblockstoragedriverClass)) {
+@@ -5262,7 +5309,7 @@
+ 			count = next->__state[1] & kIOServiceBusyStateMask;
+ 			wasQuiet = (0 == count);
+ 			if (((delta < 0) && wasQuiet) || ((delta > 0) && (kIOServiceBusyMax == count))) {
+-				OSReportWithBacktrace("%s: bad busy count (%d,%d)\n", next->getName(), (uint32_t)count, (int)delta);
++				OSReportWithBacktrace("%s: bad busy count (%u,%d)\n", next->getName(), (uint32_t)count, (int)delta);
+ 			} else {
+ 				count += delta;
+ 			}
+@@ -5449,7 +5496,7 @@
+ 		if (loops && (kIOReturnSuccess == ret)) {
+ 			time = mach_absolute_time() - time;
+ 			absolutetime_to_nanoseconds(*(AbsoluteTime *)&time, &nano);
+-			IOLog("busy extended ok[%d], (%llds, %llds)\n",
++			IOLog("busy extended ok[%u], (%llus, %llus)\n",
+ 			    loops, timeout / 1000000000ULL, nano / 1000000000ULL);
+ 			break;
+ 		} else if (kIOReturnTimeout != ret) {
+@@ -5520,7 +5567,7 @@
+ 		dopanic = (dopanic && (loops >= (kTimeoutExtensions - 1)));
+ #endif
+ 		snprintf(panicString, panicStringLen,
+-		    "%s[%d], (%llds): %s",
++		    "%s[%u], (%llus): %s",
+ 		    pendingRequests ? "IOKit Daemon (" kIOKitDaemonName ") stall" : "busy timeout",
+ 		    loops, timeout / 1000000000ULL,
+ 		    string ? string : "");
+@@ -7079,7 +7126,7 @@
+ 		if (!loginLocked || afterUserspaceReboot) {
+ 			gIOConsoleBooterLockState = NULL;
+ 		}
+-		IOLog("IOConsoleUsers: time(%d) %ld->%d, lin %d, llk %d, \n",
++		IOLog("IOConsoleUsers: time(%d) %lu->%u, lin %d, llk %d, \n",
+ 		    (num != NULL), gIOConsoleLockTime, (num ? num->unsigned32BitValue() : 0),
+ 		    gIOConsoleLoggedIn, loginLocked);
+ #endif /* HIBERNATION */
+@@ -7142,7 +7189,7 @@
+ 		}
+ 		gIOChosenEntry->setProperty(kIOScreenLockStateKey, &gIOScreenLockState, sizeof(gIOScreenLockState));
+ 
+-		IOLog("IOConsoleUsers: gIOScreenLockState %d, hs %d, bs %d, now %ld, sm 0x%x\n",
++		IOLog("IOConsoleUsers: gIOScreenLockState %u, hs %u, bs %d, now %lu, sm 0x%x\n",
+ 		    gIOScreenLockState, gIOHibernateState, (gIOConsoleBooterLockState != NULL), now, systemMessage);
+ 	}
+ #endif /* HIBERNATION */
+@@ -8377,6 +8424,22 @@
+ 	return kIOReturnSuccess;
+ }
+ 
++// Intel-only legacy ABI boundary. The raw controller API is public and
++// exposes target/refCon/handler to external controllers. Do not promote this
++// probe until the incompatible invocation contract is audited end to end.
++#if !defined(__x86_64__)
++#error Intel interrupt ABI probe only
++#endif
++static_assert(sizeof(IOInterruptAction) == sizeof(IOInterruptHandler), "interrupt pointer representation");
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++static inline IOInterruptHandler intelLegacyInterruptHandler(IOInterruptAction action)
++{
++	return reinterpret_cast<IOInterruptHandler>(action);
++}
++#pragma clang diagnostic pop
++
+ IOReturn
+ IOService::registerInterrupt(int source, OSObject *target,
+     IOInterruptAction handler,
+@@ -8392,7 +8455,7 @@
+ 
+ 	/* Register the source */
+ 	return interruptController->registerInterrupt(this, source, target,
+-	           (IOInterruptHandler)handler,
++	           intelLegacyInterruptHandler(handler),
+ 	           refCon);
+ }
+ 

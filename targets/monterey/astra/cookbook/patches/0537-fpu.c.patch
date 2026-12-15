@@ -1,0 +1,191 @@
+--- a/osfmk/i386/fpu.c
++++ b/osfmk/i386/fpu.c
+@@ -395,11 +395,116 @@
+ 	set_ts();
+ }
+ 
++#if defined(XNUL_STANDALONE_TCG_FPU_DIAGNOSTIC)
++int xnul_fpu_tcg_activate_avx(uint64_t, uint64_t *);
++int
++xnul_fpu_tcg_activate_avx(uint64_t features, uint64_t *record)
++{
++ const uint64_t required=CPUID_FEATURE_FPU|CPUID_FEATURE_FXSR|
++  CPUID_FEATURE_SSE|CPUID_FEATURE_SSE2|CPUID_FEATURE_XSAVE|CPUID_FEATURE_AVX1_0;
++ uint64_t flags;
++ __asm__ volatile("pushfq; popq %0":"=r"(flags));
++ if (!record || (features&required)!=required ||
++     (features&CPUID_FEATURE_OSXSAVE) || (flags&0x200) ||
++     (get_cr4()&CR4_OSXSAVE))
++  return 0;
++ record[0]=get_cr0();record[2]=get_cr4();record[4]=flags;
++ /* Mirror the original init_fpu hardware sequence on this isolated UP guest. */
++ set_cr0((get_cr0() & ~(CR0_EM | CR0_TS)) | CR0_NE);
++ fninit();
++ set_cr4(get_cr4() | CR4_OSFXS | CR4_OSXMM);
++ set_cr4(get_cr4() | CR4_OSXSAVE);
++ xsetbv(0, AVX_XMASK);
++ unsigned short cw,sw;
++ uint32_t mxcsr=0x1f80;
++ fnstcw(&cw);
++ __asm__ volatile("fnstsw %0":"=a"(sw));
++ __asm__ volatile("ldmxcsr %0"::"m"(mxcsr));
++ __asm__ volatile("vzeroall" ::: "memory");
++ __asm__ volatile("stmxcsr %0":"=m"(mxcsr));
++ record[1]=get_cr0();record[3]=get_cr4();
++ record[5]=cw;record[6]=sw;record[7]=mxcsr;
++ return 1;
++}
++/* Only the explicitly isolated, already initialized UP guest can call this.
++ * Use actual XNU save-area types and existing save/restore helpers. */
++static struct x86_avx_thread_state xnul_fpu_base __attribute__((aligned(64)));
++struct x86_avx_thread_state xnul_fpu_saved __attribute__((aligned(64)));
++static const uint64_t xnul_fpu_pattern[8]={
++ 0x1122334455667788ULL,0x99aabbccddeeff00ULL,
++ 0x0123456789abcdefULL,0xfedcba9876543210ULL,
++ 0x0f1e2d3c4b5a6978ULL,0x8796a5b4c3d2e1f0ULL,
++ 0x55aa55aa55aa55aaULL,0xaa55aa55aa55aa55ULL
++};
++uint64_t xnul_fpu_restored[8];
++uint64_t xnul_fpu_roundtrip[8];
++int xnul_fpu_tcg_roundtrip(void);
++int
++xnul_fpu_tcg_roundtrip(void)
++{
++ _Static_assert(sizeof(struct x86_avx_thread_state)==832,"AVX ABI");
++ _Static_assert(__builtin_offsetof(struct x86_avx_thread_state,_xh)==512,"XSAVE header");
++ _Static_assert(__builtin_offsetof(struct x86_avx_thread_state,x_YMM_Hi128)==576,"YMM ABI");
++ _Static_assert(__builtin_offsetof(struct x86_fx_thread_state,fx_XMM_reg)==160,"XMM ABI");
++ uint64_t flags;
++ __asm__ volatile("pushfq; popq %0":"=r"(flags));
++ if ((flags&0x200) || (get_cr0()&(CR0_TS|CR0_EM)) ||
++     (get_cr4()&(CR4_OSXSAVE|CR4_OSFXS|CR4_OSXMM))!=(CR4_OSXSAVE|CR4_OSFXS|CR4_OSXMM) ||
++     xgetbv(XCR0)!=AVX_XMASK)
++  return 0;
++ bzero(&xnul_fpu_base,sizeof(xnul_fpu_base));
++ bzero(&xnul_fpu_saved,sizeof(xnul_fpu_saved));
++ xsave64(&xnul_fpu_base.fp,AVX_XMASK);
++ __asm__ volatile("":::"memory");
++ /* Distinct lower/upper halves and first/last vector registers. */
++ __asm__ volatile("vmovdqu (%0), %%ymm0; vmovdqu 32(%0), %%ymm15; fld1"::"r"(xnul_fpu_pattern):"memory");
++ uint32_t mxcsr=0x3f80;
++ __asm__ volatile("ldmxcsr %0"::"m"(mxcsr));
++ xsave64(&xnul_fpu_saved.fp,AVX_XMASK);
++ __asm__ volatile("":::"memory");
++ fninit();
++ __asm__ volatile("vzeroall":::"memory");
++ mxcsr=0x1f80;
++ __asm__ volatile("ldmxcsr %0"::"m"(mxcsr));
++ xrstor64(&xnul_fpu_saved.fp,AVX_XMASK);
++ __asm__ volatile("":::"memory");
++ __asm__ volatile("vmovdqu %%ymm0, (%0); vmovdqu %%ymm15, 32(%0)"::"r"(xnul_fpu_restored):"memory");
++ uint64_t one=0;
++ __asm__ volatile("fstpl %0":"=m"(one));
++ __asm__ volatile("stmxcsr %0":"=m"(mxcsr));
++ xnul_fpu_roundtrip[0]=xnul_fpu_saved._xh.xstate_bv;
++ xnul_fpu_roundtrip[1]=xnul_fpu_saved._xh.xcomp_bv;
++ xnul_fpu_roundtrip[2]=xnul_fpu_saved.fp.fx_MXCSR;
++ xnul_fpu_roundtrip[3]=mxcsr;
++ xnul_fpu_roundtrip[4]=one;
++ xnul_fpu_roundtrip[5]=((uintptr_t)&xnul_fpu_saved)&63;
++ xrstor64(&xnul_fpu_base.fp,AVX_XMASK);
++ __asm__ volatile("":::"memory");
++ __asm__ volatile("stmxcsr %0":"=m"(mxcsr));
++ xnul_fpu_roundtrip[6]=mxcsr;
++ xnul_fpu_roundtrip[7]=xgetbv(XCR0);
++ return xnul_fpu_roundtrip[0]==7 && xnul_fpu_roundtrip[1]==0 &&
++  xnul_fpu_roundtrip[2]==0x3f80 && xnul_fpu_roundtrip[3]==0x3f80 &&
++  one==0x3ff0000000000000ULL && !xnul_fpu_roundtrip[5] &&
++  mxcsr==0x1f80 && xnul_fpu_roundtrip[7]==7 &&
++  !memcmp(xnul_fpu_restored,xnul_fpu_pattern,sizeof(xnul_fpu_pattern));
++}
++
++#endif
++
+ int fpsimd_fault_popc = 0;
+ /*
+  * Look for FPU and initialize it.
+  * Called on each CPU.
+  */
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++struct xnul_fpu_input {
++ uint64_t features,leaf7;
++ cpuid_xsave_leaf_t xs0;
++};
++extern boolean_t xnul_amd_boot_fpu_input(struct xnul_fpu_input *);
++#endif
++
+ void
+ init_fpu(void)
+ {
+@@ -420,11 +525,20 @@
+ 
+ 	assert(((status & 0xff) == 0) && ((control & 0x103f) == 0x3f));
+ #endif
+-	/* Advertise SSE support */
+-	if (cpuid_features() & CPUID_FEATURE_FXSR) {
++	#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ struct xnul_fpu_input observed={0};
++ boolean_t private_fpu=xnul_amd_boot_fpu_input(&observed);
++#define XNUL_FPU_FEATURES() (private_fpu ? observed.features : cpuid_features())
++#define XNUL_FPU_LEAF7() (private_fpu ? observed.leaf7 : cpuid_leaf7_features())
++#else
++#define XNUL_FPU_FEATURES() cpuid_features()
++#define XNUL_FPU_LEAF7() cpuid_leaf7_features()
++#endif
++ /* Advertise SSE support */
++	if (XNUL_FPU_FEATURES() & CPUID_FEATURE_FXSR) {
+ 		set_cr4(get_cr4() | CR4_OSFXS);
+ 		/* And allow SIMD exceptions if present */
+-		if (cpuid_features() & CPUID_FEATURE_SSE) {
++		if (XNUL_FPU_FEATURES() & CPUID_FEATURE_SSE) {
+ 			set_cr4(get_cr4() | CR4_OSXMM);
+ 		}
+ 	} else {
+@@ -437,7 +551,7 @@
+ 
+ 	static boolean_t is_avx512_enabled = TRUE;
+ 	if (cpu_number() == master_cpu) {
+-		if (cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_AVX512F) {
++		if (XNUL_FPU_LEAF7() & CPUID_LEAF7_FEATURE_AVX512F) {
+ 			PE_parse_boot_argn("avx512", &is_avx512_enabled, sizeof(boolean_t));
+ 			kprintf("AVX512 supported %s\n",
+ 			    is_avx512_enabled ? "and enabled" : "but disabled");
+@@ -447,8 +561,12 @@
+ 	/* Configure the XSAVE context mechanism if the processor supports
+ 	 * AVX/YMM registers
+ 	 */
+-	if (cpuid_features() & CPUID_FEATURE_XSAVE) {
+-		cpuid_xsave_leaf_t *xs0p = &cpuid_info()->cpuid_xsave_leaf[0];
++	if (XNUL_FPU_FEATURES() & CPUID_FEATURE_XSAVE) {
++		#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++  cpuid_xsave_leaf_t *xs0p = private_fpu ? &observed.xs0 : &cpuid_info()->cpuid_xsave_leaf[0];
++#else
++  cpuid_xsave_leaf_t *xs0p = &cpuid_info()->cpuid_xsave_leaf[0];
++#endif
+ 		if (is_avx512_enabled &&
+ 		    (xs0p->extended_state[eax] & XFEM_ZMM_OPMASK) == XFEM_ZMM_OPMASK) {
+ 			assert(xs0p->extended_state[eax] & XFEM_SSE);
+@@ -478,7 +596,13 @@
+ 			xsetbv(0, AVX_XMASK);
+ 			/* Re-evaluate CPUID, once, to reflect OSXSAVE */
+ 			if (OSCompareAndSwap(0, 1, &cpuid_reevaluated)) {
+-				cpuid_set_info();
++				#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++    if(private_fpu){
++     if(!xnul_amd_boot_fpu_input(&observed)||observed.xs0.extended_state[ebx]!=fp_state_size[AVX])
++      panic("AMD private normal FPU refresh rejected");
++    } else
++#endif
++    cpuid_set_info();
+ 			}
+ 			/* Verify that now selected state can be accommodated */
+ 			assert(xs0p->extended_state[ebx] == fp_state_size[AVX]);
+@@ -498,6 +622,8 @@
+ 	 * Trap wait instructions.  Turn off FPU for now.
+ 	 */
+ 	set_cr0(get_cr0() | CR0_TS | CR0_MP);
++#undef XNUL_FPU_FEATURES
++#undef XNUL_FPU_LEAF7
+ }
+ 
+ /*

@@ -1,0 +1,15 @@
+--- a/iokit/Kernel/IOCPU.cpp
++++ b/iokit/Kernel/IOCPU.cpp
+@@ -663,8 +663,10 @@
+ void
+ IOCPUInterruptController::enableCPUInterrupt(IOCPU *cpu)
+ {
+-	IOInterruptHandler handler = OSMemberFunctionCast(
+-		IOInterruptHandler, this, &IOCPUInterruptController::handleInterrupt);
++	IOInterruptHandler handler = [](void *target, void *refCon, void *nub, int source) {
++		(void) static_cast<IOCPUInterruptController *>(target)->handleInterrupt(
++		    refCon, static_cast<IOService *>(nub), source);
++	};
+ 
+ 	assert(numCPUs > 0);
+ 

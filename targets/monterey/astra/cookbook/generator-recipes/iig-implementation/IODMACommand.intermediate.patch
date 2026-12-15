@@ -1,0 +1,358 @@
+--- /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/generated-modern/IODMACommand.iig.cpp
++++ /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/monterey/generated/DriverKit/IODMACommand.iig.cpp
+@@ -12,6 +12,39 @@
+ #include <DriverKit/IODMACommand.h>
+ 
+ 
++
++/* XNU 8020 kernel-only compatibility probe. No IORPC ABI field additions. */
++#if KERNEL
++static IORPCMessage *xnulinux_checked_rpc_content(const IORPC rpc)
++{
++    IORPCMessageMach *mach = rpc.message;
++    if (!mach || rpc.sendSize < sizeof(*mach) + sizeof(IORPCMessage))
++        return NULL;
++    const size_t n = mach->msgh.msgh_size;
++    if (n > rpc.sendSize || n < sizeof(*mach) + sizeof(IORPCMessage) ||
++        mach->msgh.msgh_id != kIORPCVersion190615)
++        return NULL;
++    size_t offset = sizeof(*mach);
++    for (uint32_t i = 0; i < mach->msgh_body.msgh_descriptor_count; ++i) {
++        /* Validate a descriptor before letting the pinned implementation walk it.
++         * x86_64 kernel port and OOL descriptors have the same size. */
++        static_assert(sizeof(mach_msg_port_descriptor_t) == sizeof(mach_msg_ool_descriptor_t), "descriptor width");
++        if (n - offset < sizeof(mach_msg_port_descriptor_t) + sizeof(IORPCMessage))
++            return NULL;
++        const auto *desc = (const mach_msg_port_descriptor_t *)((const char *)mach + offset);
++        if (desc->type != MACH_MSG_PORT_DESCRIPTOR && desc->type != MACH_MSG_OOL_DESCRIPTOR)
++            return NULL;
++        offset += sizeof(*desc);
++    }
++    if (n - offset < sizeof(IORPCMessage)) return NULL;
++    auto *content = IORPCMessageFromMach(mach, false);
++    if ((const char *)content != (const char *)mach + offset) return NULL;
++    if (content->objectRefs > (n - offset - sizeof(IORPCMessage))/sizeof(OSObjectRef))
++        return NULL;
++    return content;
++}
++#endif
++
+ #if __has_builtin(__builtin_load_member_function_pointer)
+ #define SimpleMemberFunctionCast(cfnty, self, func) (cfnty)__builtin_load_member_function_pointer(self, func)
+ #else
+@@ -70,17 +103,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IODMACommand_Create_Msg * message;
+-#else /* KERNEL */
+         const struct IODMACommand_Create_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IODMACommand_Create_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IODMACommand_Create_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IODMACommand_Create_Invocation;
+ struct IODMACommand_PrepareForDMA_Msg_Content
+@@ -140,17 +166,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IODMACommand_PrepareForDMA_Msg * message;
+-#else /* KERNEL */
+         const struct IODMACommand_PrepareForDMA_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IODMACommand_PrepareForDMA_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IODMACommand_PrepareForDMA_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IODMACommand_PrepareForDMA_Invocation;
+ struct IODMACommand_CompleteDMA_Msg_Content
+@@ -197,17 +216,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IODMACommand_CompleteDMA_Msg * message;
+-#else /* KERNEL */
+         const struct IODMACommand_CompleteDMA_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IODMACommand_CompleteDMA_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IODMACommand_CompleteDMA_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IODMACommand_CompleteDMA_Invocation;
+ struct IODMACommand_GetPreparation_Msg_Content
+@@ -258,17 +270,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IODMACommand_GetPreparation_Msg * message;
+-#else /* KERNEL */
+         const struct IODMACommand_GetPreparation_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IODMACommand_GetPreparation_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IODMACommand_GetPreparation_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IODMACommand_GetPreparation_Invocation;
+ struct IODMACommand_PerformOperation_Msg_Content
+@@ -321,17 +326,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IODMACommand_PerformOperation_Msg * message;
+-#else /* KERNEL */
+         const struct IODMACommand_PerformOperation_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IODMACommand_PerformOperation_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IODMACommand_PerformOperation_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IODMACommand_PerformOperation_Invocation;
+ #if !KERNEL
+@@ -445,11 +443,7 @@
+ 
+ #endif /* !KERNEL */
+ 
+-#ifdef KERNEL
+-#define MESSAGE_CONTENT(__field) (messageContent->__field)
+-#else /* KERNEL */
+ #define MESSAGE_CONTENT(__field) (message->content.__field)
+-#endif /* KERNEL */
+ 
+ kern_return_t
+ IODMACommand::Dispatch(const IORPC rpc)
+@@ -461,11 +455,12 @@
+ IODMACommand::_Dispatch(IODMACommand * self, const IORPC rpc)
+ {
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -517,11 +512,12 @@
+ #endif /* !KERNEL */
+ 
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -580,11 +576,7 @@
+ 
+     msg->content.specification = *specification;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     ret = OSMTypeID(IODMACommand)->Invoke(rpc);
+ 
+     if (kIOReturnSuccess == ret)
+@@ -657,11 +649,7 @@
+     if (*segmentsCount > (sizeof(rpl->content.__segments) / sizeof(rpl->content.__segments[0]))) return kIOReturnOverrun;
+     msg->content.segmentsCount = *segmentsCount;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -720,11 +708,7 @@
+ 
+     msg->content.options = options;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -780,11 +764,7 @@
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -857,11 +837,7 @@
+     msg->data__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+     msg->content.data = (OSObjectRef) data;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -889,14 +865,17 @@
+ {
+     IODMACommand_Create_Invocation rpc = { _rpc };
+     IODMACommand_Create_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IODMACommand_Create_Msg *         message = rpc.message;
+-    const IODMACommand_Create_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IODMACommand_Create_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IODMACommand_Create_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IODMACommand_Create_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     IOService * device;
+@@ -933,14 +912,17 @@
+ {
+     IODMACommand_PrepareForDMA_Invocation rpc = { _rpc };
+     IODMACommand_PrepareForDMA_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IODMACommand_PrepareForDMA_Msg *         message = rpc.message;
+-    const IODMACommand_PrepareForDMA_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IODMACommand_PrepareForDMA_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IODMACommand_PrepareForDMA_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IODMACommand_PrepareForDMA_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     IOMemoryDescriptor * memory;
+@@ -986,14 +968,17 @@
+ {
+     IODMACommand_CompleteDMA_Invocation rpc = { _rpc };
+     IODMACommand_CompleteDMA_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IODMACommand_CompleteDMA_Msg *         message = rpc.message;
+-    const IODMACommand_CompleteDMA_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IODMACommand_CompleteDMA_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IODMACommand_CompleteDMA_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IODMACommand_CompleteDMA_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+ 
+@@ -1024,14 +1009,17 @@
+ {
+     IODMACommand_GetPreparation_Invocation rpc = { _rpc };
+     IODMACommand_GetPreparation_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IODMACommand_GetPreparation_Msg *         message = rpc.message;
+-    const IODMACommand_GetPreparation_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IODMACommand_GetPreparation_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IODMACommand_GetPreparation_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IODMACommand_GetPreparation_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+ 
+@@ -1065,14 +1053,17 @@
+ {
+     IODMACommand_PerformOperation_Invocation rpc = { _rpc };
+     IODMACommand_PerformOperation_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IODMACommand_PerformOperation_Msg *         message = rpc.message;
+-    const IODMACommand_PerformOperation_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IODMACommand_PerformOperation_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IODMACommand_PerformOperation_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IODMACommand_PerformOperation_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     IOMemoryDescriptor * data;

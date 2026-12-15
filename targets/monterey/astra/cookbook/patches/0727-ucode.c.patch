@@ -1,0 +1,42 @@
+--- a/osfmk/i386/ucode.c
++++ b/osfmk/i386/ucode.c
+@@ -46,6 +46,8 @@
+ 
+ #define IA32_BIOS_UPDT_TRIG (0x79) /* microcode update trigger MSR */
+ 
++extern unsigned xnul_current_cpu_vendor(void);
++
+ struct intel_ucupdate *global_update = NULL;
+ 
+ /* Exceute the actual update! */
+@@ -116,6 +118,7 @@
+ static void
+ cpu_apply_microcode(void)
+ {
++ if (xnul_current_cpu_vendor()!=1) panic("Non-Intel microcode apply");
+ 	/* grab the lock */
+ 	lck_spin_lock(&ucode_slock);
+ 
+@@ -142,6 +145,13 @@
+ void
+ ucode_update_wake_and_apply_cpu_was()
+ {
++ unsigned vendor=xnul_current_cpu_vendor();
++ if (vendor!=1) {
++  if (vendor!=2 || global_update)
++   panic("Unsupported CPU microcode wake context");
++  cpuid_do_was();
++  return;
++ }
+ 	if (global_update) {
+ 		kprintf("ucode: Re-applying update after wake (CPU #%d)\n", cpu_number());
+ 		cpu_update(NULL);
+@@ -224,6 +234,8 @@
+ 	int error;
+ 	char arg[16];
+ 
++ if (xnul_current_cpu_vendor()!=1) return ENOTSUP;
++
+ 	if (PE_parse_boot_argn("-x", arg, sizeof(arg))) {
+ 		printf("ucode: no updates in safe mode\n");
+ 		return EPERM;

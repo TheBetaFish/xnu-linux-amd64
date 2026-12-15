@@ -1,0 +1,58 @@
+--- a/osfmk/kern/zalloc.c
++++ b/osfmk/kern/zalloc.c
+@@ -3022,6 +3022,11 @@
+  * Such HW is no longer supported, but VM of newer OSes on older
+  * bare metal is made to limp along (with reduced security) this way.
+  */
++#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++extern boolean_t xnul_amd_zone_rdrand(boolean_t *,boolean_t);
++static boolean_t xnul_zone_boot_entropy_active;
++boolean_t xnul_zone_boot_entropy_complete;
++#endif
+ static uint64_t
+ zalloc_random_mask64(uint32_t bits)
+ {
+@@ -3029,9 +3034,20 @@
+ 	uint64_t v;
+ 
+ #if __x86_64__
+-	if (__probable(cpuid_features() & CPUID_FEATURE_RDRAND)) {
++	boolean_t rdrand_present;
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ boolean_t early=xnul_zone_boot_entropy_active ||
++    (xnul_zone_boot_entropy_complete && (startup_phase==STARTUP_SUB_KMEM ||
++     startup_phase==STARTUP_SUB_PERCPU || startup_phase==STARTUP_SUB_CODESIGNING ||
++     startup_phase==STARTUP_SUB_OSLOG || startup_phase==STARTUP_SUB_MACH_IPC));
++ if (!xnul_amd_zone_rdrand(&rdrand_present,early))
++#endif
++  rdrand_present=!!(cpuid_features()&CPUID_FEATURE_RDRAND);
++ if (__probable(rdrand_present)) {
+ 		asm volatile ("1: rdrand %0; jnc 1b\n" : "=r" (v) :: "cc");
+ 		v &= mask;
++
++
+ 	} else {
+ 		disable_preemption();
+ 		int cpu = cpu_number();
+@@ -9336,6 +9352,9 @@
+ 	 *
+ 	 * Woops, you can't guarantee that anymore.
+ 	 */
++#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ xnul_zone_boot_entropy_active=TRUE;
++#endif
+ 	for (zone_id_t i = 1; i < MAX_ZONES; i++) {
+ 		uint32_t r = zalloc_random_uniform32(0,
+ 		    ZSECURITY_CONFIG_GENERAL_SUBMAPS * 2);
+@@ -9343,6 +9362,11 @@
+ 		zone_security_array[i].z_submap_from_end = (r & 1);
+ 		zone_security_array[i].z_submap_idx += (r >> 1);
+ 	}
++#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ xnul_zone_boot_entropy_active=FALSE;
++ xnul_zone_boot_entropy_complete=TRUE;
++#endif
++
+ #endif /* ZSECURITY_CONFIG(SAD_FENG_SHUI) */
+ 
+ 	thread_call_setup_with_options(&zone_expand_callout,

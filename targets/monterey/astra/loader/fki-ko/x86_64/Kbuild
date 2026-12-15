@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Use the same FKI sources for the downstream built-in driver and the
+# external Hosted module. Neither build changes architecture admission.
+ifeq ($(KBUILD_EXTMOD),)
+obj-$(CONFIG_XNULINUX_FKI) += fki.o
+else
+ifeq ($(CONFIG_XNULINUX_FKI),y)
+$(error FKI is already built into this target kernel; a second external FKI provider is unsupported)
+endif
+obj-m += fki.o
+endif
+fki-y := fki_common.o fki_hostcall.o fki_chan.o fki_x86_clock.o fki_x86_contig.o fki_x86_module.o \
+	fki_x86_exec.o exec/cpu.o exec/arch/x86_64/world.o exec/arch/x86_64/world_asm.o
+ccflags-y += -I$(src)/exec/include
+asflags-y += -I$(src)/exec/include
+# Code that runs in the foreign world must not be rewritten into call-depth-tracking thunks, and objtool cannot model
+# the world switch (Beringia host/Kbuild, the same settings).
+OBJECT_FILES_NON_STANDARD_exec/arch/x86_64/world_asm.o := y
+ifneq ($(KBUILD_EXTMOD),)
+OBJECT_FILES_NON_STANDARD_fki.o := y
+endif

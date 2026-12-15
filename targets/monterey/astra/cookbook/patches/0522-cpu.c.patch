@@ -1,0 +1,43 @@
+--- a/osfmk/i386/cpu.c
++++ b/osfmk/i386/cpu.c
+@@ -100,6 +100,11 @@
+ 	cpu_thread_halt();
+ }
+ 
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++boolean_t xnul_amd_boot_cpu_identity(cpu_type_t *,cpu_subtype_t *);
++uint32_t xnul_amd_boot_cpu_report[5];
++#endif
++
+ void
+ cpu_init(void)
+ {
+@@ -108,10 +113,24 @@
+ 	timer_call_queue_init(&cdp->rtclock_timer.queue);
+ 	cdp->rtclock_timer.deadline = EndOfAllTime;
+ 
+-	cdp->cpu_type = cpuid_cputype();
+-	cdp->cpu_subtype = cpuid_cpusubtype();
+-
+-	i386_activate_cpu();
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ boolean_t private_identity=xnul_amd_boot_cpu_identity(&cdp->cpu_type,&cdp->cpu_subtype);
++ if (!private_identity)
++#endif
++ {
++  cdp->cpu_type = cpuid_cputype();
++  cdp->cpu_subtype = cpuid_cpusubtype();
++ }
++ i386_activate_cpu();
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ if(private_identity){
++  xnul_amd_boot_cpu_report[0]=1;
++  xnul_amd_boot_cpu_report[1]=cdp->cpu_type;
++  xnul_amd_boot_cpu_report[2]=cdp->cpu_subtype;
++  xnul_amd_boot_cpu_report[3]=cdp->cpu_running;
++  xnul_amd_boot_cpu_report[4]=cdp->cpu_number;
++ }
++#endif
+ }
+ 
+ kern_return_t

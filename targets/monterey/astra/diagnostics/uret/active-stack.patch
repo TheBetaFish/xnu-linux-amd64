@@ -1,0 +1,122 @@
+--- a/arch/x86/kernel/fki_cpu.c
++++ b/arch/x86/kernel/fki_cpu.c
+@@ -1627,6 +1627,48 @@
+ 	return true;
+ }
+ 
++/*
++ * A same-map, non-pagezero switch need not produce XNUMAPS1. Its first
++ * hostcall can land on a different, already active thread's guarded stack.
++ * Only the interval owner calls here after a real hostcall, MM restore and
++ * both TLB landings. Retire the delivery window only with independent
++ * proof of the live kernel stack and its disjoint saved-state pages.
++ */
++void fki_cpu_user_stack_landed(struct fki_cpu *c, const struct fki_view *kview)
++{
++	const struct fki_xnu_user_abi *a = c->user_abi;
++	unsigned long pages[2 * MONTEREY_STACK_PAGES], base, va;
++	u64 state, top;
++	unsigned int j;
++	struct fki_translation x;
++
++	lockdep_assert_irqs_disabled();
++	if (!c->user_window || !user_pair_current(c, kview) || c->user_mode ||
++	    c->handler_pending || c->inject_rip || c->reason != FKI_EXIT_EVENT ||
++	    c->cr3_at_exit != c->kernel_cr3 || c->foreign_cr3 != c->kernel_cr3 ||
++	    c->regs.cs != FKI_FOREIGN_CS || c->regs.ss != 0x10 ||
++	    !(c->regs.rflags & X86_EFLAGS_IF) || c->foreign_gs != c->irq_cpu_data ||
++	    !c->user_kstack_base || !a->r64_size ||
++	    !current_user_state(kview, c, &state, &top) ||
++	    !irq_stack_pages(kview, c, &base, pages) ||
++	    base == c->user_kstack_base || top != base + MONTEREY_STACK_SIZE - MONTEREY_IKS_SIZE)
++		return;
++
++	for (va = state & PAGE_MASK;; va += PAGE_SIZE) {
++		if (!user_abi_page(kview, c, va, &x))
++			return;
++		for (j = 0; j < ARRAY_SIZE(pages); j++)
++			if (pages[j] == x.pa)
++				return;
++		if (state + a->r64_size - 1 - va < PAGE_SIZE)
++			break;
++	}
++
++	c->user_window = false;
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++		pr_info_once("fki: user window retired on validated active stack\n");
++}
++
+ /* Failure-only reason for a refused XNUURET1 frame. Flag bits and
+  * selectors only; never a user or kernel address. */
+ static noinline int uret_denied(const char *reason, u64 value)
+@@ -1634,6 +1676,13 @@
+ 	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
+ 		pr_info("fki: uret rejected reason=%s value=%#llx\n", reason, value);
+ 	return -EPERM;
++}
++
++static noinline int uret_invalid(const char *reason)
++{
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++		pr_info("fki: uret state rejected reason=%s\n", reason);
++	return -EINVAL;
+ }
+ 
+ /*
+@@ -1653,12 +1702,24 @@
+ 	u32 i;
+ 
+ 	lockdep_assert_irqs_disabled();
+-	if (!user_pair_current(c, kview) || c->user_mode || c->user_window ||
+-	    c->foreign_cr3 != c->kernel_cr3 || c->regs.cs != FKI_FOREIGN_CS ||
+-	    c->foreign_gs != c->irq_cpu_data || (state_va & 15) || !a->r64_size ||
+-	    state_va > ULONG_MAX - a->r64_size ||
+-	    !current_user_state(kview, c, &state, &top) || state_va != state)
+-		return -EINVAL;
++	if (!user_pair_current(c, kview))
++		return uret_invalid("pair");
++	if (c->user_mode)
++		return uret_invalid("mode");
++	if (c->user_window)
++		return uret_invalid("window");
++	if (c->foreign_cr3 != c->kernel_cr3)
++		return uret_invalid("cr3");
++	if (c->regs.cs != FKI_FOREIGN_CS)
++		return uret_invalid("kernel-cs");
++	if (c->foreign_gs != c->irq_cpu_data)
++		return uret_invalid("gs");
++	if ((state_va & 15) || !a->r64_size || state_va > ULONG_MAX - a->r64_size)
++		return uret_invalid("state-range");
++	if (!current_user_state(kview, c, &state, &top))
++		return uret_invalid("current-state");
++	if (state_va != state)
++		return uret_invalid("state-identity");
+ 	/* The whole save area must be dynamic loan RAM, not only the words read. */
+ 	for (word = state_va & PAGE_MASK; word < state_va + a->r64_size; word += PAGE_SIZE) {
+ 		struct fki_translation x;
+--- a/arch/x86/kernel/fki_interval.c
++++ b/arch/x86/kernel/fki_interval.c
+@@ -877,6 +877,12 @@
+ 	 * kernel member. Failure to build that entry is terminal. */
+ 	if (c->reason != FKI_EXIT_ABANDONED)
+ 		c->handler_pending = false;
++	/* Only a settled hostcall in the owned kernel member is eligible.
++	 * Do not retire pending delivery on an abandoned entry or MM veto. */
++	if (kind == FKI_SLICE_HOSTCALL && c->user_window && !i->revoked &&
++	    i->view && i->user_view && pair_drained(i) &&
++	    entry_view(i, c) == i->view && fki_view_published(i->user_view))
++		fki_cpu_user_stack_landed(c, i->view);
+ 	if (kind == FKI_SLICE_USER || kind == FKI_SLICE_SYSCALL ||
+ 	    kind == FKI_SLICE_KERNEL) {
+ 		int delivery = -ECANCELED;
+--- a/arch/x86/include/asm/fki_switch.h
++++ b/arch/x86/include/asm/fki_switch.h
+@@ -350,6 +350,8 @@
+  * the kernel member) and arm a CPL3 entry into the user member. */
+ int fki_interval_user_return(struct fki_interval *handle, u64 epoch, u64 sequence,
+ 			     struct fki_cpu *c, unsigned long state_va);
++/* Under interval_lock, after real hostcall landing and both view flushes. */
++void fki_cpu_user_stack_landed(struct fki_cpu *c, const struct fki_view *kview);
+ /* Under interval_lock only. */
+ int fki_cpu_user_load(struct fki_cpu *c, const struct fki_view *kview,
+ 		      unsigned long state_va);

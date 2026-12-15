@@ -1,0 +1,168 @@
+--- a/osfmk/prng/prng_random.c
++++ b/osfmk/prng/prng_random.c
+@@ -49,27 +49,73 @@
+ #define SEED_SIZE (SHA256_DIGEST_LENGTH)
+ static uint8_t bootseed[SEED_SIZE];
+ 
+-static void
++static uint32_t
+ bootseed_init_bootloader(const struct ccdigest_info * di, ccdigest_ctx_t ctx)
+ {
+ 	uint8_t seed[64];
+ 	uint32_t n;
+ 
+ 	n = PE_get_random_seed(seed, sizeof(seed));
+-	if (n < sizeof(seed)) {
+-		/*
+-		 * Insufficient entropy is fatal.  We must fill the
+-		 * entire entropy buffer during initializaton.
+-		 */
+-		panic("Expected %lu seed bytes from bootloader, but got %u.", sizeof(seed), n);
+-	}
+-
+-	ccdigest_update(di, ctx, sizeof(seed), seed);
+-	cc_clear(sizeof(seed), seed);
++ if (n == sizeof(seed))
++  ccdigest_update(di, ctx, sizeof(seed), seed);
++ cc_clear(sizeof(seed), seed);
++ return n;
+ }
+ 
+ #if defined(__x86_64__)
+ #include <i386/cpuid.h>
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++/*
++ * The explicitly selected Milan TCG fixture needs only the two architectural
++ * entropy instruction flags before cpu_desc_load(). Avoid triggering full
++ * machine discovery from the early DRBG. Keep the seed, entropy loops,
++ * digest and failure paths unchanged. All other CPUs keep the original path.
++ */
++static boolean_t
++xnul_early_entropy_flags(uint32_t *leaf1_ecx, uint32_t *leaf7_ebx)
++{
++ uint32_t r[4]; do_cpuid(0,r);
++ if(r[1]!=0x68747541u||r[3]!=0x69746e65u||r[2]!=0x444d4163u||r[0]<7)
++  return FALSE;
++ do_cpuid(1,r);
++ if((r[0]&0x0fff0ff0u)!=0x00a00f10u||!(r[2]&(1u<<31)))
++  return FALSE;
++ *leaf1_ecx=r[2];do_cpuid(7,r);*leaf7_ebx=r[1];
++ return TRUE;
++}
++/* Retain the existing bounded retry budget across calls. */
++static uint32_t xnul_dp350_attempts;
++static boolean_t
++xnul_bootseed_fallback(const struct ccdigest_info *di, ccdigest_ctx_t ctx)
++{
++ uint32_t l1=0,l7=0;
++ uint64_t seed[SEED_SIZE / sizeof(uint64_t)]={0};
++ uint64_t x=0;
++ uint8_t ok;
++ boolean_t good=FALSE;
++ size_t i=0;
++ if (!xnul_early_entropy_flags(&l1,&l7) || !(l7&(1u<<18)))
++  goto out;
++ while (i < sizeof(seed)/sizeof(seed[0]) && xnul_dp350_attempts < 64) {
++  asm volatile ("rdseed %0; setc %1" : "=r"(x), "=qm"(ok) : : "cc");
++  xnul_dp350_attempts++;
++  if (ok) {
++   seed[i++]=x;
++  } else cpu_pause();
++ }
++ if (i != sizeof(seed)/sizeof(seed[0])) goto out;
++ /* Constant-batch sanity check, not an entropy estimate. */
++ if (seed[0]==seed[1] && seed[0]==seed[2] && seed[0]==seed[3])
++  goto out;
++ ccdigest_update(di,ctx,sizeof(seed),seed);
++ good=TRUE;
++out:
++ cc_clear(sizeof(x),&x);
++ cc_clear(sizeof(seed),seed);
++ return good;
++}
++#endif
++
+ 
+ static void
+ bootseed_init_native(const struct ccdigest_info * di, ccdigest_ctx_t ctx)
+@@ -79,7 +125,14 @@
+ 	size_t i = 0;
+ 	size_t n;
+ 
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ uint32_t leaf1_ecx=0,leaf7_ebx=0;
++ boolean_t fixture=xnul_early_entropy_flags(&leaf1_ecx,&leaf7_ebx);
++ if (fixture ? !!(leaf7_ebx&(1u<<18)) :
++     !!(cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_RDSEED)) {
++#else
+ 	if (cpuid_leaf7_features() & CPUID_LEAF7_FEATURE_RDSEED) {
++#endif
+ 		n = SEED_SIZE / sizeof(x);
+ 
+ 		while (i < n) {
+@@ -92,7 +145,12 @@
+ 				cpu_pause();
+ 			}
+ 		}
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ } else if (fixture ? !!(leaf1_ecx&(1u<<30)) :
++     !!(cpuid_features() & CPUID_FEATURE_RDRAND)) {
++#else
+ 	} else if (cpuid_features() & CPUID_FEATURE_RDRAND) {
++#endif
+ 		// The Intel documentation guarantees a reseed every 512 rdrand calls.
+ 		n = (SEED_SIZE / sizeof(x)) * 512;
+ 
+@@ -127,8 +185,15 @@
+ 	ccdigest_di_decl(di, ctx);
+ 	ccdigest_init(di, ctx);
+ 
+-	bootseed_init_bootloader(di, ctx);
+-	bootseed_init_native(di, ctx);
++ uint32_t n=bootseed_init_bootloader(di,ctx);
++ if (n==64) {
++  bootseed_init_native(di,ctx);
++ } else {
++#if defined(__x86_64__) && defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++  if (!xnul_bootseed_fallback(di,ctx))
++#endif
++   panic("Expected %lu seed bytes from bootloader, but got %u.", (unsigned long)64, n);
++ }
+ 
+ 	ccdigest_final(di, ctx, bootseed);
+ 	ccdigest_di_clear(di, ctx);
+@@ -296,6 +361,7 @@
+ void
+ read_random(void * buffer, u_int numbytes)
+ {
++	if (!prng_ready) panic("read_random: kernel PRNG not registered");
+ 	prng_funcs.refresh(prng_ctx);
+ 	read_random_generate(buffer, numbytes);
+ }
+@@ -339,13 +405,15 @@
+ write_random(void * buffer, u_int numbytes)
+ {
+ 	uint8_t seed[SHA256_DIGEST_LENGTH];
+-	SHA256_CTX ctx;
++	ccdigest_ctx_decl(32, 64, ctx);
+ 
+ 	/* hash the input to minimize the time we need to hold the lock */
+-	SHA256_Init(&ctx);
+-	SHA256_Update(&ctx, buffer, numbytes);
+-	SHA256_Final(seed, &ctx);
+-
++	ccdigest_init(&ccsha256_ltc_di, ctx);
++	ccdigest_update(&ccsha256_ltc_di, ctx, numbytes, buffer);
++	ccdigest_final(&ccsha256_ltc_di, ctx, seed);
++	ccdigest_ctx_clear(32, 64, ctx);
++
++	if (!prng_ready) panic("write_random: kernel PRNG not registered");
+ 	prng_funcs.reseed(prng_ctx, sizeof(seed), seed);
+ 	cc_clear(sizeof(seed), seed);
+ 
+@@ -420,3 +488,5 @@
+ 	}
+ 	return rbits;
+ }
++
++int xnul_prng_is_ready(void) { return prng_ready; }

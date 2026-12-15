@@ -1,0 +1,214 @@
+--- a/linux-overlay/arch/x86/kernel/fki_cpu.c
++++ b/linux-overlay/arch/x86/kernel/fki_cpu.c
+@@ -415,8 +415,25 @@
+ 	       !fki_view_role_busy(v, pa);
+ }
+ 
++/* XNULINUX 2026-12-13. Report the rejecting predicate on the quiescent
++ * build path. Only loan-relative offsets, never a host PFN or address.
++ * No state survives a rejection. The worker records sequence and revision. */
++static noinline int view_denied(const char *stage, const char *reason,
++			       unsigned long offset, unsigned long bytes,
++			       unsigned int level, unsigned int slot,
++			       unsigned long rights, unsigned long ceiling)
++{
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++		pr_info("fki: view rejected stage=%s reason=%s off=%#lx bytes=%#lx level=%u slot=%u want=%#lx have=%#lx\n",
++			stage, reason, offset, bytes, level, slot, rights, ceiling);
++	return -EACCES;
++}
++
++#define FKI_DIAG_BITS (_PAGE_PRESENT | _PAGE_RW | _PAGE_USER | _PAGE_NX | _PAGE_GLOBAL | \
++		       _PAGE_PWT | _PAGE_PCD | _PAGE_PSE)
++
+ /* Descend only into tables this view allocated; never into a large leaf. */
+-static unsigned long *next_level(struct fki_view *v, unsigned long *entry, unsigned long leaf)
++static unsigned long *next_level(struct fki_view *v, unsigned long *entry, unsigned long leaf, unsigned int level)
+ {
+ 	unsigned long *page;
+ 
+@@ -425,7 +442,9 @@
+ 			return ERR_PTR(-EEXIST);
+ 		if (((leaf & _PAGE_RW) && !(*entry & _PAGE_RW)) ||
+ 		    (!(leaf & _PAGE_NX) && (*entry & _PAGE_NX)))
+-			return ERR_PTR(-EACCES);
++			return ERR_PTR(view_denied("transition", "ancestor", 0, PAGE_SIZE,
++						   level, 0, leaf & FKI_DIAG_BITS,
++						   *entry & FKI_DIAG_BITS));
+ 		return __va(*entry & PTE_PFN_MASK);
+ 	}
+ 	if (*entry)
+@@ -448,12 +467,13 @@
+ 		unsigned long *t = (unsigned long *)v->pgd;
+ 
+ 		if (seal_conflict(&v->seal, PFN_PHYS(pfn), PAGE_SIZE, leaf))
+-			return -EACCES;
+-		t = next_level(v, &t[pgd_index(va)], leaf);
++			return view_denied("transition", "sealed", 0, PAGE_SIZE,
++					   1, 0, leaf & FKI_DIAG_BITS, 0);
++		t = next_level(v, &t[pgd_index(va)], leaf, 4);
+ 		if (!IS_ERR(t))
+-			t = next_level(v, &t[pud_index(va)], leaf);
++			t = next_level(v, &t[pud_index(va)], leaf, 3);
+ 		if (!IS_ERR(t))
+-			t = next_level(v, &t[pmd_index(va)], leaf);
++			t = next_level(v, &t[pmd_index(va)], leaf, 2);
+ 		if (IS_ERR(t))
+ 			return PTR_ERR(t);
+ 		if (t[pte_index(va)])
+@@ -808,6 +828,11 @@
+ 	return 0;
+ }
+ 
++static unsigned long view_rights(const struct fki_translation *x)
++{
++	return _PAGE_PRESENT | (x->write ? _PAGE_RW : 0) | (x->execute ? 0 : _PAGE_NX);
++}
++
+ static int check_idle_leaf(const struct fki_view *first, unsigned long pa,
+ 			   unsigned long size, unsigned long e)
+ {
+@@ -866,14 +891,55 @@
+ 	       efi.pa == args_pa + PAGE_SIZE && !efi.write && !efi.execute;
+ }
+ 
++/* Inspect only validated Linux-owned copies after the original test failed.
++ * A zero rights mask means absent. Equality of translations is recorded
++ * without printing the addresses. */
++static noinline void resume_reason(const struct fki_view *prev, const struct fki_view *next,
++				   const struct fki_cpu *cpu, unsigned long args_pa)
++{
++	const unsigned long high = 0xffffff8000000000UL;
++	const unsigned long addr[] = { high + args_pa, high + args_pa + PAGE_SIZE,
++		cpu->regs.rip, cpu->regs.rsp - 1, cpu->foreign_gs, cpu->foreign_fs };
++	static const char * const names[] = { "args", "efi", "rip", "stack", "gs", "fs" };
++	unsigned int i;
++
++	if ((args_pa & ~PAGE_MASK) || args_pa > (1UL << 32) - 2 * PAGE_SIZE) {
++		pr_info("fki: view rejected stage=resume reason=args-range\n");
++		return;
++	}
++	for (i = 0; i < ARRAY_SIZE(addr); i++) {
++		struct fki_translation a, b;
++		bool old, new, match;
++
++		if (i >= 4 && !addr[i])
++			continue;
++		if (i == 3 && !cpu->regs.rsp) {
++			pr_info("fki: view rejected stage=resume reason=null-stack\n");
++			continue;
++		}
++		old = lookup_view(prev, addr[i], &a);
++		new = lookup_view(next, addr[i], &b);
++		match = old && new && a.pa == b.pa;
++		pr_info("fki: resume %s prev=%#lx next=%#lx same=%u prev_identity=%u next_identity=%u\n",
++			names[i], old ? view_rights(&a) : 0, new ? view_rights(&b) : 0,
++			match, i < 2 && old && a.pa == addr[i] - high,
++			i < 2 && new && b.pa == addr[i] - high);
++	}
++}
++
+ int fki_view_check_resume(const struct fki_view *first, const struct fki_view *next,
+ 			  const struct fki_cpu *cpu, unsigned long args_pa)
+ {
+ 	if (!monterey_boot_aliases(first, args_pa) || !monterey_boot_aliases(next, args_pa) ||
+ 	    !same_translation(first, next, cpu->regs.rip, false, true) ||
+ 	    !cpu->regs.rsp || !same_translation(first, next, cpu->regs.rsp - 1, true, false) ||
+-	    !same_base(first, next, cpu->foreign_gs) || !same_base(first, next, cpu->foreign_fs))
++	    !same_base(first, next, cpu->foreign_gs) || !same_base(first, next, cpu->foreign_fs)) {
++		if (IS_ENABLED(CONFIG_DEBUG_ENTRY)) {
++			pr_info("fki: view rejected stage=resume reason=continuity\n");
++			resume_reason(first, next, cpu, args_pa);
++		}
+ 		return -EACCES;
++	}
+ 	return 0;
+ }
+ 
+@@ -961,10 +1027,17 @@
+ 		return -ERANGE;
+ 	if (in->kernel_sync && index >= in->first_dynamic &&
+ 	    (!in->owned || !in->owned[index]))
+-		return -EACCES;
++		return view_denied("import", "table-owner",
++				   in->table_pa - in->leaf_pa + PFN_PHYS(index),
++				   PAGE_SIZE, 0, 0, 1, 0);
+ 	pa = in->table_pa + PFN_PHYS(index);
+-	if (!lookup_view(in->first_view, pa, &x) || x.pa != pa || !x.write || x.execute)
+-		return -EACCES;
++	if (!lookup_view(in->first_view, pa, &x))
++		return view_denied("import", "table-absent", pa - in->leaf_pa, PAGE_SIZE,
++				   0, 0, _PAGE_PRESENT | _PAGE_RW | _PAGE_NX, 0);
++	if (x.pa != pa || !x.write || x.execute)
++		return view_denied("import", x.pa != pa ? "table-alias" : "table-rights",
++				   pa - in->leaf_pa, PAGE_SIZE, 0, 0,
++				   _PAGE_PRESENT | _PAGE_RW | _PAGE_NX, view_rights(&x));
+ 	page = pfn_to_page(PHYS_PFN(pa));
+ 	if (is_page_hwpoison(page))
+ 		return -EHWPOISON;
+@@ -1071,6 +1144,30 @@
+ 		levels[index++] = old | rights;
+ 	}
+ 	return 0;
++}
++
++/* A large leaf may fail inside the range. Walk the immutable ceiling
++ * only on rejection. Do not read a guest table again. */
++static noinline void report_idle_leaf(const struct fki_view_import *in, unsigned long pa,
++				      unsigned long size, unsigned long e, int level, int slot)
++{
++	while (size) {
++		struct fki_translation x;
++		unsigned long step;
++		bool found = lookup_view(in->first_view, pa, &x);
++
++		if (!found || x.pa != pa || ((e & _PAGE_RW) && !x.write) ||
++		    (!(e & _PAGE_NX) && !x.execute)) {
++			view_denied("import", !found ? "idle-absent" :
++				    x.pa != pa ? "idle-alias" : "idle-rights",
++				    pa - in->leaf_pa, size, level, slot,
++				    e & FKI_DIAG_BITS, found ? view_rights(&x) : 0);
++			break;
++		}
++		step = min(size, x.remaining);
++		pa += step;
++		size -= step;
++	}
+ }
+ 
+ static int import_level(struct fki_view *v, const struct fki_view_import *in,
+@@ -1138,10 +1235,17 @@
+ 			    (level > 1 && (e & _PAGE_PAT_LARGE)) ||
+ 			    (level == 1 && (e & _PAGE_PAT)) ||
+ 			    pa < in->leaf_pa || size > in->leaf_bytes ||
+-			    pa - in->leaf_pa > in->leaf_bytes - size)
+-				return -EACCES;
++			    pa - in->leaf_pa > in->leaf_bytes - size) {
++				bool outside = pa < in->leaf_pa || size > in->leaf_bytes ||
++					pa - in->leaf_pa > in->leaf_bytes - size;
++
++				return view_denied("import", outside ? "leaf-range" : "leaf-flags",
++						   outside ? ~0UL : pa - in->leaf_pa, size,
++						   level, i, e & FKI_DIAG_BITS, 0);
++			}
+ 			if (seal_conflict(&in->seal, pa, size, e))
+-				return -EACCES;
++				return view_denied("import", "sealed", pa - in->leaf_pa, size,
++						   level, i, e & FKI_DIAG_BITS, _PAGE_NX);
+ 			if (u) {
+ 				rc = check_task_leaf(in, levels, pa, size, access);
+ 				if (rc)
+@@ -1162,8 +1266,12 @@
+ 
+ 				rc = check_idle_leaf(in->first_view, pa, size,
+ 						     uexec ? e | _PAGE_NX : e);
+-				if (rc)
++				if (rc) {
++					if (IS_ENABLED(CONFIG_DEBUG_ENTRY) && rc == -EACCES)
++						report_idle_leaf(in, pa, size, uexec ? e | _PAGE_NX : e,
++								 level, i);
+ 					return rc;
++				}
+ 			}
+ 			continue;
+ 		}

@@ -1,0 +1,401 @@
+--- /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/generated-modern/IOUserClient.iig.cpp
++++ /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/monterey/generated/DriverKit/IOUserClient.iig.cpp
+@@ -15,6 +15,39 @@
+ #include <DriverKit/IOBufferMemoryDescriptor.h>
+ /* @iig end */
+ 
++
++
++/* XNU 8020 kernel-only compatibility probe. No IORPC ABI field additions. */
++#if KERNEL
++static IORPCMessage *xnulinux_checked_rpc_content(const IORPC rpc)
++{
++    IORPCMessageMach *mach = rpc.message;
++    if (!mach || rpc.sendSize < sizeof(*mach) + sizeof(IORPCMessage))
++        return NULL;
++    const size_t n = mach->msgh.msgh_size;
++    if (n > rpc.sendSize || n < sizeof(*mach) + sizeof(IORPCMessage) ||
++        mach->msgh.msgh_id != kIORPCVersion190615)
++        return NULL;
++    size_t offset = sizeof(*mach);
++    for (uint32_t i = 0; i < mach->msgh_body.msgh_descriptor_count; ++i) {
++        /* Validate a descriptor before letting the pinned implementation walk it.
++         * x86_64 kernel port and OOL descriptors have the same size. */
++        static_assert(sizeof(mach_msg_port_descriptor_t) == sizeof(mach_msg_ool_descriptor_t), "descriptor width");
++        if (n - offset < sizeof(mach_msg_port_descriptor_t) + sizeof(IORPCMessage))
++            return NULL;
++        const auto *desc = (const mach_msg_port_descriptor_t *)((const char *)mach + offset);
++        if (desc->type != MACH_MSG_PORT_DESCRIPTOR && desc->type != MACH_MSG_OOL_DESCRIPTOR)
++            return NULL;
++        offset += sizeof(*desc);
++    }
++    if (n - offset < sizeof(IORPCMessage)) return NULL;
++    auto *content = IORPCMessageFromMach(mach, false);
++    if ((const char *)content != (const char *)mach + offset) return NULL;
++    if (content->objectRefs > (n - offset - sizeof(IORPCMessage))/sizeof(OSObjectRef))
++        return NULL;
++    return content;
++}
++#endif
+ 
+ #if __has_builtin(__builtin_load_member_function_pointer)
+ #define SimpleMemberFunctionCast(cfnty, self, func) (cfnty)__builtin_load_member_function_pointer(self, func)
+@@ -76,17 +109,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOUserClient_AsyncCompletion_Msg * message;
+-#else /* KERNEL */
+         const struct IOUserClient_AsyncCompletion_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOUserClient_AsyncCompletion_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOUserClient_AsyncCompletion_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOUserClient_AsyncCompletion_Invocation;
+ struct IOUserClient_CopyClientMemoryForType_Msg_Content
+@@ -137,17 +163,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOUserClient_CopyClientMemoryForType_Msg * message;
+-#else /* KERNEL */
+         const struct IOUserClient_CopyClientMemoryForType_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOUserClient_CopyClientMemoryForType_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOUserClient_CopyClientMemoryForType_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOUserClient_CopyClientMemoryForType_Invocation;
+ struct IOUserClient_CreateMemoryDescriptorFromClient_Msg_Content
+@@ -203,17 +222,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOUserClient_CreateMemoryDescriptorFromClient_Msg * message;
+-#else /* KERNEL */
+         const struct IOUserClient_CreateMemoryDescriptorFromClient_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOUserClient_CreateMemoryDescriptorFromClient_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOUserClient_CreateMemoryDescriptorFromClient_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOUserClient_CreateMemoryDescriptorFromClient_Invocation;
+ struct IOUserClient_CopyClientEntitlements_Msg_Content
+@@ -265,17 +277,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOUserClient_CopyClientEntitlements_Msg * message;
+-#else /* KERNEL */
+         const struct IOUserClient_CopyClientEntitlements_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOUserClient_CopyClientEntitlements_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOUserClient_CopyClientEntitlements_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOUserClient_CopyClientEntitlements_Invocation;
+ struct IOUserClient__ExternalMethod_Msg_Content
+@@ -357,17 +362,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOUserClient__ExternalMethod_Msg * message;
+-#else /* KERNEL */
+         const struct IOUserClient__ExternalMethod_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOUserClient__ExternalMethod_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOUserClient__ExternalMethod_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOUserClient__ExternalMethod_Invocation;
+ #if !KERNEL
+@@ -483,11 +481,7 @@
+ 
+ #endif /* !KERNEL */
+ 
+-#ifdef KERNEL
+-#define MESSAGE_CONTENT(__field) (messageContent->__field)
+-#else /* KERNEL */
+ #define MESSAGE_CONTENT(__field) (message->content.__field)
+-#endif /* KERNEL */
+ 
+ kern_return_t
+ IOUserClient::Dispatch(const IORPC rpc)
+@@ -499,11 +493,12 @@
+ IOUserClient::_Dispatch(IOUserClient * self, const IORPC rpc)
+ {
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -551,11 +546,12 @@
+ #endif /* !KERNEL */
+ 
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -609,11 +605,7 @@
+ 
+     msg->content.asyncDataCount = asyncDataCount;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = NULL, .sendSize = sizeof(*msg), .replySize = 0, .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = NULL, .sendSize = sizeof(*msg), .replySize = 0 };
+-#endif /* KERNEL */
+     ret = action->Invoke(rpc);
+ 
+ }
+@@ -654,11 +646,7 @@
+ 
+     msg->content.type = type;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -727,11 +715,7 @@
+     if (segmentsCount > (sizeof(msg->content.__segments) / sizeof(msg->content.__segments[0]))) return kIOReturnOverrun;
+     bcopy(segments, &msg->content.__segments[0], segmentsCount * sizeof(msg->content.__segments[0]));
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -787,11 +771,7 @@
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -885,11 +865,7 @@
+     msg->completion__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+     msg->content.completion = (OSObjectRef) completion;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -962,12 +938,15 @@
+ {
+     IOUserClient_AsyncCompletion_Invocation rpc = { _rpc };
+     IOUserClient_AsyncCompletion_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOUserClient_AsyncCompletion_Msg *         message = rpc.message;
+-    const IOUserClient_AsyncCompletion_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOUserClient_AsyncCompletion_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOUserClient_AsyncCompletion_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOUserClient_AsyncCompletion_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+     OSAction * action;
+     uint32_t asyncDataCount = (sizeof(MESSAGE_CONTENT(__asyncData)) / sizeof(MESSAGE_CONTENT(__asyncData[0])));
+ #pragma clang diagnostic push
+@@ -1003,14 +982,17 @@
+ {
+     IOUserClient_CopyClientMemoryForType_Invocation rpc = { _rpc };
+     IOUserClient_CopyClientMemoryForType_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOUserClient_CopyClientMemoryForType_Msg *         message = rpc.message;
+-    const IOUserClient_CopyClientMemoryForType_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOUserClient_CopyClientMemoryForType_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOUserClient_CopyClientMemoryForType_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOUserClient_CopyClientMemoryForType_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+ 
+@@ -1044,14 +1026,17 @@
+ {
+     IOUserClient_CreateMemoryDescriptorFromClient_Invocation rpc = { _rpc };
+     IOUserClient_CreateMemoryDescriptorFromClient_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOUserClient_CreateMemoryDescriptorFromClient_Msg *         message = rpc.message;
+-    const IOUserClient_CreateMemoryDescriptorFromClient_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOUserClient_CreateMemoryDescriptorFromClient_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOUserClient_CreateMemoryDescriptorFromClient_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOUserClient_CreateMemoryDescriptorFromClient_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     uint32_t segmentsCount = (sizeof(MESSAGE_CONTENT(__segments)) / sizeof(MESSAGE_CONTENT(__segments[0])));
+@@ -1091,14 +1076,17 @@
+ {
+     IOUserClient_CopyClientEntitlements_Invocation rpc = { _rpc };
+     IOUserClient_CopyClientEntitlements_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOUserClient_CopyClientEntitlements_Msg *         message = rpc.message;
+-    const IOUserClient_CopyClientEntitlements_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOUserClient_CopyClientEntitlements_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOUserClient_CopyClientEntitlements_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOUserClient_CopyClientEntitlements_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+ 
+@@ -1133,14 +1121,17 @@
+ {
+     IOUserClient__ExternalMethod_Invocation rpc = { _rpc };
+     IOUserClient__ExternalMethod_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOUserClient__ExternalMethod_Msg *         message = rpc.message;
+-    const IOUserClient__ExternalMethod_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOUserClient__ExternalMethod_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOUserClient__ExternalMethod_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOUserClient__ExternalMethod_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     uint32_t scalarInputCount = (sizeof(MESSAGE_CONTENT(__scalarInput)) / sizeof(MESSAGE_CONTENT(__scalarInput[0])));
+@@ -1305,11 +1296,7 @@
+ 
+ #endif /* !KERNEL */
+ 
+-#ifdef KERNEL
+-#define MESSAGE_CONTENT(__field) (messageContent->__field)
+-#else /* KERNEL */
+ #define MESSAGE_CONTENT(__field) (message->content.__field)
+-#endif /* KERNEL */
+ 
+ kern_return_t
+ OSAction_IOUserClient_KernelCompletion::Dispatch(const IORPC rpc)
+@@ -1321,11 +1308,12 @@
+ OSAction_IOUserClient_KernelCompletion::_Dispatch(OSAction_IOUserClient_KernelCompletion * self, const IORPC rpc)
+ {
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -1349,11 +1337,12 @@
+ #endif /* !KERNEL */
+ 
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {

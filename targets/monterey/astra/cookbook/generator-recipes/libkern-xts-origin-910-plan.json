@@ -1,0 +1,8 @@
+{
+  "expected": "a9c1367e2b5eda20aebc4055b7b73bb7a2cf7c112a0e1f25be212e8bb688e2b8",
+  "original_sha256": "9385405365440f3bc080651cd726a982dc4c183d76743b7d8ce26f65ed5fad8e",
+  "patch": "--- /workspace/research/m1/xnu/libkern/crypto/corecrypto_aesxts.c\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/crypto-register-01/corecrypto_aesxts.c\n@@ -88,8 +88,7 @@\n \t\treturn rc;\n \t}\n \n-\txtsenc->xts(xts->enc, tweak, ptlen / 16, pt, ct);\n-\treturn 0;\n+\treturn xtsenc->xts(xts->enc, tweak, ptlen / 16, pt, ct) ? 0 : -1;\n }\n \n int\n@@ -110,8 +109,7 @@\n \t\treturn rc;\n \t}\n \n-\txtsdec->xts(xts->dec, tweak, ptlen / 16, ct, pt);\n-\treturn 0;\n+\treturn xtsdec->xts(xts->dec, tweak, ptlen / 16, ct, pt) ? 0 : -1;\n }\n \n void\n",
+  "patch_sha256": "0cfc024980d0525e8e3d0d612dbed5711ad82ee716327871373f99a9e3ed856f",
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "source": "libkern/crypto/corecrypto_aesxts.c"
+}

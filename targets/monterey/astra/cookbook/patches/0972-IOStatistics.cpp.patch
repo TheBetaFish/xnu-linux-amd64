@@ -1,0 +1,53 @@
+--- a/iokit/Kernel/IOStatistics.cpp
++++ b/iokit/Kernel/IOStatistics.cpp
+@@ -172,6 +172,14 @@
+ 	return error;
+ }
+ 
++__startup_func
++static void typed_sysctl_register_oid_early(const void *arg)
++{
++	sysctl_register_oid_early(static_cast<struct sysctl_oid *>(const_cast<void *>(arg)));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_NODE(_debug, OID_AUTO, iokit_statistics, CTLFLAG_RW | CTLFLAG_LOCKED, NULL, "IOStatistics");
+ 
+ static SYSCTL_PROC(_debug_iokit_statistics, OID_AUTO, general,
+@@ -185,6 +193,8 @@
+ static SYSCTL_PROC(_debug_iokit_statistics, OID_AUTO, userclient,
+     CTLTYPE_STRUCT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, kIOStatisticsUserClient, oid_sysctl, "S", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ 
+ 
+ void
+@@ -223,7 +233,7 @@
+ 		return;
+ 	}
+ 
+-	LOG(1, "IOStatistics::onKextLoad: %s, tag %d, address 0x%llx, address end 0x%llx\n",
++	LOG(1, "IOStatistics::onKextLoad: %s, tag %u, address 0x%llx, address end 0x%llx\n",
+ 	    kext->getIdentifierCString(), kmod_info->id, (uint64_t)kmod_info->address, (uint64_t)(kmod_info->address + kmod_info->size));
+ 
+ 	ke = kalloc_type(KextNode, (zalloc_flags_t)(Z_WAITOK | Z_ZERO));
+@@ -780,7 +790,7 @@
+ 
+ 	size = copyWorkLoopStatistics(&header->workLoopStats);
+ 
+-	LOG(2, "IOStatistics::getWorkLoopStatistics: calculatedSize %d, size %d\n", calculatedSize, size);
++	LOG(2, "IOStatistics::getWorkLoopStatistics: calculatedSize %u, size %u\n", calculatedSize, size);
+ 
+ 	assert( size <= calculatedSize );
+ 
+@@ -827,7 +837,7 @@
+ 		goto exit;
+ 	}
+ 
+-	LOG(2, "IOStatistics::getUserClientStatistics - requesting kext w/load tag: %d\n", requestedLoadTag);
++	LOG(2, "IOStatistics::getUserClientStatistics - requesting kext w/load tag: %u\n", requestedLoadTag);
+ 
+ 	buffer = (char*)kalloc_data(calculatedSize, (zalloc_flags_t)(Z_WAITOK | Z_ZERO));
+ 	if (!buffer) {

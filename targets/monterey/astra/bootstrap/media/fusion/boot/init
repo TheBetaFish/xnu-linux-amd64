@@ -1,0 +1,84 @@
+#!/usr/bin/python3 -ISB
+# SPDX-License-Identifier: GPL-2.0-only
+# OpenAI Codex GPT-6. Private guest init, used only with reviewed owner media.
+# Nova Linux mount order, serial console as in x86_64-port/tools/x86/vmtest.
+import ctypes, errno, hashlib, os, re, signal, stat, struct, sys, termios, time, tty, select
+from pathlib import Path
+
+def call(exe,*args):
+    p=os.posix_spawn(exe,(exe,*args),os.environ)
+    q,status=os.waitpid(p,0)
+    if q!=p or status:
+        raise RuntimeError(f"{exe} status {status}")
+
+def launch():
+    # Child of init only. Acquire the serial terminal on this session.
+    os.setsid()
+    fd=os.open("/dev/ttyS0",os.O_RDWR)
+    for i in (0,1,2):
+        os.dup2(fd,i)
+    if fd>2:
+        os.close(fd)
+    if os.tcgetpgrp(0)!=os.getpgrp():
+        raise RuntimeError("serial foreground")
+    bundle=Path("/opt/xnulinux")
+    scope={"__name__":"nova_console"}
+    exec(compile((bundle/"terminal.py").read_bytes(),"terminal.py","exec"),scope)
+    kernel,loader,image,module=Path("/owner.ids").read_text("ascii").splitlines()
+    if not (re.fullmatch("[0-9a-f]{40}",kernel) and re.fullmatch("[0-9a-f]{40}",loader)
+            and re.fullmatch("[0-9a-f]{64}",image) and re.fullmatch("[0-9a-f]{64}",module)):
+        raise RuntimeError("invalid owner IDs")
+    if os.uname().release!="7.3.5-lqx2-p01-dev" or scope["note"](Path("/sys/kernel/notes").read_bytes())!=kernel:
+        raise RuntimeError("unexpected Linux image")
+    if Path("/sys/module/xnu").exists() or not Path("/sys/module/fki").exists():
+        raise RuntimeError("provider/loader order")
+    if not {0,1}.issubset(os.sched_getaffinity(0)):
+        raise RuntimeError("Linux service CPU or BSP unavailable")
+    os.sched_setaffinity(0,{0})
+    scope["verify"](Path("/xnu.ko"),module)
+    scope["verify"](Path("/lib/firmware")/scope["FIRMWARE"],image)
+    for name,pin in scope["PINS"].items():
+        scope["verify"](bundle/name,pin)
+    active=Path("/sys/devices/system/clocksource/clocksource0/current_clocksource")
+    limit=time.monotonic()+12
+    while active.read_text().strip()!="tsc":
+        if time.monotonic()>=limit:
+            raise RuntimeError("Linux clocksource "+active.read_text().strip())
+        time.sleep(0.05)
+    # Register once, with no start in module_init. kmod quotes the space
+    # in the single bootargs value. Controller reads all values back.
+    call("/sbin/insmod","/xnu.ko","autostart=0","linux_cpu=1","ram_mb=256",
+         "hostdisk_rw=0","bootargs="+scope["ARGS"])
+    scope["run"](str(bundle),kernel,loader,image,"1","256")
+
+def main():
+    os.environ["PATH"]="/bin:/sbin:/usr/bin"
+    for typ,path in (("proc","/proc"),("sysfs","/sys"),("devtmpfs","/dev")):
+        call("/bin/busybox","mount","-t",typ,typ,path)
+    child=os.fork()
+    if not child:
+        try:
+            launch()
+        except BaseException as exc:
+            print("Fusion session failed",repr(exc),file=sys.stderr,flush=True)
+            os._exit(1)
+        os._exit(0)
+    while True:
+        pid,status=os.wait()
+        if pid==child:
+            print("Linux session ended, wait status",status,flush=True)
+            break
+
+if __name__=="__main__":
+    if os.getpid()!=1 or os.getppid()!=0 or os.path.realpath(__file__)!="/init":
+        raise SystemExit("guest init only")
+    try:
+        main()
+    except BaseException as exc:
+        print("Linux startup failed",repr(exc),file=sys.stderr,flush=True)
+    # No rescue shell, automatic retry, forced unload or power transition.
+    while True:
+        try:
+            os.wait()
+        except ChildProcessError:
+            signal.pause()

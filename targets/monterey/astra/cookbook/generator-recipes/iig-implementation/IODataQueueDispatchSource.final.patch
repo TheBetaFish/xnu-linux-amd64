@@ -1,0 +1,1224 @@
+--- /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/monterey/generated/DriverKit/IODataQueueDispatchSource.iig.cpp
++++ /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-wire-action-families-01/IODataQueueDispatchSource/IODataQueueDispatchSource.iig.cpp
+@@ -13,36 +13,8 @@
+ 
+ 
+ 
+-/* XNU 8020 kernel-only compatibility probe. No IORPC ABI field additions. */
+ #if KERNEL
+-static IORPCMessage *xnulinux_checked_rpc_content(const IORPC rpc)
+-{
+-    IORPCMessageMach *mach = rpc.message;
+-    if (!mach || rpc.sendSize < sizeof(*mach) + sizeof(IORPCMessage))
+-        return NULL;
+-    const size_t n = mach->msgh.msgh_size;
+-    if (n > rpc.sendSize || n < sizeof(*mach) + sizeof(IORPCMessage) ||
+-        mach->msgh.msgh_id != kIORPCVersion190615)
+-        return NULL;
+-    size_t offset = sizeof(*mach);
+-    for (uint32_t i = 0; i < mach->msgh_body.msgh_descriptor_count; ++i) {
+-        /* Validate a descriptor before letting the pinned implementation walk it.
+-         * x86_64 kernel port and OOL descriptors have the same size. */
+-        static_assert(sizeof(mach_msg_port_descriptor_t) == sizeof(mach_msg_ool_descriptor_t), "descriptor width");
+-        if (n - offset < sizeof(mach_msg_port_descriptor_t) + sizeof(IORPCMessage))
+-            return NULL;
+-        const auto *desc = (const mach_msg_port_descriptor_t *)((const char *)mach + offset);
+-        if (desc->type != MACH_MSG_PORT_DESCRIPTOR && desc->type != MACH_MSG_OOL_DESCRIPTOR)
+-            return NULL;
+-        offset += sizeof(*desc);
+-    }
+-    if (n - offset < sizeof(IORPCMessage)) return NULL;
+-    auto *content = IORPCMessageFromMach(mach, false);
+-    if ((const char *)content != (const char *)mach + offset) return NULL;
+-    if (content->objectRefs > (n - offset - sizeof(IORPCMessage))/sizeof(OSObjectRef))
+-        return NULL;
+-    return content;
+-}
++#include "wire.h"
+ #endif
+ 
+ #if __has_builtin(__builtin_load_member_function_pointer)
+@@ -71,7 +43,7 @@
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+     mach_msg_port_descriptor_t queue__descriptor;
+-    IODataQueueDispatchSource_Create_Msg_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_Create_Msg_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_Create_Msg_ObjRefs (2)
+@@ -91,7 +63,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t source__descriptor;
+-    IODataQueueDispatchSource_Create_Rpl_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_Create_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_Create_Rpl_ObjRefs (1)
+@@ -126,7 +98,7 @@
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+     mach_msg_port_descriptor_t action__descriptor;
+-    IODataQueueDispatchSource_SetDataAvailableHandler_Msg_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_SetDataAvailableHandler_Msg_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_SetDataAvailableHandler_Msg_ObjRefs (2)
+@@ -143,7 +115,7 @@
+ struct IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content
+ {
+     IORPCMessageMach           mach;
+-    IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_ObjRefs (0)
+@@ -178,7 +150,7 @@
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+     mach_msg_port_descriptor_t action__descriptor;
+-    IODataQueueDispatchSource_SetDataServicedHandler_Msg_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_SetDataServicedHandler_Msg_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_SetDataServicedHandler_Msg_ObjRefs (2)
+@@ -195,7 +167,7 @@
+ struct IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content
+ {
+     IORPCMessageMach           mach;
+-    IODataQueueDispatchSource_SetDataServicedHandler_Rpl_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_SetDataServicedHandler_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_SetDataServicedHandler_Rpl_ObjRefs (0)
+@@ -227,7 +199,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+-    IODataQueueDispatchSource_CopyMemory_Msg_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_CopyMemory_Msg_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_CopyMemory_Msg_ObjRefs (1)
+@@ -247,7 +219,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t memory__descriptor;
+-    IODataQueueDispatchSource_CopyMemory_Rpl_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_CopyMemory_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_CopyMemory_Rpl_ObjRefs (1)
+@@ -279,7 +251,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+-    IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_ObjRefs (1)
+@@ -299,7 +271,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t action__descriptor;
+-    IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_ObjRefs (1)
+@@ -331,7 +303,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+-    IODataQueueDispatchSource_CopyDataServicedHandler_Msg_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_CopyDataServicedHandler_Msg_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_CopyDataServicedHandler_Msg_ObjRefs (1)
+@@ -351,7 +323,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t action__descriptor;
+-    IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_ObjRefs (1)
+@@ -386,7 +358,7 @@
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+     mach_msg_port_descriptor_t action__descriptor;
+-    IODataQueueDispatchSource_DataAvailable_Msg_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_DataAvailable_Msg_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_DataAvailable_Msg_ObjRefs (2)
+@@ -403,7 +375,7 @@
+ struct IODataQueueDispatchSource_DataAvailable_Rpl_With_Content
+ {
+     IORPCMessageMach           mach;
+-    IODataQueueDispatchSource_DataAvailable_Rpl_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_DataAvailable_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_DataAvailable_Rpl_ObjRefs (0)
+@@ -438,7 +410,7 @@
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+     mach_msg_port_descriptor_t action__descriptor;
+-    IODataQueueDispatchSource_DataServiced_Msg_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_DataServiced_Msg_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_DataServiced_Msg_ObjRefs (2)
+@@ -455,7 +427,7 @@
+ struct IODataQueueDispatchSource_DataServiced_Rpl_With_Content
+ {
+     IORPCMessageMach           mach;
+-    IODataQueueDispatchSource_DataServiced_Rpl_Content content;
++    unsigned char content[sizeof(IODataQueueDispatchSource_DataServiced_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IODataQueueDispatchSource_DataServiced_Rpl_ObjRefs (0)
+@@ -583,7 +555,58 @@
+ 
+ #endif /* !KERNEL */
+ 
+-#define MESSAGE_CONTENT(__field) (message->content.__field)
++#if !KERNEL
++#error Kernel-only experimental implementation
++#endif
++static_assert(sizeof(IODataQueueDispatchSource_Create_Msg_With_Content) == 116, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_Create_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_Create_Msg_With_Content,content) == 68, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_Create_Rpl_With_Content) == 84, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_Create_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_Create_Rpl_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content) == 108, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content,content) == 68, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content) == 60, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content,content) == 36, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content) == 108, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content,content) == 68, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content) == 60, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content,content) == 36, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_CopyMemory_Msg_With_Content) == 84, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_CopyMemory_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_CopyMemory_Msg_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_CopyMemory_Rpl_With_Content) == 84, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_CopyMemory_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_CopyMemory_Rpl_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content) == 84, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_With_Content) == 84, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content) == 84, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_With_Content) == 84, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_DataAvailable_Msg_With_Content) == 108, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_DataAvailable_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_DataAvailable_Msg_With_Content,content) == 68, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_DataAvailable_Rpl_With_Content) == 60, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_DataAvailable_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_DataAvailable_Rpl_With_Content,content) == 36, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_DataServiced_Msg_With_Content) == 108, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_DataServiced_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_DataServiced_Msg_With_Content,content) == 68, "wire layout");
++static_assert(sizeof(IODataQueueDispatchSource_DataServiced_Rpl_With_Content) == 60, "wire layout");
++static_assert(alignof(IODataQueueDispatchSource_DataServiced_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IODataQueueDispatchSource_DataServiced_Rpl_With_Content,content) == 36, "wire layout");
++#define MESSAGE_CONTENT(__field) (requestContent.__field)
+ 
+ kern_return_t
+ IODataQueueDispatchSource::Dispatch(const IORPC rpc)
+@@ -596,62 +619,63 @@
+ {
+     kern_return_t ret = kIOReturnUnsupported;
+ #if KERNEL
+-    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++    XnuWireView view = {};
++    if (!xnu_wire_read(rpc.message, rpc.sendSize, false, nullptr, 0, view)) return kIOReturnIPCError;
++    switch (view.header.msgid)
+ #else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
++    if (!msg) return kIOReturnIPCError;
++    switch (msg->msgid)
+ #endif
+-    if (!msg) return kIOReturnIPCError;
+-
+-    switch (msg->msgid)
+     {
+ #if KERNEL
+         case IODataQueueDispatchSource_SetDataAvailableHandler_ID:
+         {
+-            ret = IODataQueueDispatchSource::SetDataAvailableHandler_Invoke(rpc, self, SimpleMemberFunctionCast(IODataQueueDispatchSource::SetDataAvailableHandler_Handler, *self, &IODataQueueDispatchSource::SetDataAvailableHandler_Impl));
++            ret = IODataQueueDispatchSource::SetDataAvailableHandler_Invoke(rpc, self, +[](OSMetaClassBase *target, OSAction * action) -> kern_return_t { return static_cast<IODataQueueDispatchSource *>(target)->SetDataAvailableHandler_Impl(action); });
+             break;
+         }
+ #endif /* !KERNEL */
+ #if KERNEL
+         case IODataQueueDispatchSource_SetDataServicedHandler_ID:
+         {
+-            ret = IODataQueueDispatchSource::SetDataServicedHandler_Invoke(rpc, self, SimpleMemberFunctionCast(IODataQueueDispatchSource::SetDataServicedHandler_Handler, *self, &IODataQueueDispatchSource::SetDataServicedHandler_Impl));
++            ret = IODataQueueDispatchSource::SetDataServicedHandler_Invoke(rpc, self, +[](OSMetaClassBase *target, OSAction * action) -> kern_return_t { return static_cast<IODataQueueDispatchSource *>(target)->SetDataServicedHandler_Impl(action); });
+             break;
+         }
+ #endif /* !KERNEL */
+         case IODispatchSource_SetEnableWithCompletion_ID:
+         {
+-            ret = IODispatchSource::SetEnableWithCompletion_Invoke(rpc, self, SimpleMemberFunctionCast(IODispatchSource::SetEnableWithCompletion_Handler, *self, &IODataQueueDispatchSource::SetEnableWithCompletion_Impl));
++            ret = IODispatchSource::SetEnableWithCompletion_Invoke(rpc, self, +[](OSMetaClassBase *target, bool enable, IODispatchSourceCancelHandler handler) -> kern_return_t { return static_cast<IODataQueueDispatchSource *>(target)->SetEnableWithCompletion_Impl(enable, handler); });
+             break;
+         }
+         case IODispatchSource_Cancel_ID:
+         {
+-            ret = IODispatchSource::Cancel_Invoke(rpc, self, SimpleMemberFunctionCast(IODispatchSource::Cancel_Handler, *self, &IODataQueueDispatchSource::Cancel_Impl));
++            ret = IODispatchSource::Cancel_Invoke(rpc, self, +[](OSMetaClassBase *target, IODispatchSourceCancelHandler handler) -> kern_return_t { return static_cast<IODataQueueDispatchSource *>(target)->Cancel_Impl(handler); });
+             break;
+         }
+ #if KERNEL
+         case IODataQueueDispatchSource_CopyMemory_ID:
+         {
+-            ret = IODataQueueDispatchSource::CopyMemory_Invoke(rpc, self, SimpleMemberFunctionCast(IODataQueueDispatchSource::CopyMemory_Handler, *self, &IODataQueueDispatchSource::CopyMemory_Impl));
++            ret = IODataQueueDispatchSource::CopyMemory_Invoke(rpc, self, +[](OSMetaClassBase *target, IOMemoryDescriptor ** memory) -> kern_return_t { return static_cast<IODataQueueDispatchSource *>(target)->CopyMemory_Impl(memory); });
+             break;
+         }
+ #endif /* !KERNEL */
+ #if KERNEL
+         case IODataQueueDispatchSource_CopyDataAvailableHandler_ID:
+         {
+-            ret = IODataQueueDispatchSource::CopyDataAvailableHandler_Invoke(rpc, self, SimpleMemberFunctionCast(IODataQueueDispatchSource::CopyDataAvailableHandler_Handler, *self, &IODataQueueDispatchSource::CopyDataAvailableHandler_Impl));
++            ret = IODataQueueDispatchSource::CopyDataAvailableHandler_Invoke(rpc, self, +[](OSMetaClassBase *target, OSAction ** action) -> kern_return_t { return static_cast<IODataQueueDispatchSource *>(target)->CopyDataAvailableHandler_Impl(action); });
+             break;
+         }
+ #endif /* !KERNEL */
+ #if KERNEL
+         case IODataQueueDispatchSource_CopyDataServicedHandler_ID:
+         {
+-            ret = IODataQueueDispatchSource::CopyDataServicedHandler_Invoke(rpc, self, SimpleMemberFunctionCast(IODataQueueDispatchSource::CopyDataServicedHandler_Handler, *self, &IODataQueueDispatchSource::CopyDataServicedHandler_Impl));
++            ret = IODataQueueDispatchSource::CopyDataServicedHandler_Invoke(rpc, self, +[](OSMetaClassBase *target, OSAction ** action) -> kern_return_t { return static_cast<IODataQueueDispatchSource *>(target)->CopyDataServicedHandler_Impl(action); });
+             break;
+         }
+ #endif /* !KERNEL */
+         case IODispatchSource_CheckForWork_ID:
+         {
+-            ret = IODispatchSource::CheckForWork_Invoke(rpc, self, SimpleMemberFunctionCast(IODispatchSource::CheckForWork_Handler, *self, &IODataQueueDispatchSource::CheckForWork_Impl));
++            ret = IODispatchSource::CheckForWork_Invoke(rpc, self, +[](OSMetaClassBase *target, const IORPC rpc, bool synchronous) -> kern_return_t { return static_cast<IODataQueueDispatchSource *>(target)->CheckForWork_Impl(rpc, synchronous); });
+             break;
+         }
+ 
+@@ -675,13 +699,14 @@
+ 
+     kern_return_t ret = kIOReturnUnsupported;
+ #if KERNEL
+-    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++    XnuWireView view = {};
++    if (!xnu_wire_read(rpc.message, rpc.sendSize, false, nullptr, 0, view)) return kIOReturnIPCError;
++    switch (view.header.msgid)
+ #else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
++    if (!msg) return kIOReturnIPCError;
++    switch (msg->msgid)
+ #endif
+-    if (!msg) return kIOReturnIPCError;
+-
+-    switch (msg->msgid)
+     {
+ #if KERNEL
+         case IODataQueueDispatchSource_Create_ID:
+@@ -716,42 +741,54 @@
+     struct IODataQueueDispatchSource_Create_Msg_With_Content * msg = &buf.msg;
+     struct IODataQueueDispatchSource_Create_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IODataQueueDispatchSource_Create_Msg_Content requestContent = {};
++    IODataQueueDispatchSource_Create_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 0*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IODataQueueDispatchSource_Create_ID;
+-    msg->content.__object = (OSObjectRef) OSTypeID(IODataQueueDispatchSource);
+-    msg->content.__hdr.objectRefs = IODataQueueDispatchSource_Create_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IODataQueueDispatchSource_Create_ID;
++    requestContent.__object = (OSObjectRef) OSTypeID(IODataQueueDispatchSource);
++    requestContent.__hdr.objectRefs = IODataQueueDispatchSource_Create_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 2;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+-    msg->content.queueByteCount = queueByteCount;
++    requestContent.queueByteCount = queueByteCount;
+ 
+     msg->queue__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+-    msg->content.queue = (OSObjectRef) queue;
+-
++    requestContent.queue = (OSObjectRef) queue;
++
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     ret = OSMTypeID(IODataQueueDispatchSource)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        const unsigned char replyTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, replyTypes, 1, view) ||
++            view.descriptorCount != 1 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_Create_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IODataQueueDispatchSource_Create_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IODataQueueDispatchSource_Create_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 1) { ret = kIOReturnIPCError; break; };
+-            if (IODataQueueDispatchSource_Create_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IODataQueueDispatchSource_Create_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+     if (kIOReturnSuccess == ret)
+     {
+-        *source = OSDynamicCast(IODataQueueDispatchSource, (OSObject *) rpl->content.source);
+-        if (rpl->content.source && !*source) ret = kIOReturnBadArgument;
++        *source = OSDynamicCast(IODataQueueDispatchSource, (OSObject *) replyContent.source);
++        if (replyContent.source && !*source) ret = kIOReturnBadArgument;
+     }
+ 
+ 
+@@ -776,34 +813,45 @@
+     struct IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content * msg = &buf.msg;
+     struct IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IODataQueueDispatchSource_SetDataAvailableHandler_Msg_Content requestContent = {};
++    IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 1*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IODataQueueDispatchSource_SetDataAvailableHandler_ID;
+-    msg->content.__object = (OSObjectRef) this;
+-    msg->content.__hdr.objectRefs = IODataQueueDispatchSource_SetDataAvailableHandler_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IODataQueueDispatchSource_SetDataAvailableHandler_ID;
++    requestContent.__object = (OSObjectRef) this;
++    requestContent.__hdr.objectRefs = IODataQueueDispatchSource_SetDataAvailableHandler_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 2;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+     msg->action__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+-    msg->content.action = (OSObjectRef) action;
+-
++    requestContent.action = (OSObjectRef) action;
++
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, nullptr, 0, view) ||
++            view.descriptorCount != 0 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IODataQueueDispatchSource_SetDataAvailableHandler_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IODataQueueDispatchSource_SetDataAvailableHandler_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 0) { ret = kIOReturnIPCError; break; };
+-            if (IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+@@ -833,34 +881,45 @@
+     struct IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content * msg = &buf.msg;
+     struct IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IODataQueueDispatchSource_SetDataServicedHandler_Msg_Content requestContent = {};
++    IODataQueueDispatchSource_SetDataServicedHandler_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 1*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IODataQueueDispatchSource_SetDataServicedHandler_ID;
+-    msg->content.__object = (OSObjectRef) this;
+-    msg->content.__hdr.objectRefs = IODataQueueDispatchSource_SetDataServicedHandler_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IODataQueueDispatchSource_SetDataServicedHandler_ID;
++    requestContent.__object = (OSObjectRef) this;
++    requestContent.__hdr.objectRefs = IODataQueueDispatchSource_SetDataServicedHandler_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 2;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+     msg->action__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+-    msg->content.action = (OSObjectRef) action;
+-
++    requestContent.action = (OSObjectRef) action;
++
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, nullptr, 0, view) ||
++            view.descriptorCount != 0 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IODataQueueDispatchSource_SetDataServicedHandler_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IODataQueueDispatchSource_SetDataServicedHandler_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 0) { ret = kIOReturnIPCError; break; };
+-            if (IODataQueueDispatchSource_SetDataServicedHandler_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IODataQueueDispatchSource_SetDataServicedHandler_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+@@ -890,38 +949,50 @@
+     struct IODataQueueDispatchSource_CopyMemory_Msg_With_Content * msg = &buf.msg;
+     struct IODataQueueDispatchSource_CopyMemory_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IODataQueueDispatchSource_CopyMemory_Msg_Content requestContent = {};
++    IODataQueueDispatchSource_CopyMemory_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 0*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IODataQueueDispatchSource_CopyMemory_ID;
+-    msg->content.__object = (OSObjectRef) this;
+-    msg->content.__hdr.objectRefs = IODataQueueDispatchSource_CopyMemory_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IODataQueueDispatchSource_CopyMemory_ID;
++    requestContent.__object = (OSObjectRef) this;
++    requestContent.__hdr.objectRefs = IODataQueueDispatchSource_CopyMemory_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 1;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        const unsigned char replyTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, replyTypes, 1, view) ||
++            view.descriptorCount != 1 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_CopyMemory_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IODataQueueDispatchSource_CopyMemory_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IODataQueueDispatchSource_CopyMemory_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 1) { ret = kIOReturnIPCError; break; };
+-            if (IODataQueueDispatchSource_CopyMemory_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IODataQueueDispatchSource_CopyMemory_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+     if (kIOReturnSuccess == ret)
+     {
+-        *memory = OSDynamicCast(IOMemoryDescriptor, (OSObject *) rpl->content.memory);
+-        if (rpl->content.memory && !*memory) ret = kIOReturnBadArgument;
++        *memory = OSDynamicCast(IOMemoryDescriptor, (OSObject *) replyContent.memory);
++        if (replyContent.memory && !*memory) ret = kIOReturnBadArgument;
+     }
+ 
+ 
+@@ -946,38 +1017,50 @@
+     struct IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content * msg = &buf.msg;
+     struct IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_Content requestContent = {};
++    IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 0*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IODataQueueDispatchSource_CopyDataAvailableHandler_ID;
+-    msg->content.__object = (OSObjectRef) this;
+-    msg->content.__hdr.objectRefs = IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IODataQueueDispatchSource_CopyDataAvailableHandler_ID;
++    requestContent.__object = (OSObjectRef) this;
++    requestContent.__hdr.objectRefs = IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 1;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        const unsigned char replyTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, replyTypes, 1, view) ||
++            view.descriptorCount != 1 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IODataQueueDispatchSource_CopyDataAvailableHandler_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IODataQueueDispatchSource_CopyDataAvailableHandler_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 1) { ret = kIOReturnIPCError; break; };
+-            if (IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+     if (kIOReturnSuccess == ret)
+     {
+-        *action = OSDynamicCast(OSAction, (OSObject *) rpl->content.action);
+-        if (rpl->content.action && !*action) ret = kIOReturnBadArgument;
++        *action = OSDynamicCast(OSAction, (OSObject *) replyContent.action);
++        if (replyContent.action && !*action) ret = kIOReturnBadArgument;
+     }
+ 
+ 
+@@ -1002,38 +1085,50 @@
+     struct IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content * msg = &buf.msg;
+     struct IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IODataQueueDispatchSource_CopyDataServicedHandler_Msg_Content requestContent = {};
++    IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 0*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IODataQueueDispatchSource_CopyDataServicedHandler_ID;
+-    msg->content.__object = (OSObjectRef) this;
+-    msg->content.__hdr.objectRefs = IODataQueueDispatchSource_CopyDataServicedHandler_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IODataQueueDispatchSource_CopyDataServicedHandler_ID;
++    requestContent.__object = (OSObjectRef) this;
++    requestContent.__hdr.objectRefs = IODataQueueDispatchSource_CopyDataServicedHandler_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 1;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        const unsigned char replyTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, replyTypes, 1, view) ||
++            view.descriptorCount != 1 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IODataQueueDispatchSource_CopyDataServicedHandler_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IODataQueueDispatchSource_CopyDataServicedHandler_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 1) { ret = kIOReturnIPCError; break; };
+-            if (IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+     if (kIOReturnSuccess == ret)
+     {
+-        *action = OSDynamicCast(OSAction, (OSObject *) rpl->content.action);
+-        if (rpl->content.action && !*action) ret = kIOReturnBadArgument;
++        *action = OSDynamicCast(OSAction, (OSObject *) replyContent.action);
++        if (replyContent.action && !*action) ret = kIOReturnBadArgument;
+     }
+ 
+ 
+@@ -1052,23 +1147,25 @@
+     } buf;
+     struct IODataQueueDispatchSource_DataAvailable_Msg_With_Content * msg = &buf.msg;
+ 
++    IODataQueueDispatchSource_DataAvailable_Msg_Content requestContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 1*kIORPCMessageOneway
++    requestContent.__hdr.flags = 1*kIORPCMessageOneway
+                              | 1*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IODataQueueDispatchSource_DataAvailable_ID;
+-    msg->content.__object = (OSObjectRef) action;
+-    msg->content.__hdr.objectRefs = IODataQueueDispatchSource_DataAvailable_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IODataQueueDispatchSource_DataAvailable_ID;
++    requestContent.__object = (OSObjectRef) action;
++    requestContent.__hdr.objectRefs = IODataQueueDispatchSource_DataAvailable_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 2;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+     msg->action__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+-    msg->content.action = (OSObjectRef) action;
+-
++    requestContent.action = (OSObjectRef) action;
++
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = NULL, .sendSize = sizeof(*msg), .replySize = 0 };
+     ret = action->Invoke(rpc);
+ 
+@@ -1086,23 +1183,25 @@
+     } buf;
+     struct IODataQueueDispatchSource_DataServiced_Msg_With_Content * msg = &buf.msg;
+ 
++    IODataQueueDispatchSource_DataServiced_Msg_Content requestContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 1*kIORPCMessageOneway
++    requestContent.__hdr.flags = 1*kIORPCMessageOneway
+                              | 1*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IODataQueueDispatchSource_DataServiced_ID;
+-    msg->content.__object = (OSObjectRef) action;
+-    msg->content.__hdr.objectRefs = IODataQueueDispatchSource_DataServiced_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IODataQueueDispatchSource_DataServiced_ID;
++    requestContent.__object = (OSObjectRef) action;
++    requestContent.__hdr.objectRefs = IODataQueueDispatchSource_DataServiced_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 2;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+     msg->action__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+-    msg->content.action = (OSObjectRef) action;
+-
++    requestContent.action = (OSObjectRef) action;
++
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = NULL, .sendSize = sizeof(*msg), .replySize = 0 };
+     ret = action->Invoke(rpc);
+ 
+@@ -1112,44 +1211,46 @@
+ IODataQueueDispatchSource::Create_Invoke(const IORPC _rpc,
+         Create_Handler func)
+ {
+-    IODataQueueDispatchSource_Create_Invocation rpc = { _rpc };
+-    IODataQueueDispatchSource_Create_Rpl_With_Content * reply = rpc.reply;
+-    const IODataQueueDispatchSource_Create_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IODataQueueDispatchSource_Create_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IODataQueueDispatchSource_Create_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IODataQueueDispatchSource_Create_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 2, view) ||
++        view.wireSize < sizeof(IODataQueueDispatchSource_Create_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_Create_Msg_With_Content, content) ||
++        view.header.objectRefs != IODataQueueDispatchSource_Create_Msg_ObjRefs ||
++        view.header.msgid != IODataQueueDispatchSource_Create_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IODataQueueDispatchSource_Create_Msg_With_Content *>(rpc.message);
++    IODataQueueDispatchSource_Create_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IODataQueueDispatchSource_Create_Rpl_With_Content *>(rpc.reply);
++    IODataQueueDispatchSource_Create_Rpl_Content replyContent = {};
+     kern_return_t ret;
+     IODispatchQueue * queue;
+-
+-    if (2 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IODataQueueDispatchSource_Create_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IODataQueueDispatchSource_Create_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+     queue = OSDynamicCast(IODispatchQueue, (OSObject *) MESSAGE_CONTENT(queue));
+     if (!queue && MESSAGE_CONTENT(queue)) return (kIOReturnBadArgument);
+ 
++    IODataQueueDispatchSource *resultObject = nullptr;
+     ret = (*func)(        MESSAGE_CONTENT(queueByteCount),
+         queue,
+-        (IODataQueueDispatchSource **)&reply->content.source);
++        &resultObject);
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IODataQueueDispatchSource_Create_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.source = (OSObjectRef) resultObject;
++    replyContent.__hdr.msgid = IODataQueueDispatchSource_Create_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 1;
+-    reply->content.__hdr.objectRefs = IODataQueueDispatchSource_Create_Rpl_ObjRefs;
++    replyContent.__hdr.objectRefs = IODataQueueDispatchSource_Create_Rpl_ObjRefs;
++    reply->source__descriptor = {};
+     reply->source__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -1158,27 +1259,25 @@
+         OSMetaClassBase * target,
+         SetDataAvailableHandler_Handler func)
+ {
+-    IODataQueueDispatchSource_SetDataAvailableHandler_Invocation rpc = { _rpc };
+-    IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content * reply = rpc.reply;
+-    const IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IODataQueueDispatchSource_SetDataAvailableHandler_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IODataQueueDispatchSource_SetDataAvailableHandler_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 2, view) ||
++        view.wireSize < sizeof(IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content, content) ||
++        view.header.objectRefs != IODataQueueDispatchSource_SetDataAvailableHandler_Msg_ObjRefs ||
++        view.header.msgid != IODataQueueDispatchSource_SetDataAvailableHandler_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content *>(rpc.message);
++    IODataQueueDispatchSource_SetDataAvailableHandler_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_With_Content *>(rpc.reply);
++    IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_Content replyContent = {};
+     kern_return_t ret;
+     OSAction * action;
+-
+-    if (2 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IODataQueueDispatchSource_SetDataAvailableHandler_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IODataQueueDispatchSource_SetDataAvailableHandler_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+     action = OSDynamicCast(OSAction, (OSObject *) MESSAGE_CONTENT(action));
+     if (!action && MESSAGE_CONTENT(action)) return (kIOReturnBadArgument);
+ 
+@@ -1187,13 +1286,14 @@
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IODataQueueDispatchSource_SetDataAvailableHandler_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.__hdr.msgid = IODataQueueDispatchSource_SetDataAvailableHandler_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 0;
+-    reply->content.__hdr.objectRefs = IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_ObjRefs;
+-
++    replyContent.__hdr.objectRefs = IODataQueueDispatchSource_SetDataAvailableHandler_Rpl_ObjRefs;
++
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -1202,27 +1302,25 @@
+         OSMetaClassBase * target,
+         SetDataServicedHandler_Handler func)
+ {
+-    IODataQueueDispatchSource_SetDataServicedHandler_Invocation rpc = { _rpc };
+-    IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content * reply = rpc.reply;
+-    const IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IODataQueueDispatchSource_SetDataServicedHandler_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IODataQueueDispatchSource_SetDataServicedHandler_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 2, view) ||
++        view.wireSize < sizeof(IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content, content) ||
++        view.header.objectRefs != IODataQueueDispatchSource_SetDataServicedHandler_Msg_ObjRefs ||
++        view.header.msgid != IODataQueueDispatchSource_SetDataServicedHandler_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content *>(rpc.message);
++    IODataQueueDispatchSource_SetDataServicedHandler_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IODataQueueDispatchSource_SetDataServicedHandler_Rpl_With_Content *>(rpc.reply);
++    IODataQueueDispatchSource_SetDataServicedHandler_Rpl_Content replyContent = {};
+     kern_return_t ret;
+     OSAction * action;
+-
+-    if (2 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IODataQueueDispatchSource_SetDataServicedHandler_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IODataQueueDispatchSource_SetDataServicedHandler_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+     action = OSDynamicCast(OSAction, (OSObject *) MESSAGE_CONTENT(action));
+     if (!action && MESSAGE_CONTENT(action)) return (kIOReturnBadArgument);
+ 
+@@ -1231,13 +1329,14 @@
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IODataQueueDispatchSource_SetDataServicedHandler_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.__hdr.msgid = IODataQueueDispatchSource_SetDataServicedHandler_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 0;
+-    reply->content.__hdr.objectRefs = IODataQueueDispatchSource_SetDataServicedHandler_Rpl_ObjRefs;
+-
++    replyContent.__hdr.objectRefs = IODataQueueDispatchSource_SetDataServicedHandler_Rpl_ObjRefs;
++
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -1246,40 +1345,41 @@
+         OSMetaClassBase * target,
+         CopyMemory_Handler func)
+ {
+-    IODataQueueDispatchSource_CopyMemory_Invocation rpc = { _rpc };
+-    IODataQueueDispatchSource_CopyMemory_Rpl_With_Content * reply = rpc.reply;
+-    const IODataQueueDispatchSource_CopyMemory_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IODataQueueDispatchSource_CopyMemory_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IODataQueueDispatchSource_CopyMemory_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IODataQueueDispatchSource_CopyMemory_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 1, view) ||
++        view.wireSize < sizeof(IODataQueueDispatchSource_CopyMemory_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_CopyMemory_Msg_With_Content, content) ||
++        view.header.objectRefs != IODataQueueDispatchSource_CopyMemory_Msg_ObjRefs ||
++        view.header.msgid != IODataQueueDispatchSource_CopyMemory_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IODataQueueDispatchSource_CopyMemory_Msg_With_Content *>(rpc.message);
++    IODataQueueDispatchSource_CopyMemory_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IODataQueueDispatchSource_CopyMemory_Rpl_With_Content *>(rpc.reply);
++    IODataQueueDispatchSource_CopyMemory_Rpl_Content replyContent = {};
+     kern_return_t ret;
+-
+-    if (1 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IODataQueueDispatchSource_CopyMemory_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IODataQueueDispatchSource_CopyMemory_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+-
++    IOMemoryDescriptor *resultObject = nullptr;
+     ret = (*func)(target,
+-        (IOMemoryDescriptor **)&reply->content.memory);
++        &resultObject);
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IODataQueueDispatchSource_CopyMemory_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.memory = (OSObjectRef) resultObject;
++    replyContent.__hdr.msgid = IODataQueueDispatchSource_CopyMemory_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 1;
+-    reply->content.__hdr.objectRefs = IODataQueueDispatchSource_CopyMemory_Rpl_ObjRefs;
++    replyContent.__hdr.objectRefs = IODataQueueDispatchSource_CopyMemory_Rpl_ObjRefs;
++    reply->memory__descriptor = {};
+     reply->memory__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -1288,40 +1388,41 @@
+         OSMetaClassBase * target,
+         CopyDataAvailableHandler_Handler func)
+ {
+-    IODataQueueDispatchSource_CopyDataAvailableHandler_Invocation rpc = { _rpc };
+-    IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_With_Content * reply = rpc.reply;
+-    const IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IODataQueueDispatchSource_CopyDataAvailableHandler_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 1, view) ||
++        view.wireSize < sizeof(IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content, content) ||
++        view.header.objectRefs != IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_ObjRefs ||
++        view.header.msgid != IODataQueueDispatchSource_CopyDataAvailableHandler_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content *>(rpc.message);
++    IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_With_Content *>(rpc.reply);
++    IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_Content replyContent = {};
+     kern_return_t ret;
+-
+-    if (1 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IODataQueueDispatchSource_CopyDataAvailableHandler_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+-
++    OSAction *resultObject = nullptr;
+     ret = (*func)(target,
+-        (OSAction **)&reply->content.action);
++        &resultObject);
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IODataQueueDispatchSource_CopyDataAvailableHandler_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.action = (OSObjectRef) resultObject;
++    replyContent.__hdr.msgid = IODataQueueDispatchSource_CopyDataAvailableHandler_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 1;
+-    reply->content.__hdr.objectRefs = IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_ObjRefs;
++    replyContent.__hdr.objectRefs = IODataQueueDispatchSource_CopyDataAvailableHandler_Rpl_ObjRefs;
++    reply->action__descriptor = {};
+     reply->action__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -1330,40 +1431,41 @@
+         OSMetaClassBase * target,
+         CopyDataServicedHandler_Handler func)
+ {
+-    IODataQueueDispatchSource_CopyDataServicedHandler_Invocation rpc = { _rpc };
+-    IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_With_Content * reply = rpc.reply;
+-    const IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IODataQueueDispatchSource_CopyDataServicedHandler_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IODataQueueDispatchSource_CopyDataServicedHandler_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 1, view) ||
++        view.wireSize < sizeof(IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content, content) ||
++        view.header.objectRefs != IODataQueueDispatchSource_CopyDataServicedHandler_Msg_ObjRefs ||
++        view.header.msgid != IODataQueueDispatchSource_CopyDataServicedHandler_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content *>(rpc.message);
++    IODataQueueDispatchSource_CopyDataServicedHandler_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_With_Content *>(rpc.reply);
++    IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_Content replyContent = {};
+     kern_return_t ret;
+-
+-    if (1 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IODataQueueDispatchSource_CopyDataServicedHandler_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IODataQueueDispatchSource_CopyDataServicedHandler_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+-
++    OSAction *resultObject = nullptr;
+     ret = (*func)(target,
+-        (OSAction **)&reply->content.action);
++        &resultObject);
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IODataQueueDispatchSource_CopyDataServicedHandler_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.action = (OSObjectRef) resultObject;
++    replyContent.__hdr.msgid = IODataQueueDispatchSource_CopyDataServicedHandler_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 1;
+-    reply->content.__hdr.objectRefs = IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_ObjRefs;
++    replyContent.__hdr.objectRefs = IODataQueueDispatchSource_CopyDataServicedHandler_Rpl_ObjRefs;
++    reply->action__descriptor = {};
+     reply->action__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -1381,23 +1483,20 @@
+         DataAvailable_Handler func,
+         const OSMetaClass * targetActionClass)
+ {
+-    IODataQueueDispatchSource_DataAvailable_Invocation rpc = { _rpc };
+-    IODataQueueDispatchSource_DataAvailable_Rpl_With_Content * reply = rpc.reply;
+-    const IODataQueueDispatchSource_DataAvailable_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IODataQueueDispatchSource_DataAvailable_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IODataQueueDispatchSource_DataAvailable_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 2, view) ||
++        view.wireSize < sizeof(IODataQueueDispatchSource_DataAvailable_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_DataAvailable_Msg_With_Content, content) ||
++        view.header.objectRefs != IODataQueueDispatchSource_DataAvailable_Msg_ObjRefs ||
++        !(view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IODataQueueDispatchSource_DataAvailable_Msg_With_Content *>(rpc.message);
++    IODataQueueDispatchSource_DataAvailable_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
+     OSAction * action;
+-
+-    if (2 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IODataQueueDispatchSource_DataAvailable_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IODataQueueDispatchSource_DataAvailable_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+     if (targetActionClass) {
+         action = (OSAction *) OSMetaClassBase::safeMetaCast((OSObject *) MESSAGE_CONTENT(action), targetActionClass);
+     } else {
+@@ -1426,23 +1525,20 @@
+         DataServiced_Handler func,
+         const OSMetaClass * targetActionClass)
+ {
+-    IODataQueueDispatchSource_DataServiced_Invocation rpc = { _rpc };
+-    IODataQueueDispatchSource_DataServiced_Rpl_With_Content * reply = rpc.reply;
+-    const IODataQueueDispatchSource_DataServiced_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IODataQueueDispatchSource_DataServiced_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IODataQueueDispatchSource_DataServiced_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 2, view) ||
++        view.wireSize < sizeof(IODataQueueDispatchSource_DataServiced_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IODataQueueDispatchSource_DataServiced_Msg_With_Content, content) ||
++        view.header.objectRefs != IODataQueueDispatchSource_DataServiced_Msg_ObjRefs ||
++        !(view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IODataQueueDispatchSource_DataServiced_Msg_With_Content *>(rpc.message);
++    IODataQueueDispatchSource_DataServiced_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
+     OSAction * action;
+-
+-    if (2 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IODataQueueDispatchSource_DataServiced_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IODataQueueDispatchSource_DataServiced_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+     if (targetActionClass) {
+         action = (OSAction *) OSMetaClassBase::safeMetaCast((OSObject *) MESSAGE_CONTENT(action), targetActionClass);
+     } else {

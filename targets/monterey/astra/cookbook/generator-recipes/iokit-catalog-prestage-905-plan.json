@@ -1,0 +1,29 @@
+{
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "units": [
+    {
+      "index": 868,
+      "source": "iokit/KernelConfigTables.cpp",
+      "original_sha256": "05085aed787fcdff93d53b946e602a5cdc8432ce2741a97de79e7b21fd267ba4",
+      "patch": "--- /workspace/research/m1/xnu/iokit/KernelConfigTables.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/legacy-iokit-platform-01/KernelConfigTables.cpp\n@@ -34,6 +34,13 @@\n \n const char * gIOKernelConfigTables =\n     \"(\"\n+#if defined(__x86_64__)\n+    \"   {\"\n+    \"     'IOClass'         = XNULegacyPlatform;\"\n+    \"     'IOProviderClass' = IOPlatformExpertDevice;\"\n+    \"     'IOProbeScore'    = 1000:32;\"\n+    \"   },\"\n+#endif\n     \"   {\"\n     \"     'IOClass'         = IOPanicPlatform;\"\n     \"     'IOProviderClass' = IOPlatformExpertDevice;\"\n",
+      "patch_sha256": "b5d74f576ca920de09fa78c632ecd5e845754f3024952e2836bb52d1af4cc51c",
+      "expected_source_sha256": "a6a283a096152b407b8e43ada2bb3dd3c5b235e092b3bc3d20a5c3613b4c7e11"
+    },
+    {
+      "index": 959,
+      "source": "iokit/Tests/TestIOMemoryDescriptor.cpp",
+      "original_sha256": "3769a07d2fe97ada8db1bc1c2c48d0b923177e7e4e6458d742ca924c3bf6984d",
+      "patch": "",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_source_sha256": "3769a07d2fe97ada8db1bc1c2c48d0b923177e7e4e6458d742ca924c3bf6984d"
+    }
+  ],
+  "headers": [
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/iokit/Kernel/IOKitKernelInternal.h",
+      "source": "iokit/Kernel/IOKitKernelInternal.h",
+      "sha256": "1380fe0b5d682f699ccbd19c3c3a599ab6c0e76e3d7fef8f2964444f0e4b3f19"
+    }
+  ],
+  "scope": "Historical catalogue addition and unmodified test source; one pinned header, no functional acceptance."
+}

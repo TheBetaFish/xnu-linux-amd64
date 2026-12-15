@@ -1,0 +1,15 @@
+{
+  "headers": [],
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "scope": "Historical explicit KLD finalizer source identity only; no lifecycle execution or runtime qualification.",
+  "units": [
+    {
+      "expected_source_sha256": "bde3b6f90c43955bb1f540048dfea98077e29522b063523b1820443be23f92ba",
+      "index": "891",
+      "original_sha256": "c47209fe9e0493af289100f432f40e205ecf2223bdbc037650a3370fd1e44ee0",
+      "patch": "--- /workspace/research/m1/xnu/libsa/bootstrap.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/runtime-kld-01/bootstrap.cpp\n@@ -147,7 +147,14 @@\n \t~KLDBootstrap(void);\n };\n \n-LIBKERN_ALWAYS_DESTROY static KLDBootstrap sBootstrapObject;\n+// XNU invokes the KLD finalizer before reclaiming bootstrap segments.\n+static __attribute__((no_destroy)) KLDBootstrap sBootstrapObject;\n+static void bootstrapFinalize(void)\n+{\n+\tsBootstrapObject.~KLDBootstrap();\n+}\n+__attribute__((used, section(\"__DATA,__mod_term_func,mod_term_funcs\")))\n+static void (*const bootstrapFinalizer)(void) = &bootstrapFinalize;\n \n /*********************************************************************\n * Set the function pointers for the entry points into the bootstrap\n",
+      "patch_sha256": "f56a5746a3da425bc49665cc9bc28c3c02246b129f58de88b18bcfd3ee25b019",
+      "source": "libsa/bootstrap.cpp"
+    }
+  ]
+}

@@ -1,0 +1,361 @@
+--- a/iokit/Kernel/IOServicePM.cpp
++++ b/iokit/Kernel/IOServicePM.cpp
+@@ -117,7 +117,17 @@
+ static const OSSymbol *      gIOPMPowerClientAdvisoryTickle = NULL;
+ static bool                  gIOPMAdvisoryTickleEnabled = true;
+ static thread_t              gIOPMWatchDogThread        = NULL;
++__startup_func
++static void typed_kernel_startup_tunable_init(const void *arg)
++{
++	kernel_startup_tunable_init(static_cast<const struct startup_tunable_spec *>(arg));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ TUNABLE_WRITEABLE(uint32_t, gCanSleepTimeout, "pmtimeout", 0);
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ 
+ static uint32_t
+ getPMRequestType( void )
+@@ -129,7 +139,17 @@
+ 	return type;
+ }
+ 
++__startup_func
++static void typed_sysctl_register_oid_early(const void *arg)
++{
++	sysctl_register_oid_early(static_cast<struct sysctl_oid *>(const_cast<void *>(arg)));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_UINT(_kern, OID_AUTO, pmtimeout, CTLFLAG_RW | CTLFLAG_LOCKED, &gCanSleepTimeout, 0, "Power Management Timeout");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ 
+ //******************************************************************************
+ // Macros
+@@ -328,22 +348,17 @@
+ 			gIOPMWorkLoop = IOWorkLoop::workLoop();
+ 			if (gIOPMWorkLoop) {
+ 				gIOPMRequestQueue = IOPMRequestQueue::create(
+-					this, OSMemberFunctionCast(IOPMRequestQueue::Action,
+-					this, &IOService::actionPMRequestQueue));
++					this, [](IOService *target, IOPMRequest *request, IOPMRequestQueue *queue) -> bool { return target->actionPMRequestQueue(request, queue); });
+ 
+ 				gIOPMReplyQueue = IOPMRequestQueue::create(
+-					this, OSMemberFunctionCast(IOPMRequestQueue::Action,
+-					this, &IOService::actionPMReplyQueue));
++					this, [](IOService *target, IOPMRequest *request, IOPMRequestQueue *queue) -> bool { return target->actionPMReplyQueue(request, queue); });
+ 
+ 				gIOPMWorkQueue = IOPMWorkQueue::create(this,
+-				    OSMemberFunctionCast(IOPMWorkQueue::Action, this,
+-				    &IOService::actionPMWorkQueueInvoke),
+-				    OSMemberFunctionCast(IOPMWorkQueue::Action, this,
+-				    &IOService::actionPMWorkQueueRetire));
++				    [](IOService *target, IOPMRequest *request, IOPMWorkQueue *queue) -> bool { return target->actionPMWorkQueueInvoke(request, queue); },
++				    [](IOService *target, IOPMRequest *request, IOPMWorkQueue *queue) -> bool { return target->actionPMWorkQueueRetire(request, queue); });
+ 
+ 				gIOPMCompletionQueue = IOPMCompletionQueue::create(
+-					this, OSMemberFunctionCast(IOPMCompletionQueue::Action,
+-					this, &IOService::actionPMCompletionQueue));
++					this, [](IOService *target, IOPMRequest *request, IOPMCompletionQueue *queue) -> bool { return target->actionPMCompletionQueue(request, queue); });
+ 
+ 				if (gIOPMWorkLoop->addEventSource(gIOPMRequestQueue) !=
+ 				    kIOReturnSuccess) {
+@@ -468,16 +483,22 @@
+ 		fIdleTimer = thread_call_allocate(
+ 			&idle_timer_expired, (thread_call_param_t)this);
+ 		fDriverCallEntry = thread_call_allocate(
+-			(thread_call_func_t) &IOService::pmDriverCallout, this);
++			[](void *target, void *) { IOService::pmDriverCallout(static_cast<IOService *>(target)); }, this);
+ 		assert(fDriverCallEntry);
+ 
+ 		// Check for powerChangeDone override.
+-		if (OSMemberFunctionCast(void (*)(void),
++		
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++if (OSMemberFunctionCast(void (*)(void),
+ 		    getResourceService(), &IOService::powerChangeDone) !=
+ 		    OSMemberFunctionCast(void (*)(void),
+ 		    this, &IOService::powerChangeDone)) {
+ 			fPCDFunctionOverride = true;
+ 		}
++#pragma clang diagnostic pop
++
+ 
+ #if PM_VARS_SUPPORT
+ 		IOPMprot * prot = new IOPMprot;
+@@ -1281,7 +1302,11 @@
+ 
+ 		root = getPlatform()->getProvider();
+ 		assert(root);
+-		if (!root ||
++		
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++if (!root ||
+ 		    ((OSMemberFunctionCast(void (*)(void),
+ 		    root, &IOService::powerStateDidChangeTo)) !=
+ 		    ((OSMemberFunctionCast(void (*)(void),
+@@ -1296,6 +1321,8 @@
+ 				PM_UNLOCK();
+ 			}
+ 		}
++#pragma clang diagnostic pop
++
+ 
+ 		// Examine all existing power clients and perform limit check.
+ 
+@@ -2045,7 +2072,7 @@
+ 		    (parentChangeFlags & kIOPMRootBroadcastFlags);
+ 
+ 		if (kIOPMAOTPower & fPowerStates[maxPowerState].inputPowerFlags) {
+-			IOLog("aotPS %s0x%qx[%ld]\n", getName(), getRegistryEntryID(), maxPowerState);
++			IOLog("aotPS %s0x%qx[%lu]\n", getName(), getRegistryEntryID(), maxPowerState);
+ 		}
+ 
+ 		result = startPowerChange(
+@@ -3364,8 +3391,7 @@
+ 
+ 	if (gIOPMWorkLoop) {
+ 		gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, me,
+-			&IOService::idleTimerExpired),
++			[](OSObject *target, void *, void *, void *, void *) -> IOReturn { static_cast<IOService *>(target)->idleTimerExpired(); return kIOReturnSuccess; },
+ 			me);
+ 	}
+ 
+@@ -3983,7 +4009,7 @@
+ 			// not clamp power for dark wake.
+ 
+ 			fMachineState = kIOPM_NotifyChildrenDelayed;
+-			PM_LOG2("%s: %d children in delayed array\n",
++			PM_LOG2("%s: %u children in delayed array\n",
+ 			    getName(), children->getCount());
+ 		} else {
+ 			// Child array created to support strict notification order.
+@@ -4198,7 +4224,7 @@
+ 
+ 		if (result < 0) {
+ 			PM_LOG("%s::setPowerState(%p, %lu -> %lu) returned 0x%x\n",
+-			    fName, OBFUSCATE(this), fCurrentPowerState, powerState, result);
++			    fName, OBFUSCATE(this), fCurrentPowerState, powerState, static_cast<unsigned int>(result));
+ 		}
+ 
+ 
+@@ -5509,7 +5535,13 @@
+ 					// panic for first party kexts
+ 					const void *function_addr = NULL;
+ 					OSKext *kext = NULL;
+-					function_addr = OSMemberFunctionCast(const void *, fControllingDriver, &IOService::setPowerState);
++					
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++function_addr = OSMemberFunctionCast(const void *, fControllingDriver, &IOService::setPowerState);
++#pragma clang diagnostic pop
++
+ 					kext = OSKext::lookupKextWithAddress((vm_address_t)function_addr);
+ 					if (kext) {
+ #if __has_feature(ptrauth_calls)
+@@ -5595,7 +5627,7 @@
+ 		break;
+ 
+ 	default:
+-		PM_LOG1("%s: unexpected ack timer tick (state = %d)\n",
++		PM_LOG1("%s: unexpected ack timer tick (state = %u)\n",
+ 		    getName(), fMachineState);
+ 		break;
+ 	}
+@@ -6087,10 +6119,7 @@
+ 	context.stateFlags       = fHeadNotePowerArrayEntry->capabilityFlags;
+ 	context.changeFlags      = fHeadNoteChangeFlags;
+ 	context.messageFilter    = (isRootDomain) ?
+-	    OSMemberFunctionCast(
+-		IOPMMessageFilter,
+-		(IOPMrootDomain *)this,
+-		&IOPMrootDomain::systemMessageFilter) : NULL;
++	    [](void *target, void *a, void *b, void *c, void *d) -> bool { return static_cast<IOPMrootDomain *>(target)->systemMessageFilter(a,b,c,d); } : NULL;
+ 
+ 	switch (fOutOfBandParameter) {
+ 	case kNotifyApps:
+@@ -6159,7 +6188,7 @@
+ 	fNotifyClientArray = context.notifyClients;
+ 
+ 	if (context.skippedInDark) {
+-		IOLog("tellClientsWithResponse(%s, %s) %d of %d skipped in dark\n",
++		IOLog("tellClientsWithResponse(%s, %s) %u of %u skipped in dark\n",
+ 		    getIOMessageString(messageType), getNotificationPhaseString(fOutOfBandParameter),
+ 		    context.skippedInDark, context.skippedInDark + context.notSkippedInDark);
+ 	}
+@@ -6684,10 +6713,7 @@
+ 	context.changeFlags   = fHeadNoteChangeFlags;
+ 	context.enableTracing = IS_ROOT_DOMAIN;
+ 	context.messageFilter = (IS_ROOT_DOMAIN) ?
+-	    OSMemberFunctionCast(
+-		IOPMMessageFilter,
+-		(IOPMrootDomain *)this,
+-		&IOPMrootDomain::systemMessageFilter) : NULL;
++	    [](void *target, void *a, void *b, void *c, void *d) -> bool { return static_cast<IOPMrootDomain *>(target)->systemMessageFilter(a,b,c,d); } : NULL;
+ 
+ 	context.notifyType = kNotifyPriority;
+ 	applyToInterested( gIOPriorityPowerStateInterest,
+@@ -6920,7 +6946,7 @@
+ 		}
+ 
+ 		if (kIOLogDebugPower & gIOKitDebug) {
+-			PM_LOG("Ack(%u) %u ms\n",
++			PM_LOG("Ack(%u) %d ms\n",
+ 			    (uint32_t) ordinalComponent,
+ 			    NS_TO_MS(nsec));
+ 		}
+@@ -7517,7 +7543,7 @@
+ 	assert( gIOPMRequestQueue );
+ 
+ 	PM_LOG1("[+ %02lx] %p [%p %s] %p %p %p\n",
+-	    (long)request->getType(), OBFUSCATE(request),
++	    static_cast<unsigned long>((long)request->getType()), OBFUSCATE(request),
+ 	    OBFUSCATE(request->getTarget()), request->getTarget()->getName(),
+ 	    OBFUSCATE(request->fArg0),
+ 	    OBFUSCATE(request->fArg1), OBFUSCATE(request->fArg2));
+@@ -7539,7 +7565,7 @@
+ 	for (IOItemCount i = 0; i < count; i++) {
+ 		IOPMRequest * req = requests[i];
+ 		PM_LOG1("[+ %02lx] %p [%p %s] %p %p %p\n",
+-		    (long)req->getType(), OBFUSCATE(req),
++		    static_cast<unsigned long>((long)req->getType()), OBFUSCATE(req),
+ 		    OBFUSCATE(req->getTarget()), req->getTarget()->getName(),
+ 		    OBFUSCATE(req->fArg0),
+ 		    OBFUSCATE(req->fArg1), OBFUSCATE(req->fArg2));
+@@ -7621,7 +7647,7 @@
+ {
+ 	assert(request && queue);
+ 
+-	PM_LOG1("[- %02x] %p [%p %s] state %d, busy %d\n",
++	PM_LOG1("[- %02x] %p [%p %s] state %u, busy %u\n",
+ 	    request->getType(), OBFUSCATE(request),
+ 	    OBFUSCATE(this), getName(),
+ 	    fMachineState, gIOPMBusyRequestCount);
+@@ -7699,7 +7725,7 @@
+ 
+ 	if (reason) {
+ 		if (count) {
+-			PM_LOG1("[B %02x] %p [%p %s] state %d, reason %d\n",
++			PM_LOG1("[B %02x] %p [%p %s] state %u, reason %d\n",
+ 			    request->getType(), OBFUSCATE(request),
+ 			    OBFUSCATE(this), getName(),
+ 			    fMachineState, reason);
+@@ -7727,7 +7753,7 @@
+ 	assert(request && queue);
+ 
+ 	while (isPMBlocked(request, loop++) == false) {
+-		PM_LOG1("[W %02x] %p [%p %s] state %d\n",
++		PM_LOG1("[W %02x] %p [%p %s] state %u\n",
+ 		    request->getType(), OBFUSCATE(request),
+ 		    OBFUSCATE(this), getName(), fMachineState);
+ 
+@@ -8105,7 +8131,7 @@
+ 	assert( request && queue );
+ 	assert( request->isReplyType());
+ 
+-	PM_LOG1("[A %02x] %p [%p %s] state %d\n",
++	PM_LOG1("[A %02x] %p [%p %s] state %u\n",
+ 	    request->getType(), OBFUSCATE(request),
+ 	    OBFUSCATE(this), getName(), fMachineState);
+ 
+@@ -8170,7 +8196,7 @@
+ 		    || (fMachineState == kIOPM_SyncTellClientsPowerDown)
+ 		    || (fMachineState == kIOPM_SyncTellPriorityClientsPowerDown)) {
+ 			OUR_PMLog(kPMLogIdleCancel, (uintptr_t) this, fMachineState);
+-			PM_LOG2("%s: cancel from machine state %d\n",
++			PM_LOG2("%s: cancel from machine state %u\n",
+ 			    getName(), fMachineState);
+ 			fDoNotPowerDown = true;
+ 			// Stop waiting for app replys.
+@@ -8242,7 +8268,11 @@
+ 	}
+ 
+ 	// Record calling address for sleep failure diagnostics
+-	switch (method) {
++	
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++switch (method) {
+ 	case kIOPMDriverCallMethodSetPowerState:
+ 		entry->callMethod = OSMemberFunctionCast(const void *, fControllingDriver, &IOService::setPowerState);
+ 		break;
+@@ -8258,6 +8288,8 @@
+ 		entry->callMethod = NULL;
+ 		break;
+ 	}
++#pragma clang diagnostic pop
++
+ 
+ 	entry->thread = current_thread();
+ 	entry->target = target;
+@@ -8593,10 +8625,22 @@
+ 	return me;
+ }
+ 
++// Round-trip typed callback storage, never invoke erased Action.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++template<class T> static inline IOEventSource::Action pmStore(T fn) {
++ return reinterpret_cast<IOEventSource::Action>(fn);
++}
++template<class T> static inline T pmLoad(IOEventSource::Action fn) {
++ return reinterpret_cast<T>(fn);
++}
++#pragma clang diagnostic pop
++
+ bool
+ IOPMRequestQueue::init( IOService * inOwner, Action inAction )
+ {
+-	if (!inAction || !IOEventSource::init(inOwner, (IOEventSourceAction)inAction)) {
++	if (!inAction || !IOEventSource::init(inOwner, pmStore(inAction))) {
+ 		return false;
+ 	}
+ 
+@@ -8653,7 +8697,7 @@
+ bool
+ IOPMRequestQueue::checkForWork( void )
+ {
+-	Action          dqAction = (Action) action;
++	Action          dqAction = pmLoad<Action>(action);
+ 	IOPMRequest *   request;
+ 	IOService *     target;
+ 	int             dequeueCount = 0;
+@@ -8953,7 +8997,7 @@
+ bool
+ IOPMCompletionQueue::init( IOService * inOwner, Action inAction )
+ {
+-	if (!inAction || !IOEventSource::init(inOwner, (IOEventSourceAction)inAction)) {
++	if (!inAction || !IOEventSource::init(inOwner, pmStore(inAction))) {
+ 		return false;
+ 	}
+ 
+@@ -8976,7 +9020,7 @@
+ bool
+ IOPMCompletionQueue::checkForWork( void )
+ {
+-	Action          dqAction = (Action) action;
++	Action          dqAction = pmLoad<Action>(action);
+ 	IOPMRequest *   request;
+ 	IOPMRequest *   next;
+ 	IOService *     target;
+@@ -9137,7 +9181,7 @@
+ 		ret = gatedSerialize(s);
+ 	} else if (gIOPMWorkLoop) {
+ 		ret = gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, this, &IOServicePM::gatedSerialize),
++			[](OSObject *target, void *a, void *, void *, void *) -> IOReturn { return static_cast<const IOServicePM *>(target)->gatedSerialize(static_cast<OSSerialize *>(a)); },
+ 			(OSObject *) this, (void *) s);
+ 	}
+ 

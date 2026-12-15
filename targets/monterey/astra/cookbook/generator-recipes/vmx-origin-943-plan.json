@@ -1,0 +1,8 @@
+{
+  "expected": "990aa29e3a6f9eabb5937129a677f0966b4ac73083eef5c27099adb9ade3b08c",
+  "original_sha256": "260f6c69d5088d1e426bd4def050c307499eba7383fe064d8912cf0346535008",
+  "patch": "--- original.c\n+++ reconstructed.c\n@@ -52,6 +52,16 @@\n static inline boolean_t\n vmx_is_available(void)\n {\n+#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)\n+ /* VMX is an Intel facility. Do not enter Intel VMX MSR paths on AMD.\n+  * This is not an assertion of SVM support. Keep normal Intel policy. */\n+ uint32_t r[4];do_cpuid(0,r);\n+ if(r[1]==0x68747541u&&r[3]==0x69746e65u&&r[2]==0x444d4163u){\n+  do_cpuid(1,r);\n+  if(r[2]&(1u<<5))panic(\"Contradictory AMD VMX advertisement\");\n+  return FALSE;\n+ }\n+#endif\n \treturn 0 != (cpuid_features() & CPUID_FEATURE_VMX);\n }\n \n",
+  "patch_sha256": "32a2b7508371f5c249ea7040b8dedd6c754414e16c0ec87618522ed2e73eaee7",
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "source": "osfmk/i386/vmx/vmx_cpu.c"
+}

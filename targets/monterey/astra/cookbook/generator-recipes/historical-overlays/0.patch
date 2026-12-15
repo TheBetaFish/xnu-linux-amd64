@@ -1,0 +1,18 @@
+--- IOKit/IOService.h
++++ IOKit/IOService.h
+@@ -2080,6 +2080,7 @@
+ 	virtual IOReturn cancelPowerChange( unsigned long refcon );
+ 
+ protected:
++public:
+ /*! @function changePowerStateToPriv
+  *   @abstract Tells a driver's superclass to change the power state of its device.
+  *   @discussion A driver uses this method to tell its superclass to change the power state of the device. This is the recommended way to change the power state of a device.
+@@ -2087,7 +2088,6 @@
+  *   Drivers may eliminate the influence of the <code>changePowerStateTo</code> method on power state one of two ways. See @link powerOverrideOnPriv powerOverrideOnPriv@/link to ignore the method's influence, or call <code>changePowerStateTo(0)</code> in the driver's <code>start</code> routine to remove the <code>changePowerStateTo</code> method's power request.
+  *   @param ordinal The number of the desired power state in the power state array.
+  *   @result A return code that can be ignored by the caller. */
+-public:
+ 	IOReturn changePowerStateToPriv( unsigned long ordinal );
+ 
+ /*! @function powerOverrideOnPriv

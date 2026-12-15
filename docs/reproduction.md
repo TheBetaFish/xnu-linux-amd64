@@ -1,5 +1,7 @@
 # Reproduction and evidence index
 
+For the December 15 source snapshot, start with [Astra source history](../targets/monterey/astra/HISTORY.md), [stage guide](../targets/monterey/astra/STAGES.md) and [source file index](../targets/monterey/astra/FILES.md). The fresh-checkout tests validate open inputs and component models; they do not build a bootable ISO. The original Apple root and remaining local artifacts are not supplied.
+
 For the selected common kernel, the integrator reproduced the final link from one rebuilt resident HFS object and 1,117 checked inputs. The public repository contains the reviewed result and scoped runnable tests. The full private build tree is outside that public set. [December 11 shared Monterey component verification](../research/2026-12/dp361-interim/reports/2026-12-11-shared-monterey-component-verification.md) · [Public tests](../tests/README.md)
 
 | Experiment | Required evidence |

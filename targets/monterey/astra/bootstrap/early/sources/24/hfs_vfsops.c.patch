@@ -1,0 +1,80 @@
+--- a/hfs/core/hfs_vfsops.c
++++ b/hfs/core/hfs_vfsops.c
+@@ -131,6 +131,8 @@
+ // variables to manage HFS kext retain count -- only supported on Macs
+ #if	TARGET_OS_OSX
+ int hfs_active_mounts = 0;
++extern dev_t mdevlookup(int);
++extern int mdevgetrange(int, uint64_t *, uint64_t *);
+ #endif
+ 
+ extern struct vnodeopv_desc hfs_vnodeop_opv_desc;
+@@ -190,6 +192,16 @@
+ 	int retval = E_NONE;
+ 	u_int32_t cmdflags;
+ 
++	/* Permanent, standalone-only read-only root filesystem. */
++	uint64_t ram_base, ram_size;
++	if (!devvp || !vnode_isblk(devvp) ||
++	    vnode_specrdev(devvp) != mdevlookup(0) ||
++	    mdevgetrange(0, &ram_base, &ram_size) || ram_size != 8 * 1024 * 1024 ||
++	    data || !(vfs_flags(mp) & MNT_ROOTFS) ||
++	    !(vfs_flags(mp) & MNT_RDONLY) ||
++	    (vfs_flags(mp) & (MNT_UPDATE | MNT_CPROTECT)))
++		return ENOTSUP;
++
+ 	if (data && (retval = copyin(data, (caddr_t)&args, sizeof(args)))) {
+ 		if (HFS_MOUNT_DEBUG) {
+ 			printf("hfs_mount: copyin returned %d for fs\n", retval);
+@@ -515,7 +527,7 @@
+ #if	TARGET_OS_OSX 
+ 		// increment kext retain count
+ 		OSIncrementAtomic(&hfs_active_mounts);
+-		OSKextRetainKextWithLoadTag(OSKextGetCurrentLoadTag());
++		/* Permanently resident built-in driver; no kext instance to retain. */
+ 		if (hfs_active_mounts <= 0 && panic_on_assert)
+ 			panic("hfs_mount: error - kext resource count is non-positive: %d but at least one active mount\n", hfs_active_mounts);
+ #endif
+@@ -1506,7 +1518,24 @@
+ 		retval = hfs_ValidateHFSPlusVolumeHeader(hfsmp, vhp);
+ 		if (retval)
+ 			goto error_exit;
++#if !CONFIG_PROTECT
++		/* No AppleKeyStore backend in this macOS diagnostic configuration.
++		 * Never mount a protected volume or replay its journal. */
++		if ((SWAP_BE32(vhp->attributes) & kHFSContentProtectionMask) ||
++		    (vfs_flags(mp) & MNT_CPROTECT)) {
++			retval = ENOTSUP;
++			goto error_exit;
++		}
++#endif
+ 
++
++
++		if (embeddedOffset || SWAP_BE16(vhp->signature) != kHFSPlusSigWord ||
++		    (SWAP_BE32(vhp->attributes) & (kHFSVolumeJournaledMask | kHFSVolumeInconsistentMask)) ||
++		    !(SWAP_BE32(vhp->attributes) & kHFSVolumeUnmountedMask)) {
++			retval = ENOTSUP;
++			goto error_exit;
++		}
+ 		/*
+ 		 * If allocation block size is less than the physical block size,
+ 		 * invalidate the buffer read in using native physical block size
+@@ -1822,7 +1851,7 @@
+ 				(HFSTOVCB(hfsmp)->totalBlocks / 100) * HFS_ROOTLOWDISKTRIGGERFRACTION);
+ 		hfsmp->hfs_freespace_notify_nearwarninglimit =
+ 			MIN(HFS_ROOTNEARLOWDISKTRIGGERLEVEL / HFSTOVCB(hfsmp)->blockSize,
+-				(HFSTOVCB(hfsmp)->totalBlocks / 100) * HFS_ROOTNEARLOWDISKTRIGGERFRACTION);
++				((uint64_t)(HFSTOVCB(hfsmp)->totalBlocks / 100) * 21) / 2);
+ 		hfsmp->hfs_freespace_notify_desiredlevel =
+ 			MIN(HFS_ROOTLOWDISKSHUTOFFLEVEL / HFSTOVCB(hfsmp)->blockSize,
+ 				(HFSTOVCB(hfsmp)->totalBlocks / 100) * HFS_ROOTLOWDISKSHUTOFFFRACTION);
+@@ -2102,7 +2131,7 @@
+ 	// decrement kext retain count
+ #if	TARGET_OS_OSX
+ 	OSDecrementAtomic(&hfs_active_mounts);
+-	OSKextReleaseKextWithLoadTag(OSKextGetCurrentLoadTag());
++	/* Permanently resident built-in driver; no kext instance to release. */
+ #endif
+ 
+ #if HFS_LEAK_DEBUG && TARGET_OS_OSX

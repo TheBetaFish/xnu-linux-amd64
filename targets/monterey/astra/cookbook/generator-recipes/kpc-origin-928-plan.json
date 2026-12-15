@@ -1,0 +1,8 @@
+{
+  "expected": "50d81c5c74996afe49b40ccadf00231a61bd11a3d598d11a95c4cadb26aed44f",
+  "original_sha256": "5a862e2d1b19db3af8e1cc60d1c3b7c790c42baee23eeb637818e31b15629692",
+  "patch": "--- a/kpc_x86.c\n+++ b/kpc_x86.c\n@@ -30,6 +30,7 @@\n #include <machine/machine_routines.h>\n #include <kern/processor.h>\n #include <i386/cpuid.h>\n+#include \"intel_perf_vendor.h\"\n #include <i386/proc_reg.h>\n #include <i386/mp.h>\n #include <sys/errno.h>\n@@ -564,6 +565,11 @@\n void\n kpc_arch_init(void)\n {\n+\tif (!xnul_intel_perf_vendor()) {\n+\t\tkpc_supported = false;\n+\t\treturn;\n+\t}\n+\n \ti386_cpu_info_t *info = cpuid_info();\n \tuint8_t version_id = info->cpuid_arch_perf_leaf.version;\n \t/*\n",
+  "patch_sha256": "9273e3bbdf72dd33e5a59dcbeac034cbd91b6758a02ee3aadbd86ecb95bc52e2",
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "source": "osfmk/x86_64/kpc_x86.c"
+}

@@ -1,0 +1,11 @@
+{
+ "runtime-continuation/devices/host.c": "host/reference/host.c",
+ "runtime-continuation/devices/display-channel.h": "host/service/display-channel.h",
+ "system-integration/display/display.h": "host/service/display.h",
+ "system-integration/display/xnu/bsd/kern/xnufb.h": "host/service/xnu/bsd/kern/xnufb.h",
+ "recovery-integration/display/xfb_present.h": "host/service/xfb_present.h",
+ "owned-entry-normal-20261212/recovery-runtime-20261212/service/main.c": "host/service/main.c",
+ "owned-entry-normal-20261212/recovery-runtime-20261212/service/eight.c": "host/service/eight.c",
+ "owned-entry-normal-20261212/recovery-runtime-20261212/service/root_hostcall.h": "host/service/root_hostcall.h",
+ "owned-entry-normal-20261212/recovery-runtime-20261212/service/reader.h": "host/service/reader.h"
+}

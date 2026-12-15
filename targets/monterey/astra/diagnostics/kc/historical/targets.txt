@@ -1,0 +1,15 @@
+com.apple.filesystems.hfs.kext
+com.apple.filesystems.apfs
+com.apple.iokit.IOStorageFamily
+com.apple.iokit.IOHIDFamily
+com.apple.iokit.IOHIDSystem
+com.apple.iokit.IOHIDEventDriver
+com.apple.driver.usb.IOUSBHostHIDDevice
+com.apple.iokit.IOGraphicsFamily
+com.apple.iokit.IONDRVSupport
+com.apple.iokit.IOSurface
+com.apple.driver.AppleMobileFileIntegrity
+com.apple.security.sandbox
+com.apple.security.quarantine
+com.apple.AppleSystemPolicy
+com.apple.driver.AppleKeyStore

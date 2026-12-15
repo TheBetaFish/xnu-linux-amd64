@@ -1,0 +1,63 @@
+{
+  "archive_sha256": "88f8dd961c0a0fd02215036e28cc2b72b1a0b5c3705468a2254acf2d754431e8",
+  "cp936_plan_sha256": "c558dd2e493eae77ec6031e848537c26802911035434d6d50c6ce829eba2a6c4",
+  "qualified_header_occurrences": 19,
+  "remaining_header_occurrences": 3,
+  "rows": [
+    {
+      "archive_line": null,
+      "archive_line_sha256": null,
+      "fixture_dependency_sha256": "8954fea2f7ef08d519714d95e9d1280f637baf1776aac99942607ca01b13b5ad",
+      "fixture_exit_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "fixture_stdout_sha256": "20bbd257c32a0aa5187f2ee8ddb42e676bf8b2dd7294bcdbd73bfd099d9c24af",
+      "historical_fixture": "array_tests=66",
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/iig-wire-array-families-01/array-bounds.h",
+      "name": "array-bounds.h",
+      "occurrences": 2,
+      "sha256": "f6c63d6b32dba809c7dd8397355ffb77f6b116989e97b69cd3526168a521553b",
+      "status": "HOLD_NO_INDEPENDENT_HISTORICAL_DIGEST"
+    },
+    {
+      "archive_line": 1188,
+      "archive_line_sha256": "624925adcd5cc237511bff24b9ffe4946690355a1da0d6effd2b2bc67895056c",
+      "fixture_dependency_sha256": "c3f208064d125257a5202d7af5d43793d7ad94cae9fec9510715a897b7c088bc",
+      "fixture_exit_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "fixture_stdout_sha256": "6471931004f763bc7cce3f47fe73882823c2852e75e9adb40063515a59949201",
+      "historical_fixture": "reuse_tests=54",
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/iig-wire-reply-reuse-01/reply-reuse.h",
+      "name": "reply-reuse.h",
+      "occurrences": 2,
+      "sha256": "8c42a465e12c1fad3c8a20c9766a104c96c84e92c72138275dbe0a52ec82b17e",
+      "status": "HISTORICAL_HASH_MATCH"
+    },
+    {
+      "archive_line": null,
+      "archive_line_sha256": null,
+      "fixture_dependency_sha256": "4b3a60a75959e536d0634a1c13a027e2af2d661fb6be196e757c63ddeb2dd80c",
+      "fixture_exit_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+      "fixture_stdout_sha256": "140c39c9905952294b6ca234af12ddd788f5a59e0a80054ac9e6230052548b1f",
+      "historical_fixture": "client_tests=60",
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/iig-wire-userclient-01/client-bounds.h",
+      "name": "client-bounds.h",
+      "occurrences": 1,
+      "sha256": "06c16dd873f59d67863555c19bc35a5e42e4df45324e6debe6db8730c4f26fea",
+      "status": "HOLD_NO_INDEPENDENT_HISTORICAL_DIGEST"
+    },
+    {
+      "archive_line": 1139,
+      "archive_line_sha256": "dce3e53708c5245c04c7d0ec08717dd872e237d9b1c50c18f2869c1c86482a3d",
+      "fixture_dependency_sha256": "61cbcf48662aec2b53ddeabbdaa9a390b734045edc571e517bdb75828a196fbf",
+      "fixture_exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "fixture_stdout_sha256": "7dfde604752d029c6238016079bde3ae9297163618a197e85e5d457325568e31",
+      "historical_fixture": "wire_tests=121",
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/iig-wire-validation-01/wire.h",
+      "name": "wire.h",
+      "occurrences": 17,
+      "sha256": "4da725d4445454f1a3ad40786c43ac06d8a036a1e2aa4213d4a462216721fe5b",
+      "status": "HISTORICAL_HASH_MATCH"
+    }
+  ],
+  "scope": "Historical archival SHA256 evidence for two project headers; peer byte-transfer identity only, not independent source regeneration. Two other project headers have historical fixture references but lack independent historical digest in inspected journal. All implementation semantic, ABI, runtime and license gates preserved. No tests rerun.",
+  "source_journal_sha256": "ba5cf27a77f2c60bb632f7810575ad6f16cdd29fbe0a420e76f3d12d2961499f",
+  "status": "PARTIAL_HISTORICAL_PROJECT_HEADER_PROVENANCE"
+}

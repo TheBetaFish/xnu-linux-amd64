@@ -1,0 +1,202 @@
+--- a/xnu/osfmk/i386/acpi.c
++++ b/xnu/osfmk/i386/acpi.c
+@@ -64,6 +64,8 @@
+ #include <acpi/Acpi.h>
+ #include <acpi/Acpi_v1.h>
+ #include <pexpert/i386/efi.h>
++#include <pexpert/i386/boot.h>
++#include <pexpert/pexpert.h>
+ 
+ #include <kern/cpu_data.h>
+ #include <kern/machine.h>
+@@ -705,6 +707,174 @@
+ 	return NULL;
+ }
+ 
++
++/*
++ * XNULinux Legacy v1: the early boot memory map describes reservations,
++ * not EFI runtime services. Limit this consumer to validated firmware spans.
++ * The existing EFI path is kept separate until it is qualified independently.
++ */
++#define LEGACY_ACPI_MAX_TABLE_BYTES (1024U * 1024U)
++#define LEGACY_ACPI_MAX_DESCRIPTORS 4096U
++#define LEGACY_ACPI_MAX_ROOT_ENTRIES 4096U
++
++static inline __attribute__((always_inline)) const uint8_t *
++legacy_acpi_span(const boot_args *args, const uint8_t *map, uint64_t pa, uint32_t size)
++{
++	if (!pa || !size || physmap_max <= physmap_base ||
++	    pa >= physmap_max - physmap_base ||
++	    size > physmap_max - physmap_base - pa) {
++		return NULL;
++	}
++	for (uint32_t off = 0; off < args->MemoryMapSize; off += args->MemoryMapDescriptorSize) {
++		EfiMemoryRange m;
++		memcpy(&m, map + off, sizeof(m));
++		/* All descriptors were checked before traversal. */
++		uint64_t end = m.PhysicalStart + m.NumberOfPages * PAGE_SIZE;
++		if ((m.Type == kEfiReservedMemoryType || m.Type == kEfiACPIReclaimMemory ||
++		    m.Type == kEfiACPIMemoryNVS) && pa >= m.PhysicalStart &&
++		    pa < end && size <= end - pa) {
++			return (const uint8_t *)(physmap_base + pa);
++		}
++	}
++	return NULL;
++}
++
++static inline __attribute__((always_inline)) const uint8_t *
++legacy_acpi_table(const boot_args *args, const uint8_t *map, uint64_t pa, uint32_t *size)
++{
++	const uint8_t *p = legacy_acpi_span(args, map, pa, sizeof(ACPI_TABLE_HEADER));
++	uint32_t length;
++	if (!p) {
++		return NULL;
++	}
++	memcpy(&length, p + 4, sizeof(length));
++	if (length < sizeof(ACPI_TABLE_HEADER) || length > LEGACY_ACPI_MAX_TABLE_BYTES ||
++	    !legacy_acpi_span(args, map, pa, length) || cksum8((uint8_t *)p, length)) {
++		return NULL;
++	}
++	*size = length;
++	return p;
++}
++
++/* Separate symbol permits native testing of the exact emitted parser body. */
++static __attribute__((noinline)) uint32_t
++legacy_acpi_count(const boot_args *args, uint64_t rsdp_pa)
++{
++	if (!args || args->efiMode != 0 || args->Version != kBootArgsVersion2 ||
++	    args->efiSystemTable || args->efiRuntimeServicesPageStart ||
++	    args->efiRuntimeServicesPageCount || args->efiRuntimeServicesVirtualPageStart ||
++	    args->MemoryMapDescriptorSize < sizeof(EfiMemoryRange) ||
++	    !args->MemoryMapSize || args->MemoryMapSize % args->MemoryMapDescriptorSize ||
++	    args->MemoryMapSize / args->MemoryMapDescriptorSize > LEGACY_ACPI_MAX_DESCRIPTORS ||
++	    args->MemoryMap < args->kaddr ||
++	    (uint64_t)args->MemoryMap + args->MemoryMapSize > (uint64_t)args->kaddr + args->ksize) {
++		return 0;
++	}
++	const uint8_t *map = (const uint8_t *)ml_static_ptovirt(args->MemoryMap);
++	uint64_t prev_end = 0;
++	for (uint32_t off = 0; off < args->MemoryMapSize; off += args->MemoryMapDescriptorSize) {
++		EfiMemoryRange m;
++		memcpy(&m, map + off, sizeof(m));
++		if ((m.Attribute & EFI_MEMORY_RUNTIME) || !m.NumberOfPages ||
++		    (m.PhysicalStart & PAGE_MASK) || m.PhysicalStart < prev_end ||
++		    m.NumberOfPages > UINT64_MAX / PAGE_SIZE ||
++		    m.PhysicalStart > UINT64_MAX - m.NumberOfPages * PAGE_SIZE) {
++			return 0;
++		}
++		prev_end = m.PhysicalStart + m.NumberOfPages * PAGE_SIZE;
++	}
++
++	const uint8_t *r = legacy_acpi_span(args, map, rsdp_pa, ACPI_RSDP_REV0_SIZE);
++	if (!r || memcmp(r, "RSD PTR ", 8) || cksum8((uint8_t *)r, ACPI_RSDP_REV0_SIZE)) {
++		return 0;
++	}
++	uint64_t root_pa = 0;
++	uint32_t width;
++	const char *root_sig;
++	if (r[15] == RSDP_VERSION_ACPI10) {
++		uint32_t pa32;
++		memcpy(&pa32, r + 16, sizeof(pa32));
++		root_pa = pa32;
++		width = 4;
++		root_sig = "RSDT";
++	} else if (r[15] >= RSDP_VERSION_ACPI20) {
++		uint32_t length;
++		if (!legacy_acpi_span(args, map, rsdp_pa, sizeof(RSDP_DESCRIPTOR))) {
++			return 0;
++		}
++		memcpy(&length, r + 20, sizeof(length));
++		if (length < sizeof(RSDP_DESCRIPTOR) || length > PAGE_SIZE ||
++		    !legacy_acpi_span(args, map, rsdp_pa, length) || cksum8((uint8_t *)r, length)) {
++			return 0;
++		}
++		memcpy(&root_pa, r + 24, sizeof(root_pa));
++		width = 8;
++		root_sig = "XSDT";
++	} else {
++		return 0;
++	}
++
++	uint32_t root_length;
++	const uint8_t *root = legacy_acpi_table(args, map, root_pa, &root_length);
++	if (!root || memcmp(root, root_sig, 4) ||
++	    (root_length - sizeof(ACPI_TABLE_HEADER)) % width ||
++	    (root_length - sizeof(ACPI_TABLE_HEADER)) / width > LEGACY_ACPI_MAX_ROOT_ENTRIES) {
++		return 0;
++	}
++	const uint8_t *madt = NULL;
++	uint32_t madt_length = 0;
++	for (uint32_t off = sizeof(ACPI_TABLE_HEADER); off < root_length; off += width) {
++		uint64_t pa = 0;
++		memcpy(&pa, root + off, width);
++		uint32_t length;
++		const uint8_t *table = legacy_acpi_table(args, map, pa, &length);
++		if (!table) {
++			return 0;
++		}
++		if (!memcmp(table, ACPI_SIG_MADT, 4)) {
++			if (madt || length < sizeof(MULTIPLE_APIC_TABLE)) {
++				return 0;
++			}
++			madt = table;
++			madt_length = length;
++		}
++	}
++	if (!madt) {
++		return 0;
++	}
++
++	uint32_t count = 0;
++	uint8_t seen[32] = {0};
++	for (uint32_t off = sizeof(MULTIPLE_APIC_TABLE); off < madt_length;) {
++		if (madt_length - off < sizeof(APIC_HEADER)) {
++			return 0;
++		}
++		uint8_t type = madt[off], length = madt[off + 1];
++		if (length < sizeof(APIC_HEADER) || length > madt_length - off) {
++			return 0;
++		}
++		if (type == APIC_PROCESSOR) {
++			if (length != sizeof(MADT_PROCESSOR_APIC)) {
++				return 0;
++			}
++			if (madt[off + 4] & 1) {
++				uint8_t apic_id = madt[off + 3];
++				uint8_t bit = 1U << (apic_id & 7);
++				if (seen[apic_id >> 3] & bit) {
++					return 0;
++				}
++				seen[apic_id >> 3] |= bit;
++				count++;
++			}
++		} else if (type == 9) {
++			/* Local x2APIC entries require a separate topology contract. */
++			return 0;
++		}
++		off += length;
++	}
++	return count;
++}
++
+ /*
+  * Returns the count of enabled logical processors present in the ACPI
+  * MADT, or 0 if the MADT could not be located.
+@@ -719,6 +889,15 @@
+ 	uint64_t rsdp_physaddr;
+ 
+ 	rsdp_physaddr = efi_get_rsdp_physaddr();
++	const boot_args *args = (const boot_args *)PE_state.bootArgs;
++	if (args && args->efiMode == 0) {
++		uint32_t count = legacy_acpi_count(args, rsdp_physaddr);
++		if (!count) {
++			panic("Invalid or unsupported XNULinux Legacy ACPI topology");
++		}
++		return count;
++	}
++
+ 	if (__improbable(rsdp_physaddr == 0)) {
+ 		DBG("acpi_count_enabled_logical_processors: Could not get RSDP physaddr from EFI.\n");
+ 		return 0;

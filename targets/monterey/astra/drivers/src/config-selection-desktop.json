@@ -1,0 +1,15 @@
+{"sources": [
+ {"file": "plists/IOStorageFamily-a944358b-Info.plist"},
+ {"file": "plists/IONetworkingFamily-01cb0c42-Info.plist"},
+ {"file": "plists/IOGraphicsFamily-05f72983-Info.plist"},
+ {"file": "plists/IOHIDFamily-f9edab5e-Info-IOHIDFamily.plist"},
+ {"file": "plists/IOHIDFamily-f9edab5e-Info-IOHIDEventDriver.plist"},
+ {"file": "plists/IOHIDFamily-f9edab5e-Info-IOHIDUserClient.plist"},
+ {"file": "upstream/afk-ed27e1a3/kexts/XnuDisk/XnuDisk.json"},
+ {"file": "upstream/afk-ed27e1a3/kexts/XnuEthernet/XnuEthernet.json"},
+ {"file": "upstream/afk-ed27e1a3/kexts/XnuChan/XnuChan.json"},
+ {"file": "upstream/afk-ed27e1a3/kexts/XnuSysCfg/XnuSysCfg.json"},
+ {"file": "upstream/afk-ed27e1a3/kexts/XnuInput/XnuInput.json"},
+ {"file": "upstream/port-7cff022c/kexts/XnuCpuMetal/XnuCpuMetal.json"},
+ {"file": "plists/XnuDisplay-feb49d17-Info.plist"}
+]}

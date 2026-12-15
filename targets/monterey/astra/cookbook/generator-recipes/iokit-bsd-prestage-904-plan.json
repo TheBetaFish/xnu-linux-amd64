@@ -1,0 +1,67 @@
+{
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "units": [
+    {
+      "index": 958,
+      "source": "iokit/Kernel/RootDomainUserClient.cpp",
+      "original_sha256": "d30db0d6bd78f3aa8dab4db87e8082da5e1e7748d984841345ae95457349e991",
+      "patch": "",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_source_sha256": "d30db0d6bd78f3aa8dab4db87e8082da5e1e7748d984841345ae95457349e991"
+    },
+    {
+      "index": 962,
+      "source": "iokit/bsddev/IOKitBSDInit.cpp",
+      "original_sha256": "ce2a885d78d3d6a7cd60adcdc413baccd84c36b0a457aa0d13befb6a8efc6265",
+      "patch": "--- /workspace/research/m1/xnu/iokit/bsddev/IOKitBSDInit.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/knote-abi-01/IOKitBSDInit.cpo/IOKitBSDInit.cpp\n@@ -596,7 +596,7 @@\n \t\t\tnvram->sync();\n \t\t}\n \t} else {\n-\t\tIOLog(\"Unknown mode: %d\\n\", mode);\n+\t\tIOLog(\"Unknown mode: %u\\n\", mode);\n \t\treturn false;\n \t}\n \n@@ -1162,7 +1162,7 @@\n #endif /* defined(XNU_TARGET_OS_BRIDGE) */\n \t// If a custom size was requested, override the ideal and requested sizes\n \tif (PE_parse_boot_argn(\"corefile_size_mb\", &requested_corefile_size, sizeof(requested_corefile_size))) {\n-\t\tIOLog(\"Boot-args specify %d MB kernel corefile\\n\", requested_corefile_size);\n+\t\tIOLog(\"Boot-args specify %u MB kernel corefile\\n\", requested_corefile_size);\n \n \t\t*ideal_size = *fallback_size = (requested_corefile_size * 1024ULL * 1024ULL);\n \t}\n@@ -1231,7 +1231,7 @@\n \t\t\t}\n \t\t} else {\n \t\t\tIOLog(\"Failed to open corefile of size %llu MB (returned error 0x%x)\\n\",\n-\t\t\t    (corefile_size_bytes / (1024ULL * 1024ULL)), err);\n+\t\t\t    (corefile_size_bytes / (1024ULL * 1024ULL)), static_cast<unsigned int>(err));\n \t\t\tgIOPolledCoreFileOpenRet = err;\n \t\t\treturn;\n \t\t}\n@@ -1240,7 +1240,7 @@\n \t\t    NULL, 0, &gIOPolledCoreFileVars, NULL, NULL, NULL);\n \t\tif (kIOReturnSuccess != err) {\n \t\t\tIOLog(\"Failed to open corefile of size %llu MB (returned error 0x%x)\\n\",\n-\t\t\t    (corefile_fallback_size_bytes / (1024ULL * 1024ULL)), err);\n+\t\t\t    (corefile_fallback_size_bytes / (1024ULL * 1024ULL)), static_cast<unsigned int>(err));\n \t\t\tgIOPolledCoreFileOpenRet = err;\n \t\t\treturn;\n \t\t}\n@@ -1249,7 +1249,7 @@\n \tgIOPolledCoreFileOpenRet = IOPolledFilePollersSetup(gIOPolledCoreFileVars, kIOPolledPreflightCoreDumpState);\n \tif (kIOReturnSuccess != gIOPolledCoreFileOpenRet) {\n \t\tIOPolledFileClose(&gIOPolledCoreFileVars, 0, NULL, 0, 0, 0);\n-\t\tIOLog(\"IOPolledFilePollersSetup for corefile failed with error: 0x%x\\n\", err);\n+\t\tIOLog(\"IOPolledFilePollersSetup for corefile failed with error: 0x%x\\n\", static_cast<unsigned int>(err));\n \t} else {\n \t\tIOLog(\"Opened corefile of size %llu MB\\n\", (corefile_size_bytes / (1024ULL * 1024ULL)));\n \t\tgIOPolledCoreFileMode = mode_to_init;\n",
+      "patch_sha256": "914aaf2117b4b2b0ba15c04a2d8b4a0e39817edb6ef2cb68ba565739edfceac3",
+      "expected_source_sha256": "a52251810af891f90cc2d6f87a5256ae2d333ce46346f45fc9d8a39da5e759ff"
+    },
+    {
+      "index": 963,
+      "source": "iokit/Kernel/IOPolledInterface.cpp",
+      "original_sha256": "00a54c0f3d382a99e0faadb8853a79265f2d5425e47618f1620898dca43376bb",
+      "patch": "--- /workspace/research/m1/xnu/iokit/Kernel/IOPolledInterface.cpp\n+++ /workspace/research/m1.5/full-kernel-build-2026-11-25/handwritten-iokit-polled-01/IOPolledInterface.cpo/IOPolledInterface.cpp\n@@ -178,7 +178,7 @@\n \t\tpoller = (IOPolledInterface *) vars->pollers->getObject(idx);\n \t\terr = poller->probe(vars->media);\n \t\tif (err) {\n-\t\t\tHIBLOG(\"IOPolledInterface::probe[%d] 0x%x\\n\", idx, err);\n+\t\t\tHIBLOG(\"IOPolledInterface::probe[%d] 0x%x\\n\", idx, static_cast<unsigned int>(err));\n \t\t\tbreak;\n \t\t}\n \t}\n@@ -222,7 +222,7 @@\n \t\tpoller = (IOPolledInterface *) vars->pollers->getObject(idx);\n \t\terr = poller->open(state, ioBuffer);\n \t\tif (kIOReturnSuccess != err) {\n-\t\t\tHIBLOG(\"IOPolledInterface::open[%d] 0x%x\\n\", idx, err);\n+\t\t\tHIBLOG(\"IOPolledInterface::open[%d] 0x%x\\n\", idx, static_cast<unsigned int>(err));\n \t\t\tbreak;\n \t\t}\n \t}\n@@ -262,7 +262,7 @@\n \t\t\terr = poller->close(kIOPolledBeforeSleepState);\n \t\t}\n \t\tif (err) {\n-\t\t\tHIBLOG(\"IOPolledInterface::close[%d] 0x%x\\n\", idx, err);\n+\t\t\tHIBLOG(\"IOPolledInterface::close[%d] 0x%x\\n\", idx, static_cast<unsigned int>(err));\n \t\t}\n \t}\n \n@@ -369,10 +369,10 @@\n \terr = poller->startIO(operation, bufferOffset, deviceOffset, length, completion);\n \tif (err) {\n \t\tif (kernel_debugger_entry_count) {\n-\t\t\tHIBLOG(\"IOPolledInterface::startIO[%d] 0x%x\\n\", 0, err);\n+\t\t\tHIBLOG(\"IOPolledInterface::startIO[%d] 0x%x\\n\", 0, static_cast<unsigned int>(err));\n \t\t} else {\n-\t\t\tHIBLOGFROMPANIC(\"IOPolledInterface::IOStartPolledIO(0x%p, %d, 0x%x, 0x%llx, %llu) : poller->startIO(%d, 0x%x, 0x%llx, %llu, completion) returned 0x%x\",\n-\t\t\t    vars, operation, bufferOffset, deviceOffset, length, operation, bufferOffset, deviceOffset, length, err);\n+\t\t\tHIBLOGFROMPANIC(\"IOPolledInterface::IOStartPolledIO(0x%p, %u, 0x%x, 0x%llx, %llu) : poller->startIO(%u, 0x%x, 0x%llx, %llu, completion) returned 0x%x\",\n+\t\t\t    vars, operation, bufferOffset, deviceOffset, length, operation, bufferOffset, deviceOffset, length, static_cast<unsigned int>(err));\n \t\t}\n \t}\n \treturn err;\n@@ -424,11 +424,11 @@\n #endif\n \n \tif (err) {\n-\t\tHIBLOG(\"IOPolledInterface::checkForWork[%d] 0x%x\\n\", idx, err);\n+\t\tHIBLOG(\"IOPolledInterface::checkForWork[%d] 0x%x\\n\", idx, static_cast<unsigned int>(err));\n \t} else {\n \t\terr = vars->ioStatus;\n \t\tif (kIOReturnSuccess != err) {\n-\t\t\tHIBLOG(\"IOPolledInterface::ioStatus 0x%x\\n\", err);\n+\t\t\tHIBLOG(\"IOPolledInterface::ioStatus 0x%x\\n\", static_cast<unsigned int>(err));\n \t\t}\n \t}\n \n@@ -566,7 +566,7 @@\n \t\t\terr = sKeyStore->callPlatformFunction(gAKSGetKey, true, volumeKeyUUID, &vek, NULL, NULL);\n \t\t}\n \t\tif (kIOReturnSuccess != err) {\n-\t\t\tIOLog(\"volume key err 0x%x\\n\", err);\n+\t\t\tIOLog(\"volume key err 0x%x\\n\", static_cast<unsigned int>(err));\n \t\t} else {\n \t\t\tif (vek.key.keybytecount <= callerKeySize) {\n \t\t\t\t*keySize = vek.key.keybytecount;\n@@ -656,12 +656,12 @@\n \t\t\terr = kIOReturnNoSpace;\n \t\t}\n \n-\t\tHIBLOG(\"kern_open_file_for_direct_io took %qd ms\\n\", nsec / 1000000ULL);\n+\t\tHIBLOG(\"kern_open_file_for_direct_io took %qu ms\\n\", nsec / 1000000ULL);\n \t\tif (kIOReturnSuccess != err) {\n \t\t\tbreak;\n \t\t}\n \n-\t\tHIBLOG(\"Opened file %s, size %qd, extents %ld, maxio %qx ssd %d\\n\", filename, ctx.size,\n+\t\tHIBLOG(\"Opened file %s, size %qu, extents %lu, maxio %qx ssd %u\\n\", filename, ctx.size,\n \t\t    (extentsData->getLength() / sizeof(IOPolledFileExtent)) - 1,\n \t\t    vars->maxiobytes, kIOPolledFileSSD & vars->flags);\n \t\tassert(!vars->block0);\n@@ -690,7 +690,7 @@\n \t\t\tvars->blockSize = 4096;\n \t\t}\n \n-\t\tHIBLOG(\"polled file major %d, minor %d, blocksize %ld, pollers %d\\n\",\n+\t\tHIBLOG(\"polled file major %d, minor %d, blocksize %ld, pollers %u\\n\",\n \t\t    major(image_dev), minor(image_dev), (long)vars->blockSize,\n \t\t    vars->pollers->pollers->getCount());\n \n@@ -749,7 +749,7 @@\n \t\t\terr = kIOReturnNotFound;\n #endif\n \t\t\tif (kIOReturnSuccess != err) {\n-\t\t\t\tHIBLOG(\"error 0x%x getting path\\n\", err);\n+\t\t\t\tHIBLOG(\"error 0x%x getting path\\n\", static_cast<unsigned int>(err));\n \t\t\t\tOSSafeReleaseNULL(keyUUID);\n \t\t\t\tbreak;\n \t\t\t}\n@@ -761,7 +761,7 @@\n \t}while (false);\n \n \tif (kIOReturnSuccess != err) {\n-\t\tHIBLOG(\"error 0x%x opening polled file\\n\", err);\n+\t\tHIBLOG(\"error 0x%x opening polled file\\n\", static_cast<unsigned int>(err));\n \t\tIOPolledFileClose(&vars, 0, NULL, 0, 0, 0);\n \t\tif (extentsData) {\n \t\t\textentsData->release();\n@@ -865,7 +865,7 @@\n \t}while (false);\n \n \tif (kIOReturnSuccess != err) {\n-\t\tHIBLOG(\"IOPolledFilePollersSetup(%d) error 0x%x\\n\", openState, err);\n+\t\tHIBLOG(\"IOPolledFilePollersSetup(%u) error 0x%x\\n\", openState, static_cast<unsigned int>(err));\n \t}\n \n \treturn err;\n@@ -1008,8 +1008,8 @@\n \n \t\t\terr = IOStartPolledIO(vars->pollers, kIOPolledWrite, vars->bufferHalf, offset, length);\n \t\t\tif (kIOReturnSuccess != err) {\n-\t\t\t\tHIBLOGFROMPANIC(\"IOPolledFileWrite(0x%p, 0x%p, %llu, 0x%p) : IOStartPolledIO(0x%p, kIOPolledWrite, %llu, 0x%llx, %d) returned 0x%x\\n\",\n-\t\t\t\t    vars, bytes, (uint64_t) original_size, cryptvars, vars->pollers, (uint64_t) vars->bufferHalf, offset, length, err);\n+\t\t\t\tHIBLOGFROMPANIC(\"IOPolledFileWrite(0x%p, 0x%p, %llu, 0x%p) : IOStartPolledIO(0x%p, kIOPolledWrite, %llu, 0x%llx, %u) returned 0x%x\\n\",\n+\t\t\t\t    vars, bytes, (uint64_t) original_size, cryptvars, vars->pollers, (uint64_t) vars->bufferHalf, offset, length, static_cast<unsigned int>(err));\n \t\t\t\tbreak;\n \t\t\t}\n \t\t\tvars->pollers->io = true;\n@@ -1057,7 +1057,7 @@\n \terr = IOStartPolledIO(vars->pollers, kIOPolledFlush, 0, 0, 0);\n \tif (kIOReturnSuccess != err) {\n \t\tHIBLOGFROMPANIC(\"IOPolledFileFlush(0x%p) : IOStartPolledIO(0x%p, kIOPolledFlush, 0, 0, 0) returned 0x%x\\n\",\n-\t\t    vars, vars->pollers, err);\n+\t\t    vars, vars->pollers, static_cast<unsigned int>(err));\n \t\treturn err;\n \t}\n \tvars->pollers->io = true;\n",
+      "patch_sha256": "f552cfa526d81be2b8538cd3907e39164936f90413e2a7a575ad8542298a156b",
+      "expected_source_sha256": "64333cfbe6a9a21e1419b9fbbe7b68ff1763a99cc0850d125d62b9e2a343a6f5"
+    }
+  ],
+  "headers": [
+    {
+      "historical_path": "research/m1/xnu/iokit/Kernel/RootDomainUserClient.h",
+      "source": "iokit/Kernel/RootDomainUserClient.h",
+      "sha256": "b70692b56ab820887336ac28f15c133ba783c1632bc683dba50c88f08ad6e625"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/iokit/IOKit/pwr_mgt/IOPMLibDefs.h",
+      "source": "iokit/IOKit/pwr_mgt/IOPMLibDefs.h",
+      "sha256": "a865a4fcf5c8e3a778f334265432327cc14069c9b082fe206e2129ca4bc722eb"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/iokit/IOKit/IONVRAM.h",
+      "source": "iokit/IOKit/IONVRAM.h",
+      "sha256": "61bc4ec8266f2808918335569a4acd7ce27ab8456446af4bfc17a14787d8907c"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/iokit/IOKit/nvram/IONVRAMController.h",
+      "source": "iokit/IOKit/nvram/IONVRAMController.h",
+      "sha256": "bc07c1b3214c4581183351b06ba797ca2d79fb41fc76236d145cac39d4f86d56"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/libkern/libkern/amfi/amfi.h",
+      "source": "libkern/libkern/amfi/amfi.h",
+      "sha256": "40eae98c4d14a9e3644e3fdf49c111c9170426f808173e6420404e9cce0d26db"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/bsd/sys/codesign.h",
+      "source": "bsd/sys/codesign.h",
+      "sha256": "c7f6446efed226296b17de264c52b6171d4d72bb7518309051a817c34e18b414"
+    },
+    {
+      "historical_path": "research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/iokit/IOKit/AppleKeyStoreInterface.h",
+      "source": "iokit/IOKit/AppleKeyStoreInterface.h",
+      "sha256": "5231cdee177f50b6628a6c69ad5af09820f188624ad20c453faf47f82190e805"
+    }
+  ],
+  "scope": "Three exact historical IOKit sources: unmodified RootDomainUserClient and logging-only format adaptations in IOKitBSDInit and IOPolledInterface. Seven pinned headers."
+}

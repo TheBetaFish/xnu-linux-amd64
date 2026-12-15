@@ -1,0 +1,372 @@
+--- a/iokit/Kernel/IOHibernateIO.cpp
++++ b/iokit/Kernel/IOHibernateIO.cpp
+@@ -532,13 +532,13 @@
+ 		    &vars->page_list_wired,
+ 		    &vars->page_list_pal);
+ 		if (KERN_SUCCESS != err) {
+-			HIBLOG("%s err, hibernate_alloc_page_lists return 0x%x\n", __FUNCTION__, err);
++			HIBLOG("%s err, hibernate_alloc_page_lists return 0x%x\n", __FUNCTION__, static_cast<unsigned int>(err));
+ 			break;
+ 		}
+ 
+ 		err = hibernate_pin_swap(TRUE);
+ 		if (KERN_SUCCESS != err) {
+-			HIBLOG("%s error, hibernate_pin_swap return 0x%x\n", __FUNCTION__, err);
++			HIBLOG("%s error, hibernate_pin_swap return 0x%x\n", __FUNCTION__, static_cast<unsigned int>(err));
+ 			break;
+ 		}
+ 		swapPinned = true;
+@@ -562,7 +562,7 @@
+ 			enum { setFileRound = 1024 * 1024ULL };
+ 			setFileSize = ((setFileSize + setFileRound) & ~(setFileRound - 1));
+ 
+-			HIBLOG("hibernate_page_list_setall preflight pageCount %d est comp %qd setfile %qd min %qd\n",
++			HIBLOG("hibernate_page_list_setall preflight pageCount %u est comp %llu setfile %llu min %llu\n",
+ 			    pageCount, (100ULL * gIOHibernateCompression) >> 8,
+ 			    setFileSize, vars->fileMinSize);
+ 
+@@ -589,7 +589,7 @@
+ 		}
+ 
+ 		if (KERN_SUCCESS != err) {
+-			HIBLOG("IOPolledFileOpen(%x)\n", err);
++			HIBLOG("IOPolledFileOpen(%x)\n", static_cast<unsigned int>(err));
+ 			OSSafeReleaseNULL(nvramData);
+ 			break;
+ 		}
+@@ -616,7 +616,7 @@
+ 
+ 		hibFileSSD = (kIOPolledFileSSD & vars->fileVars->flags);
+ 
+-		HIBLOG("hibernate_setup(%d) took %qd ms, swapPin(%d) ssd(%d)\n",
++		HIBLOG("hibernate_setup(%d) took %llu ms, swapPin(%d) ssd(%d)\n",
+ 		    err, nsec / 1000000ULL,
+ 		    haveSwapPin, hibFileSSD);
+ 		if (KERN_SUCCESS != err) {
+@@ -1104,7 +1104,7 @@
+ 	    && (data = OSDynamicCast(OSData,
+ 	    IOService::getPMRootDomain()->getProperty(kIOHibernatePreviewActiveKey)))) {
+ 		UInt32 flags = *((UInt32 *)data->getBytesNoCopy());
+-		HIBPRINT("kIOHibernatePreviewActiveKey %08lx\n", (long)flags);
++		HIBPRINT("kIOHibernatePreviewActiveKey %08lx\n", static_cast<unsigned long>((long)flags));
+ 
+ 		IOService::getPMRootDomain()->removeProperty(kIOHibernatePreviewActiveKey);
+ 
+@@ -1120,7 +1120,7 @@
+ 			graphicsInfo->depth    = (uint32_t)  consoleInfo.v_depth;
+ 			vars->consoleMapping   = (uint8_t *) consoleInfo.v_baseAddr;
+ 
+-			HIBPRINT("video %p %d %d %d\n",
++			HIBPRINT("video %p %u %u %u\n",
+ 			    vars->consoleMapping, graphicsInfo->depth,
+ 			    graphicsInfo->width, graphicsInfo->height);
+ 			if (vars->consoleMapping) {
+@@ -1380,7 +1380,7 @@
+ 
+ 	if (vars->hwEncrypt) {
+ 		err = IOPolledFilePollersSetEncryptionKey(vars->fileVars, NULL, 0);
+-		HIBLOG("IOPolledFilePollersSetEncryptionKey(0,%x)\n", err);
++		HIBLOG("IOPolledFilePollersSetEncryptionKey(0,%x)\n", static_cast<unsigned int>(err));
+ 	}
+ 
+ 	bzero(vars, sizeof(*vars));
+@@ -1464,6 +1464,14 @@
+ 
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ 
++__startup_func
++static void typed_sysctl_register_oid_early(const void *arg)
++{
++	sysctl_register_oid_early(static_cast<struct sysctl_oid *>(const_cast<void *>(arg)));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_STRING(_kern, OID_AUTO, hibernatefile,
+     CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     gIOHibernateFilename, sizeof(gIOHibernateFilename), "");
+@@ -1497,6 +1505,7 @@
+ SYSCTL_UINT(_kern, OID_AUTO, hibernatecount,
+     CTLFLAG_RD | CTLFLAG_KERN | CTLFLAG_ANYBODY,
+     &gIOHibernateCount, 0, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ 
+@@ -1533,9 +1542,13 @@
+ 	return 0;
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_PROC(_kern, OID_AUTO, hibernatepreview,
+     CTLTYPE_OPAQUE | CTLFLAG_WR | CTLFLAG_LOCKED | CTLFLAG_ANYBODY, NULL, 0,
+     hibernate_set_preview, "S", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ 
+@@ -1714,7 +1727,7 @@
+ 	    && (0 != ((kIOHibernateModeDiscardCleanActive | kIOHibernateModeDiscardCleanInactive) & gIOHibernateMode))),
+ 	    &pageCount);
+ 
+-	HIBLOG("hibernate_page_list_setall found pageCount %d\n", pageCount);
++	HIBLOG("hibernate_page_list_setall found pageCount %u\n", pageCount);
+ 
+ 	fileExtents = (IOPolledFileExtent *) vars->fileVars->fileExtents->getBytesNoCopy();
+ 
+@@ -1747,7 +1760,7 @@
+ 		err = IOPolledFilePollersOpen(vars->fileVars, kIOPolledBeforeSleepState,
+ 		    // abortable if not low battery
+ 		    !IOService::getPMRootDomain()->mustHibernate());
+-		HIBLOG("IOHibernatePollerOpen(%x)\n", err);
++		HIBLOG("IOHibernatePollerOpen(%x)\n", static_cast<unsigned int>(err));
+ 		pollerOpen = (kIOReturnSuccess == err);
+ 		if (!pollerOpen) {
+ 			break;
+@@ -1755,7 +1768,7 @@
+ 
+ 		if (vars->volumeCryptKeySize) {
+ 			err = IOPolledFilePollersSetEncryptionKey(vars->fileVars, &vars->volumeCryptKey[0], vars->volumeCryptKeySize);
+-			HIBLOG("IOPolledFilePollersSetEncryptionKey(%x)\n", err);
++			HIBLOG("IOPolledFilePollersSetEncryptionKey(%x)\n", static_cast<unsigned int>(err));
+ 			vars->hwEncrypt = (kIOReturnSuccess == err);
+ 			bzero(&vars->volumeCryptKey[0], sizeof(vars->volumeCryptKey));
+ 			if (vars->hwEncrypt) {
+@@ -1965,7 +1978,7 @@
+ 		pagesDone  = 0;
+ 		lastBlob   = 0;
+ 
+-		HIBLOG("bitmap_size 0x%x, previewSize 0x%x, writing %d pages @ 0x%llx\n",
++		HIBLOG("bitmap_size 0x%x, previewSize 0x%x, writing %u pages @ 0x%llx\n",
+ 		    bitmap_size, header->previewSize,
+ 		    pageCount, vars->fileVars->position);
+ 
+@@ -2049,7 +2062,7 @@
+ 				for (page = ppnum; page < (ppnum + count); page++) {
+ 					err = IOMemoryDescriptorWriteFromPhysical(vars->srcBuffer, 0, ptoa_64(page), page_size);
+ 					if (err) {
+-						HIBLOG("IOMemoryDescriptorWriteFromPhysical %d [%ld] %x\n", __LINE__, (long)page, err);
++						HIBLOG("IOMemoryDescriptorWriteFromPhysical %d [%ld] %x\n", __LINE__, (long)page, static_cast<unsigned int>(err));
+ 						break;
+ 					}
+ 
+@@ -2120,7 +2133,7 @@
+ 						progressStamp = nsec / 750000000ULL;
+ 						if (progressStamp != lastProgressStamp) {
+ 							lastProgressStamp = progressStamp;
+-							HIBPRINT("pages %d (%d%%)\n", pagesDone, (100 * pagesDone) / pageCount);
++							HIBPRINT("pages %u (%u%%)\n", pagesDone, (100 * pagesDone) / pageCount);
+ 						}
+ 					}
+ 				}
+@@ -2230,28 +2243,28 @@
+ 
+ 	SUB_ABSOLUTETIME(&endTime, &allTime);
+ 	absolutetime_to_nanoseconds(endTime, &nsec);
+-	HIBLOG("all time: %qd ms, ", nsec / 1000000ULL);
++	HIBLOG("all time: %llu ms, ", nsec / 1000000ULL);
+ 
+ 	absolutetime_to_nanoseconds(compTime, &nsec);
+-	HIBLOG("comp bytes: %qd time: %qd ms %qd Mb/s, ",
++	HIBLOG("comp bytes: %llu time: %llu ms %llu Mb/s, ",
+ 	    compBytes,
+ 	    nsec / 1000000ULL,
+ 	    nsec ? (((compBytes * 1000000000ULL) / 1024 / 1024) / nsec) : 0);
+ 
+ 	absolutetime_to_nanoseconds(vars->fileVars->cryptTime, &nsec);
+-	HIBLOG("crypt bytes: %qd time: %qd ms %qd Mb/s, ",
++	HIBLOG("crypt bytes: %llu time: %llu ms %llu Mb/s, ",
+ 	    vars->fileVars->cryptBytes,
+ 	    nsec / 1000000ULL,
+ 	    nsec ? (((vars->fileVars->cryptBytes * 1000000000ULL) / 1024 / 1024) / nsec) : 0);
+ 
+-	HIBLOG("\nimage %qd (%lld%%), uncompressed %qd (%d), compressed %qd (%d%%)\n",
++	HIBLOG("\nimage %llu (%llu%%), uncompressed %llu (%u), compressed %llu (%d%%)\n",
+ 	    header->imageSize, (header->imageSize * 100) / vars->fileVars->fileSize,
+ 	    uncompressedSize, atop_32(uncompressedSize), compressedSize,
+ 	    uncompressedSize ? ((int) ((compressedSize * 100ULL) / uncompressedSize)) : 0);
+ 
+ 	HIBLOG("\nsum1 %x, sum2 %x\n", sum1, sum2);
+ 
+-	HIBLOG("svPageCount %d, zvPageCount %d, wiredPagesEncrypted %d, wiredPagesClear %d, dirtyPagesEncrypted %d\n",
++	HIBLOG("svPageCount %u, zvPageCount %u, wiredPagesEncrypted %u, wiredPagesClear %u, dirtyPagesEncrypted %u\n",
+ 	    svPageCount, zvPageCount, wiredPagesEncrypted, wiredPagesClear, dirtyPagesEncrypted);
+ 
+ 	if (pollerOpen) {
+@@ -2263,7 +2276,7 @@
+ 		    vars->consoleMapping, 0, kIOHibernateProgressCount);
+ 	}
+ 
+-	HIBLOG("hibernate_write_image done(%x)\n", err);
++	HIBLOG("hibernate_write_image done(%x)\n", static_cast<unsigned int>(err));
+ 
+ 	// should we come back via regular wake, set the state in memory.
+ 	gIOHibernateState = kIOHibernateStateInactive;
+@@ -2361,7 +2374,7 @@
+ 	    gIOHibernateStats->booterStart, gIOHibernateStats->booterDuration,
+ 	    gIOHibernateStats->trampolineDuration);
+ 
+-	HIBLOG("booter start at %d ms smc %d ms, [%d, %d, %d] total %d ms, dsply %d, %d ms, tramp %d ms\n",
++	HIBLOG("booter start at %u ms smc %u ms, [%u, %u, %u] total %u ms, dsply %u, %u ms, tramp %u ms\n",
+ 	    gIOHibernateStats->booterStart,
+ 	    gIOHibernateStats->smcStart,
+ 	    gIOHibernateStats->booterDuration0,
+@@ -2372,7 +2385,7 @@
+ 	    gIOHibernateStats->booterSplashDuration,
+ 	    gIOHibernateStats->trampolineDuration);
+ 
+-	HIBLOG("hibernate_machine_init: state %d, image pages %d, sum was %x, imageSize 0x%qx, image1Size 0x%qx, conflictCount %d, nextFree %x\n",
++	HIBLOG("hibernate_machine_init: state %u, image pages %u, sum was %x, imageSize 0x%qx, image1Size 0x%qx, conflictCount %u, nextFree %x\n",
+ 	    gIOHibernateState, pagesDone, sum, gIOHibernateStats->imageSize, gIOHibernateStats->image1Size,
+ 	    gIOHibernateCurrentHeader->conflictCount, gIOHibernateCurrentHeader->nextFree);
+ 
+@@ -2427,7 +2440,7 @@
+ 				if (handoff->bytecount == sizeof(*wakevars)) {
+ 					bcopy(&wakevars->aes_iv[0], &cryptvars->aes_iv[0], sizeof(cryptvars->aes_iv));
+ 				} else {
+-					panic("kIOHibernateHandoffTypeCryptVars(%d)", handoff->bytecount);
++					panic("kIOHibernateHandoffTypeCryptVars(%u)", handoff->bytecount);
+ 				}
+ 			}
+ 			foundCryptData = true;
+@@ -2439,7 +2452,7 @@
+ 				bcopy(data, &vars->volumeCryptKey[0], vars->volumeCryptKeySize);
+ 				foundVolumeEncryptData = true;
+ 			} else {
+-				panic("kIOHibernateHandoffTypeVolumeCryptKey(%d)", handoff->bytecount);
++				panic("kIOHibernateHandoffTypeVolumeCryptKey(%u)", handoff->bytecount);
+ 			}
+ 			break;
+ 
+@@ -2456,7 +2469,7 @@
+ 			SUB_ABSOLUTETIME(&endTime, &allTime);
+ 			absolutetime_to_nanoseconds(endTime, &nsec);
+ 
+-			HIBLOG("hibernate_newruntime_map time: %qd ms, ", nsec / 1000000ULL);
++			HIBLOG("hibernate_newruntime_map time: %llu ms, ", nsec / 1000000ULL);
+ 
+ 			break;
+ 
+@@ -2480,9 +2493,9 @@
+ 		panic("hibernate handoff");
+ 	}
+ 
+-	HIBPRINT("video 0x%llx %d %d %d status %x\n",
++	HIBPRINT("video 0x%llx %u %u %u status %x\n",
+ 	    gIOHibernateGraphicsInfo->physicalAddress, gIOHibernateGraphicsInfo->depth,
+-	    gIOHibernateGraphicsInfo->width, gIOHibernateGraphicsInfo->height, gIOHibernateGraphicsInfo->gfxStatus);
++	    gIOHibernateGraphicsInfo->width, gIOHibernateGraphicsInfo->height, static_cast<unsigned int>(gIOHibernateGraphicsInfo->gfxStatus));
+ 
+ 	if (vars->videoMapping && gIOHibernateGraphicsInfo->physicalAddress) {
+ 		vars->videoMapSize = round_page(gIOHibernateGraphicsInfo->height
+@@ -2516,14 +2529,14 @@
+ 	endTime = startIOTime;
+ 	SUB_ABSOLUTETIME(&endTime, &allTime);
+ 	absolutetime_to_nanoseconds(endTime, &nsec);
+-	HIBLOG("IOPolledFilePollersOpen(%x) %qd ms\n", err, nsec / 1000000ULL);
++	HIBLOG("IOPolledFilePollersOpen(%x) %llu ms\n", static_cast<unsigned int>(err), nsec / 1000000ULL);
+ 
+ 	if (vars->hwEncrypt) {
+ 		err = IOPolledFilePollersSetEncryptionKey(vars->fileVars,
+ 		    &vars->volumeCryptKey[0], vars->volumeCryptKeySize);
+-		HIBLOG("IOPolledFilePollersSetEncryptionKey(%x) %ld\n", err, vars->volumeCryptKeySize);
++		HIBLOG("IOPolledFilePollersSetEncryptionKey(%x) %zu\n", static_cast<unsigned int>(err), vars->volumeCryptKeySize);
+ 		if (kIOReturnSuccess != err) {
+-			panic("IOPolledFilePollersSetEncryptionKey(0x%x)", err);
++			panic("IOPolledFilePollersSetEncryptionKey(0x%x)", static_cast<unsigned int>(err));
+ 		}
+ 		cryptvars = NULL;
+ 	}
+@@ -2541,7 +2554,7 @@
+ 
+ 	err = IOPolledFileRead(vars->fileVars, NULL, 0, cryptvars);
+ 	if (kIOReturnSuccess != err) {
+-		panic("Hibernate restore error %x", err);
++		panic("Hibernate restore error %x", static_cast<unsigned int>(err));
+ 	}
+ 	vars->fileVars->bufferOffset = vars->fileVars->bufferLimit;
+ 	// --
+@@ -2561,7 +2574,7 @@
+ 
+ 		err = IOPolledFileRead(vars->fileVars, src, 8, cryptvars);
+ 		if (kIOReturnSuccess != err) {
+-			panic("Hibernate restore error %x", err);
++			panic("Hibernate restore error %x", static_cast<unsigned int>(err));
+ 		}
+ 
+ 		ppnum = header[0];
+@@ -2576,18 +2589,18 @@
+ 		for (page = 0; page < count; page++) {
+ 			err = IOPolledFileRead(vars->fileVars, (uint8_t *) &tag, 4, cryptvars);
+ 			if (kIOReturnSuccess != err) {
+-				panic("Hibernate restore error %x", err);
++				panic("Hibernate restore error %x", static_cast<unsigned int>(err));
+ 			}
+ 
+ 			compressedSize = kIOHibernateTagLength & tag;
+ 			if (kIOHibernateTagSignature != (tag & ~kIOHibernateTagLength)) {
+ 				err = kIOReturnIPCError;
+-				panic("Hibernate restore error %x", err);
++				panic("Hibernate restore error %x", static_cast<unsigned int>(err));
+ 			}
+ 
+ 			err = IOPolledFileRead(vars->fileVars, src, (compressedSize + 3) & ~3, cryptvars);
+ 			if (kIOReturnSuccess != err) {
+-				panic("Hibernate restore error %x", err);
++				panic("Hibernate restore error %x", static_cast<unsigned int>(err));
+ 			}
+ 
+ 			if (compressedSize < page_size) {
+@@ -2618,8 +2631,8 @@
+ 			sum += hibernate_sum_page((src + decoOffset), ((uint32_t) ppnum));
+ 			err = IOMemoryDescriptorReadToPhysical(vars->srcBuffer, decoOffset, ptoa_64(ppnum), page_size);
+ 			if (err) {
+-				HIBLOG("IOMemoryDescriptorReadToPhysical [%ld] %x\n", (long)ppnum, err);
+-				panic("Hibernate restore error %x", err);
++				HIBLOG("IOMemoryDescriptorReadToPhysical [%ld] %x\n", (long)ppnum, static_cast<unsigned int>(err));
++				panic("Hibernate restore error %x", static_cast<unsigned int>(err));
+ 			}
+ 
+ 
+@@ -2634,7 +2647,7 @@
+ 				progressStamp = nsec / 750000000ULL;
+ 				if (progressStamp != lastProgressStamp) {
+ 					lastProgressStamp = progressStamp;
+-					HIBPRINT("pages %d (%d%%)\n", pagesDone,
++					HIBPRINT("pages %u (%u%%)\n", pagesDone,
+ 					    (100 * pagesDone) / gIOHibernateCurrentHeader->pageCount);
+ 				}
+ 			}
+@@ -2645,7 +2658,7 @@
+ 	}
+ 
+ 	if (kIOReturnSuccess != err) {
+-		panic("Hibernate restore error %x", err);
++		panic("Hibernate restore error %x", static_cast<unsigned int>(err));
+ 	}
+ 
+ 
+@@ -2672,18 +2685,18 @@
+ 	gIOHibernateStats->kernelImageReadDuration = ((uint32_t) (nsec / 1000000ULL));
+ 	gIOHibernateStats->imagePages              = pagesDone;
+ 
+-	HIBLOG("hibernate_machine_init pagesDone %d sum2 %x, time: %d ms, disk(0x%x) %qd Mb/s, ",
++	HIBLOG("hibernate_machine_init pagesDone %u sum2 %x, time: %u ms, disk(0x%x) %llu Mb/s, ",
+ 	    pagesDone, sum, gIOHibernateStats->kernelImageReadDuration, kDefaultIOSize,
+ 	    nsecIO ? ((((gIOHibernateCurrentHeader->imageSize - gIOHibernateCurrentHeader->image1Size) * 1000000000ULL) / 1024 / 1024) / nsecIO) : 0);
+ 
+ 	absolutetime_to_nanoseconds(compTime, &nsec);
+-	HIBLOG("comp bytes: %qd time: %qd ms %qd Mb/s, ",
++	HIBLOG("comp bytes: %llu time: %llu ms %llu Mb/s, ",
+ 	    compBytes,
+ 	    nsec / 1000000ULL,
+ 	    nsec ? (((compBytes * 1000000000ULL) / 1024 / 1024) / nsec) : 0);
+ 
+ 	absolutetime_to_nanoseconds(vars->fileVars->cryptTime, &nsec);
+-	HIBLOG("crypt bytes: %qd time: %qd ms %qd Mb/s\n",
++	HIBLOG("crypt bytes: %llu time: %llu ms %llu Mb/s\n",
+ 	    vars->fileVars->cryptBytes,
+ 	    nsec / 1000000ULL,
+ 	    nsec ? (((vars->fileVars->cryptBytes * 1000000000ULL) / 1024 / 1024) / nsec) : 0);

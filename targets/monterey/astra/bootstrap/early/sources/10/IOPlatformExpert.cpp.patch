@@ -1,0 +1,69 @@
+--- a/xnu/iokit/Kernel/IOPlatformExpert.cpp
++++ b/xnu/iokit/Kernel/IOPlatformExpert.cpp
+@@ -520,7 +520,7 @@
+ 
+ 	kprintf("pm%u %p %.30s %d %lx %lx\n",
+ 	    nowus, OBFUSCATE(current_thread()), who,            // Identity
+-	    (int) event, (long)OBFUSCATE(param1), (long)OBFUSCATE(param2));                     // Args
++	    (int) event, (unsigned long)OBFUSCATE(param1), (unsigned long)OBFUSCATE(param2));                     // Args
+ }
+ 
+ 
+@@ -2315,3 +2315,57 @@
+ 
+ 	return false;
+ }
++
++
++#if defined(__x86_64__)
++#include <pexpert/i386/boot.h>
++extern "C" {
++extern unsigned int max_cpus_from_firmware;
++extern int xnul_bearssl_guest_kat(void);
++}
++
++/* Standalone Legacy BSP platform, restricted to the verified UP handoff.
++ * This provides real platform matching and base platform initialization.
++ * It does not implement ACPI AML, PCI, IOAPIC, IOCPU or sleep/restart.
++ */
++class XNULegacyPlatform : public IOPlatformExpert
++{
++    OSDeclareDefaultStructors(XNULegacyPlatform);
++public:
++    IOService *probe(IOService *provider, SInt32 *score) APPLE_KEXT_OVERRIDE;
++    bool configure(IOService *provider) APPLE_KEXT_OVERRIDE;
++};
++
++OSDefineMetaClassAndStructors(XNULegacyPlatform, IOPlatformExpert);
++
++static bool
++xnul_legacy_up_platform(void)
++{
++    const boot_args *args = (const boot_args *)PE_state.bootArgs;
++    return args && args->efiMode == 0 && max_cpus_from_firmware == 1;
++}
++
++IOService *
++XNULegacyPlatform::probe(IOService *provider, SInt32 *score)
++{
++    if (!xnul_legacy_up_platform()) {
++        return NULL;
++    }
++    if (xnul_bearssl_guest_kat() != 6) panic("BearSSL guest KAT failed");
++    return IOPlatformExpert::probe(provider, score);
++}
++
++bool
++XNULegacyPlatform::configure(IOService *provider)
++{
++    if (!xnul_legacy_up_platform() || !IOPlatformExpert::configure(provider)) {
++        return false;
++    }
++    /* Native BSP is already executing. Publish validated firmware capacity
++     * through the normal lock/wakeup API; do not manufacture CPU objects.
++     */
++    ml_set_max_cpus(max_cpus_from_firmware);
++    registerService();
++    return true;
++}
++#endif

@@ -1,0 +1,70 @@
+--- a/linux-overlay/arch/x86/kernel/fki_cpu.c
++++ b/linux-overlay/arch/x86/kernel/fki_cpu.c
+@@ -1627,6 +1627,15 @@
+ 	return true;
+ }
+ 
++/* Failure-only reason for a refused XNUURET1 frame. Flag bits and
++ * selectors only; never a user or kernel address. */
++static noinline int uret_denied(const char *reason, u64 value)
++{
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++		pr_info("fki: uret rejected reason=%s value=%#llx\n", reason, value);
++	return -EPERM;
++}
++
+ /*
+  * XNUURET1. Replaces Monterey's CR3 switch, SWAPGS and IRETQ/SYSRET in
+  * ret_to_user. The saved state is read once from the kernel member, the
+@@ -1639,7 +1648,7 @@
+ {
+ 	const struct fki_xnu_user_abi *a = c->user_abi;
+ 	struct fki_regs saved = {};
+-	u64 gpr[15], word, flavor, frame[5], state, top;
++	u64 gpr[15], word, flavor, frame[5], state, top, rfl;
+ 	bool syscall;
+ 	u32 i;
+ 
+@@ -1670,12 +1679,25 @@
+ 	syscall = frame[1] == a->syscall_cs;
+ 	if (syscall)
+ 		frame[1] = a->user64_cs;
+-	if (frame[0] >= FKI_USER_VA_END || frame[3] >= FKI_USER_VA_END ||
+-	    frame[1] != a->user64_cs || frame[4] != a->user_ds ||
+-	    (frame[1] & 3) != 3 || (frame[4] & 3) != 3 ||
+-	    (frame[2] & ~FKI_USER_RFLAGS_OK) || !(frame[2] & X86_EFLAGS_FIXED) ||
+-	    !(frame[2] & X86_EFLAGS_IF))
+-		return -EPERM;
++	/* Monterey stores (rflags & ~EFL_USER_CLEAR) | EFL_USER_SET, i.e. IF
++	 * without the always-one bit 1 (set_thread_state64, machine_thread_create).
++	 * Its IRETQ and SYSRET set bit 1 in RFLAGS whatever the image holds.
++	 * Do the same for the local frame only; every other bit is checked as
++	 * read, and SYSRET's R11 below keeps the saved word unchanged. */
++	rfl = frame[2];
++	frame[2] |= X86_EFLAGS_FIXED;
++	if (frame[0] >= FKI_USER_VA_END)
++		return uret_denied("rip", 0);
++	if (frame[3] >= FKI_USER_VA_END)
++		return uret_denied("rsp", 0);
++	if (frame[1] != a->user64_cs || (frame[1] & 3) != 3)
++		return uret_denied("cs", frame[1]);
++	if (frame[4] != a->user_ds || (frame[4] & 3) != 3)
++		return uret_denied("ss", frame[4]);
++	if (frame[2] & ~FKI_USER_RFLAGS_OK)
++		return uret_denied("rflags", frame[2] & ~FKI_USER_RFLAGS_OK);
++	if (!(frame[2] & X86_EFLAGS_IF))
++		return uret_denied("rflags-if", frame[2]);
+ 	for (i = 0; i < ARRAY_SIZE(a->r64_gpr); i++)
+ 		if (!user_abi_word(kview, c, state_va + a->r64_gpr[i], &gpr[i]))
+ 			return -EFAULT;
+@@ -1689,8 +1711,9 @@
+ 	saved.rsp = frame[3];
+ 	saved.ss = frame[4];
+ 	if (syscall) {
++		/* idt64.s L_sysret: RCX = saved RIP, R11 = saved RFL word. */
+ 		saved.rcx = saved.rip;
+-		saved.r11 = saved.rflags;
++		saved.r11 = rfl;
+ 	}
+ 	c->regs = saved;
+ 	/* Monterey's SWAPGS: kernel GS base becomes the inactive one. */

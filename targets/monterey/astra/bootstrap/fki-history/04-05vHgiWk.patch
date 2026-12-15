@@ -1,0 +1,267 @@
+--- a/linux-overlay/arch/x86/kernel/fki_interval.c
++++ b/linux-overlay/arch/x86/kernel/fki_interval.c
+@@ -27,6 +27,7 @@
+ #include <asm/msr.h>
+ #include <asm/processor.h>
+ #include <asm/tlbflush.h>
++#include <asm/trapnr.h>
+ #endif
+ 
+ enum interval_phase {
+@@ -619,7 +620,16 @@
+ 	struct fki_view *entered = NULL;
+ 	unsigned long host_cr3 = 0, flags;
+ 	bool irqoff;
+-	int rc, kind;
++	int rc, kind = -1;
++	/* Private BSP receipt. Only negative returns end an interval run.
++	 * A rejected entry never acquired a sequence or a new event frame. */
++	struct {
++		u64 seq, reason, vector, error, rip, rsp, rflags, cr2, cs, ss;
++		bool pending, inject, user;
++		int slice, delivery;
++		bool captured, event, attempted, restored, landed, mm_veto, cr3_match, dynamic;
++	} obs = {};
++	const char *stage = "precommit";
+ 
+ 	if (!c || !seq)
+ 		return -EINVAL;
+@@ -712,6 +722,7 @@
+ 			 * with XNU's own vector number. Same lock and pair. */
+ 			if (entered != i->user_view || c->inject_rip != c->irq_vector_entry ||
+ 			    fki_cpu_user_deliver(c, i->view, LOCAL_TIMER_VECTOR, 0, true, false)) {
++				stage = "precommit-user-irq";
+ 				rc = -EFAULT;
+ 			} else {
+ 				entered = i->view;
+@@ -727,6 +738,7 @@
+ 			 * unchecked or partial frame becomes a delivery; the saved
+ 			 * context keeps IF for the existing admission rules. */
+ 			c->inject_rsp = 0;
++			stage = "precommit-kernel-irq";
+ 			rc = -EFAULT;
+ 		}
+ 		/* A prepared CPL3 IRQ also owes a real commit. */
+@@ -756,6 +768,29 @@
+ 	irqoff = irqs_disabled();
+ 	if (unlikely(!irqoff))
+ 		local_irq_disable();
++
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY)) {
++		obs.seq = *seq;
++		obs.pending = c->handler_pending;
++		obs.inject = !!c->inject_rip;
++		obs.user = c->user_mode;
++		obs.captured = true;
++		obs.reason = c->reason;
++		obs.event = c->reason == FKI_EXIT_EVENT;
++		obs.vector = obs.event ? c->regs.vector & 0xff : 0;
++		obs.error = obs.event ? c->regs.error : 0;
++		obs.rip = c->regs.rip;
++		obs.rsp = c->regs.rsp;
++		obs.rflags = c->regs.rflags;
++		obs.cs = c->regs.cs;
++		obs.ss = c->regs.ss;
++		/* CR2 is meaningful only for an actual page-fault event. */
++		obs.cr2 = obs.event && obs.vector == X86_TRAP_PF ? c->foreign_cr2 : 0;
++		obs.slice = kind;
++		obs.cr3_match = obs.event && c->cr3_at_exit == c->foreign_cr3;
++		obs.dynamic = c->dynamic_start != 0;
++		stage = "slot";
++	}
+ 
+ 	/* On the same reserved CPU after restoring Linux task and MM state.
+ 	 * ENTRY excludes withdrawal until the local receipt is recorded.
+@@ -782,6 +817,7 @@
+ 		goto unlock_landing;
+ 	}
+ #endif
++	stage = "restore";
+ 	/* A revoke vetoes a response, never the restoration checks. Check
+ 	 * the hardware root and Linux's active translation policy even for
+ 	 * an owner returning from a remote recall. An MM notifier may already
+@@ -798,6 +834,8 @@
+ 		rc = -EFAULT;
+ 		goto unlock_landing;
+ 	}
++	obs.restored = true;
++	stage = "tlb";
+ 	/* Local Linux flush covers every alias and paging-structure cache,
+ 	 * including PCID zero and both PTI tags. Check the PGE fallback too.
+ 	 * On a lost receipt leave ENTRY and the CPU block pinned. No timeout,
+@@ -824,8 +862,13 @@
+ 			goto unlock_landing;
+ 		}
+ 	}
+-	if (i->view && !i->revoked && !x86_fki_linux_mm_current(i->task_mm))
++	obs.landed = true;
++	stage = "classify";
++	if (i->view && !i->revoked && !x86_fki_linux_mm_current(i->task_mm)) {
++		obs.mm_veto = true;
++		stage = "mm";
+ 		kind = FKI_SLICE_FAULT;
++	}
+ 	/* Visible under interval_lock only after Linux restored this MM
+ 	 * and all users of the old view discharged their obligations. */
+ 	/* A CPL3 exception enters XNU at the next commit, through the
+@@ -836,7 +879,9 @@
+ 	    kind == FKI_SLICE_KERNEL) {
+ 		int delivery = -ECANCELED;
+ 
++		stage = "delivery";
+ 		if (!i->revoked && i->view && !c->inject_rip) {
++			obs.attempted = true;
+ 			if (kind == FKI_SLICE_KERNEL)
+ 				delivery = fki_cpu_kernel_deliver(c, i->view);
+ 			else
+@@ -844,6 +889,7 @@
+ 					c->regs.vector & 0xff, c->regs.error, false,
+ 					kind == FKI_SLICE_SYSCALL);
+ 		}
++		obs.delivery = delivery;
+ 		kind = delivery ? FKI_SLICE_FAULT : FKI_SLICE_ASYNC;
+ 	}
+ 	/* TLB acknowledgement is distinct from permission to resume.
+@@ -880,6 +926,19 @@
+ out:
+ 	local_irq_restore(flags);
+ 	preempt_enable();
++	/* No logging in the switch, under interval_lock or on a valid exit.
++	 * The BSP caller terminates on the first negative return per grant. */
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY) && rc < 0) {
++		if (!obs.captured)
++			pr_info("fki: first failure epoch=%llu committed=0 stage=%s rc=%d\n",
++				gen, stage, rc);
++		else
++			pr_info("fki: first failure epoch=%llu committed=1 seq=%llu stage=%s rc=%d class=%d final=%d reason=%llu event=%u vector=%llu err=%#llx rip=%#llx rsp=%#llx flags=%#llx cs=%#llx ss=%#llx cr2=%#llx cr3_match=%u dynamic=%u pending=%u inject=%u user=%u restored=%u landed=%u mm_veto=%u delivery_attempt=%u delivery_rc=%d\n",
++				gen, obs.seq, stage, rc, obs.slice, kind, obs.reason, obs.event,
++				obs.vector, obs.error, obs.rip, obs.rsp, obs.rflags, obs.cs, obs.ss,
++				obs.cr2, obs.cr3_match, obs.dynamic, obs.pending, obs.inject, obs.user,
++				obs.restored, obs.landed, obs.mm_veto, obs.attempted, obs.delivery);
++	}
+ 	return rc;
+ }
+ #endif
+--- a/linux-overlay/drivers/fki/x86_64/exec/cpu.c
++++ b/linux-overlay/drivers/fki/x86_64/exec/cpu.c
+@@ -637,8 +637,12 @@
+ 	 * later kernel pmap sync republishes this pair, never Idle alone. */
+ 	unsigned long task_root = 0, task_user = 0;
+ 	bool idle = false, sealed = false;
+-	u64 opcode, epoch = task->epoch;
++	u64 opcode = 0, epoch = task->epoch;
+ 	int rc, completed, check;
++	int interval_rc = 0, timer_retire_rc, rpc_retire_rc;
++	u64 previous = 0, call_rip = 0;
++	bool ran = false;
++	const char *stop_at = "publish";
+ 
+ 	if (!run->control_epoch || !run->recall_limit || !epoch ||
+ 	    run->control_cpu == run->cpu || run->control_epoch == epoch ||
+@@ -719,6 +723,12 @@
+ 	if (!rc)
+ 		rc = xnufusion_mm_publish_first(&task->lease, &task->interval, epoch, c);
+ 	while (!rc) {
++		previous = sequence;
++		ran = false;
++		interval_rc = 0;
++		call_rip = 0;
++		stop_at = "clock";
++		opcode = 0;
+ 		/* A change of CPU, generation or timekeeper ends this run. Never
+ 		 * advance the foreign epoch, even after a sleeping service. */
+ 		rc = bh_bsp_check_clock(run, &anchor, slot);
+@@ -726,14 +736,19 @@
+ 			break;
+ 		/* A failed deadline callback is terminal even if XNU never
+ 		 * polls. Leave a real pending expiry for the timer service. */
++		stop_at = "pending";
+ 		check = atomic_read(&timer.pending);
+ 		if (check < 0) {
+ 			rc = check;
+ 			break;
+ 		}
++		stop_at = "interval";
+ 		rc = fki_interval_run(&task->interval, task->epoch, c, &sequence);
++		interval_rc = rc;
++		ran = true;
+ 		if (rc < 0)
+ 			break;
++		stop_at = "post-clock";
+ 		check = bh_bsp_check_clock(run, &anchor, slot);
+ 		if (check) {
+ 			rc = check;
+@@ -741,6 +756,7 @@
+ 		}
+ 		/* Arbitrate before any dispatch, including device services with
+ 		 * their own begin/complete pair, scalar calls and map changes. */
++		stop_at = "timer-landing";
+ 		check = bh_bsp_deadline_landing(&timer, c, sequence, rc);
+ 		if (check) {
+ 			fki_interval_revoke(&task->interval, task->epoch);
+@@ -760,12 +776,16 @@
+ 			rc = -EPROTO;
+ 			break;
+ 		}
++		opcode = c->regs.rax;
++		call_rip = c->regs.rip;
++		stop_at = "hostcall";
+ 		/* Landings at this resume instruction are not interrupt windows. */
+ 		timer.resume_rip = c->regs.rip;
+ 		/* ABI 9 devices use the existing begin/complete protocol inside
+ 		 * their AFK service. Do not claim a second hostcall below. */
+ 		if (c->regs.rax == 830 || c->regs.rax == 816 || c->regs.rax == 817 ||
+ 		    c->regs.rax == BH_CONSOLE_READ) {
++			stop_at = "device";
+ 			rc = sealed ? bh_bsp_device(run, c, &late, sequence) : -EPERM;
+ 			if (rc) {
+ 				fki_interval_revoke(&task->interval, task->epoch);
+@@ -782,6 +802,7 @@
+ 			break;
+ 		if (c->regs.rax == BH_BSP_CONSOLE_CALL || c->regs.rax == BH_BSP_TIMER_CALL ||
+ 		    c->regs.rax == BH_BSP_CALENDAR_CALL) {
++			stop_at = "scalar";
+ 			rc = bh_bsp_scalar(run, &c->regs, sequence, idle, &timer, &log);
+ 			continue;
+ 		}
+@@ -789,6 +810,7 @@
+ 		 * interval independently authenticates its own service sequence.
+ 		 * Never reuse a generation, roll a revision over, or acknowledge
+ 		 * a retired view after cancellation. */
++		stop_at = "dispatch";
+ 		opcode = c->regs.rax;
+ 		switch (opcode) {
+ 		case BH_BSP_HALT_CALL:
+@@ -888,6 +910,8 @@
+ 		default:
+ 			rc = -EOPNOTSUPP;
+ 		}
++		if (!rc)
++			stop_at = "complete";
+ 		/* The MM service may sleep. Validate the still-claimed sequence
+ 		 * and the clock before completion arbitrates a racing revoke. */
+ 		if (!rc)
+@@ -952,11 +976,21 @@
+ 	c->inject_rsp = 0;
+ 	c->inject_delivered = false;
+ 	check = bh_bsp_deadline_retire(&timer);
+-	if (!rc)
++	timer_retire_rc = check;
++	if (!rc) {
++		stop_at = "timer-retire";
+ 		rc = check;
++	}
+ 	check = fki_bsp_rpc_retire(run->generation);
+-	if (!rc)
++	rpc_retire_rc = check;
++	if (!rc) {
++		stop_at = "rpc-retire";
+ 		rc = check;
++	}
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY) && rc < 0)
++		pr_info("fki: failed worker stage=%s grant=%llu epoch=%llu prev=%llu seq=%llu rc=%d ran=%u interval_rc=%d opcode=%#llx call_rip=%#llx revision=%llu idle=%u sealed=%u timer_retire=%d rpc_retire=%d\n",
++			stop_at, run->generation, epoch, previous, sequence, rc, ran,
++			interval_rc, opcode, call_rip, revision, idle, sealed, timer_retire_rc, rpc_retire_rc);
+ 	bh_bsp_flush_line(&log);
+ 	if (log.channel)
+ 		fki_chan_close(0);

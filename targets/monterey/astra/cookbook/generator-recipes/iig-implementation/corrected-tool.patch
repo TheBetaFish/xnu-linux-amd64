@@ -1,0 +1,14 @@
+--- original/iig.cpp
++++ probe/iig.cpp
+@@ -2793,6 +2793,11 @@
+ bool param_is_output(const std::map<std::string, const ClassInfo *> &classes,
+     const MethodInfo::ParamInfo &param)
+ {
++    if (param.type == "mach_port_t" &&
++        (param.port_disposition == "MACH_MSG_TYPE_MAKE_SEND" ||
++         param.port_disposition == "MACH_MSG_TYPE_COPY_SEND")) {
++        return false;
++    }
+ 	if (param_is_object_pointer(classes, param)) {
+ 		if (!param.array_count.empty() &&
+ 		    param_is_serializable_object_pointer(classes, param)) {

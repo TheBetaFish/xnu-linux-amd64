@@ -1,0 +1,63 @@
+--- a/iokit/Kernel/IOKitDebug.cpp
++++ b/iokit/Kernel/IOKitDebug.cpp
+@@ -48,8 +48,23 @@
+ 
+ #include "IOKitKernelInternal.h"
+ 
++__startup_func
++static void typed_sysctl_register_oid_early(const void *arg)
++{
++	sysctl_register_oid_early(static_cast<struct sysctl_oid *>(const_cast<void *>(arg)));
++}
++__startup_func
++static void typed_kernel_startup_tunable_init(const void *arg)
++{
++	kernel_startup_tunable_init(static_cast<const struct startup_tunable_spec *>(arg));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ TUNABLE_WRITEABLE(SInt64, gIOKitDebug, "io", DEBUG_INIT_VALUE);
+ TUNABLE(SInt64, gIOKitTrace, "iotrace", 0);
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ 
+ #if DEVELOPMENT || DEBUG
+ #define IODEBUG_CTLFLAGS        CTLFLAG_RW
+@@ -57,7 +72,12 @@
+ #define IODEBUG_CTLFLAGS        CTLFLAG_RD
+ #endif
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_QUAD(_debug, OID_AUTO, iotrace, CTLFLAG_RW | CTLFLAG_LOCKED, &gIOKitTrace, "trace io");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ 
+ static int
+ sysctl_debug_iokit
+@@ -71,9 +91,14 @@
+ 	return error;
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_PROC(_debug, OID_AUTO, iokit,
+     CTLTYPE_QUAD | IODEBUG_CTLFLAGS | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     &gIOKitDebug, 0, sysctl_debug_iokit, "Q", "boot_arg io");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ 
+ size_t          debug_malloc_size;
+ size_t          debug_iomalloc_size;
+@@ -101,7 +126,7 @@
+ 	assert( iter );
+ 	all = iter->iterateAll();
+ 	if (all) {
+-		DEBG("Count %d\n", all->getCount());
++		DEBG("Count %u\n", all->getCount());
+ 		all->release();
+ 	} else {
+ 		DEBG("Empty\n");

@@ -1,0 +1,31 @@
+--- a/iokit/Kernel/IONVRAM.cpp
++++ b/iokit/Kernel/IONVRAM.cpp
+@@ -139,7 +139,17 @@
+ // 7C436110-AB2A-4BBB-A880-FE41995C9F82
+ UUID_DEFINE(gAppleNVRAMGuid, 0x7C, 0x43, 0x61, 0x10, 0xAB, 0x2A, 0x4B, 0xBB, 0xA8, 0x80, 0xFE, 0x41, 0x99, 0x5C, 0x9F, 0x82);
+ 
++__startup_func
++static void typed_kernel_startup_tunable_init(const void *arg)
++{
++	kernel_startup_tunable_init(static_cast<const struct startup_tunable_spec *>(arg));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static TUNABLE(bool, gNVRAMLogging, "nvram-log", false);
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ static bool gInternalBuild = false;
+ 
+ // allowlist variables from macboot that need to be set/get from system region if present
+@@ -580,7 +590,9 @@
+ 	_stats = OSDictionary::withCapacity(1);
+ 	require(_stats != nullptr, error);
+ 
+-	serializer = OSSerializer::forTarget(this, OSMemberFunctionCast(OSSerializerCallback, this, &IODTNVRAMDiags::serializeStats));
++	serializer = OSSerializer::forTarget(this, [](void *target, void *ref, OSSerialize *s) -> bool {
++		return static_cast<IODTNVRAMDiags *>(target)->serializeStats(ref, s);
++	});
+ 	require(serializer != nullptr, error);
+ 
+ 	setProperty(kIODTNVRAMDiagsStatsKey, serializer.get());

@@ -1,0 +1,56 @@
+# XNU Fusion Astra 1: first physical platform (Libreboot/coreboot GRUB payload,
+# no UEFI). Claude (Anthropic) candidate. Applied on top of the R112 development
+# config e9d690b7 by recipes/resolve-physical-config.sh; the resolved .config is
+# what counts, not this list.
+#
+# Why (control dmesg, Dell OptiPlex 3050 Micro, coreboot, de6bcb81):
+#  - "Console: colour dummy device 80x25" at 0.06 s: there is no legacy VGA text
+#    mode, so VGA_CONSOLE alone shows nothing on this machine.
+#  - "efifb: framebuffer at 0xd0000000 ... 1366x768x32": the GRUB payload hands
+#    over its linear framebuffer in screen_info (efifb, even without UEFI).
+#  - "i8042: No PS/2 controller found": the keyboard can only be USB (xHCI).
+# All early drivers are built in: the initramfs carries no modules for them.
+
+# Local display: firmware framebuffer and framebuffer console.
+CONFIG_FB=y
+CONFIG_FB_EFI=y
+CONFIG_FB_VESA=y
+CONFIG_SYSFB_SIMPLEFB=y
+CONFIG_FB_SIMPLE=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+# Fallback when the payload hands over no framebuffer (screen_info empty):
+# the coreboot table entry (ACPI GOOGCB00) becomes a simple-framebuffer.
+# framebuffer-coreboot.c returns -ENODEV when sysfb already owns screen_info,
+# so it never doubles the GRUB-provided efifb/simplefb device.
+CONFIG_GOOGLE_FIRMWARE=y
+CONFIG_GOOGLE_COREBOOT_TABLE=y
+CONFIG_GOOGLE_FRAMEBUFFER_COREBOOT=y
+CONFIG_FRAMEBUFFER_CONSOLE_DETECT_PRIMARY=y
+CONFIG_LOGO=n
+
+# USB host controllers and keyboard/mouse.
+CONFIG_USB_SUPPORT=y
+CONFIG_USB=y
+CONFIG_USB_PCI=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_XHCI_PCI=y
+CONFIG_USB_EHCI_HCD=y
+CONFIG_USB_EHCI_PCI=y
+CONFIG_USB_OHCI_HCD=y
+CONFIG_USB_OHCI_HCD_PCI=y
+CONFIG_USB_UHCI_HCD=y
+CONFIG_USB_HID=y
+CONFIG_HID_GENERIC=y
+
+# Boot USB (ISO and the FAT data partition) and internal NVMe.
+CONFIG_USB_STORAGE=y
+CONFIG_USB_UAS=y
+CONFIG_BLK_DEV_NVME=y
+CONFIG_ISO9660_FS=y
+CONFIG_VFAT_FS=y
+CONFIG_NLS_CODEPAGE_437=y
+CONFIG_NLS_ISO8859_1=y
+CONFIG_NLS_UTF8=y
+
+# Not here yet (separate step, needs firmware and a GPU decision): DRM, i915,
+# amdgpu, simpledrm. efifb and fbcon are enough for the platform console.

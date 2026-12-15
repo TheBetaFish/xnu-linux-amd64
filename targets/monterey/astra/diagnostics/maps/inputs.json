@@ -1,0 +1,7 @@
+{
+ "xnu":"e6ef620764340d1e6e15bbbdd9e2efd088e99b2fcf73b84030e215be2988125e",
+ "patched_packager":"f80d72212fc20cecddac31db47fee827787c5f7bc42ff2c81b20318cac28d96c",
+ "linux_build_id":"d6426aa9082a515db1400a66fe37dbb7bf207c03",
+ "bzimage_sha256":"06480e586fc2ceb83d34e020bafce1d5764b6bf51ac9a5dcd8e5f85b429d929a",
+ "module_sha256":"bc3aeda393d78f4d2caa3b072bca600d0af1bcf9a5101be3f73208cc96a689bf"
+}

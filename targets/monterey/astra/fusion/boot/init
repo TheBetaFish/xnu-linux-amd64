@@ -1,0 +1,272 @@
+#!/usr/bin/python3 -ISB
+# SPDX-License-Identifier: GPL-2.0-only
+# OpenAI Codex GPT-6. Private guest init, used only with reviewed owner media.
+# Nova Linux mount order, serial console as in x86_64-port/tools/x86/vmtest.
+import ctypes, errno, hashlib, os, re, signal, stat, struct, sys, termios, time, tty, select
+from pathlib import Path
+
+def call(exe,*args):
+    p=os.posix_spawn(exe,(exe,*args),os.environ)
+    q,status=os.waitpid(p,0)
+    if q!=p or status:
+        raise RuntimeError(f"{exe} status {status}")
+
+# Controller pinned in the owner archive, checked before it runs. Stamped
+# exactly once by the owner stage (r112_profile.stamp_init); None refuses.
+TERMINAL_SHA256=None
+PLATFORM_SHA256=None
+# The Astra 1 Linux image (config/physical-libreboot-console.fragment).
+LINUX_RELEASE="7.3.5-lqx2-xnufusion-astra1"
+MODES=("development","recovery","diagnostics")
+# The modes this medium was qualified for, stamped once by make-astra-media.py
+# from the same selection that wrote its GRUB menu and owner layer (Claude,
+# Astra 1 rev3). None refuses every mode: a hand-edited xnufusion.mode= can
+# never start a mode the package does not carry.
+ALLOWED_MODES=None
+# Linux CPU for XNU's CPU 0 and XNU RAM in MiB, per mode, from one place:
+# insmod, the controller's parameter readback and the receipt use these.
+# Recovery: 512 MiB is the largest single grant the Astra kernel can give
+# below XNU's bootstrap page-table reach (XNU_BOOT_KPT_REACH, 1000 MiB) with
+# CONFIG_DMA_CMA off (power-of-two, size-aligned alloc_contig_pages window
+# at 512 MiB); 1024 MiB would start at 1 GiB, beyond that reach.
+RESOURCES={"development":("1","256"),"recovery":("1","512")}
+
+def boot_mode():
+    """Exactly one xnufusion.mode= from the medium's boot entry, and only a
+    mode this medium carries."""
+    args=Path("/proc/cmdline").read_text().split()
+    modes=[a[len("xnufusion.mode="):] for a in args if a.startswith("xnufusion.mode=")]
+    if len(modes)!=1 or modes[0] not in MODES:
+        raise RuntimeError("the boot entry must name one xnufusion.mode= of "+", ".join(MODES))
+    if not isinstance(ALLOWED_MODES,tuple) or modes[0] not in ALLOWED_MODES:
+        raise RuntimeError("this medium does not carry the "+modes[0]+" mode")
+    return modes[0]
+
+def power(action):
+    """Only after the person at the console confirmed it."""
+    os.sync()
+    call("/bin/busybox","reboot" if action=="restart" else "poweroff","-f")
+
+def terminal_device():
+    """The user terminal chosen by the medium: exactly one xnufusion.tty=.
+    The kernel log keeps its own console= device(s)."""
+    args=Path("/proc/cmdline").read_text().split()
+    names=[a[len("xnufusion.tty="):] for a in args if a.startswith("xnufusion.tty=")]
+    if len(names)!=1 or not re.fullmatch(r"ttyS[0-9]{1,2}|tty[0-9]{1,2}",names[0]):
+        raise RuntimeError("medium must name exactly one xnufusion.tty= terminal")
+    name=names[0]
+    if name=="tty0":
+        # tty0 is "the foreground VT": resolve it, never switch VTs.
+        name=Path("/sys/class/tty/tty0/active").read_text().strip()
+        if not re.fullmatch(r"tty[1-9][0-9]?",name):
+            raise RuntimeError("no active VT")
+    path="/dev/"+name
+    if not stat.S_ISCHR(os.stat(path).st_mode):
+        raise RuntimeError(path+" is not a terminal device")
+    return path
+
+def kernel_log(level,text):
+    """Diagnostics that do not depend on the user terminal."""
+    try:
+        fd=os.open("/dev/kmsg",os.O_WRONLY|os.O_CLOEXEC)
+        try:
+            os.write(fd,f"<{level}>xnufusion: {text}\n".encode())
+        finally:
+            os.close(fd)
+    except OSError:
+        pass
+
+def report_failure(text):
+    kernel_log(2,text)
+    try:
+        fd=os.open(os.ttyname(2),os.O_WRONLY|os.O_CLOEXEC|os.O_NOCTTY|os.O_NONBLOCK)
+        try:
+            os.write(fd,(text+"\n").encode())
+        finally:
+            os.close(fd)
+    except (OSError, ValueError):
+        pass
+
+def prepare_terminal(fd,path):
+    """115200 8N1 on a serial user terminal (Linux opens it at 9600), and no
+    echo or line editing yet, so keys typed during boot stay queued, unedited,
+    for the relay. TCSANOW: nothing typed is discarded. A VT keeps its mode."""
+    a=termios.tcgetattr(fd)
+    a[0]&=~(termios.ICRNL|termios.INLCR|termios.IGNCR|termios.IXON|termios.ISTRIP|termios.BRKINT|termios.PARMRK|termios.INPCK)
+    a[3]&=~(termios.ICANON|termios.ECHO|termios.ECHONL|termios.IEXTEN|termios.ISIG)
+    a[6][termios.VMIN],a[6][termios.VTIME]=1,0
+    if "/ttyS" in path:
+        a[2]=(a[2]&~(termios.CSIZE|termios.PARENB|termios.CSTOPB|termios.CRTSCTS))|termios.CS8|termios.CREAD|termios.CLOCAL
+        a[4]=a[5]=termios.B115200
+    termios.tcsetattr(fd,termios.TCSANOW,a)
+    b=termios.tcgetattr(fd)
+    if "/ttyS" in path and (b[4]!=termios.B115200 or b[5]!=termios.B115200 or
+                            b[2]&(termios.CSIZE|termios.PARENB|termios.CSTOPB)!=termios.CS8):
+        raise RuntimeError(path+" is not 115200 8N1")
+    if b[3]&(termios.ICANON|termios.ECHO):
+        raise RuntimeError(path+" kept line editing")
+
+def launch():
+    # Child of init only. Acquire the selected console on this session.
+    os.setsid()
+    path=terminal_device()
+    fd=os.open(path,os.O_RDWR)
+    prepare_terminal(fd,path)
+    for i in (0,1,2):
+        os.dup2(fd,i)
+    if fd>2:
+        os.close(fd)
+    # The terminal must be ours: controlling TTY, foreground, termios.
+    if not os.isatty(0) or os.getsid(0)!=os.getpid() or os.tcgetpgrp(0)!=os.getpgrp():
+        raise RuntimeError("terminal not in the foreground of this session")
+    termios.tcgetattr(0)
+    bundle=Path("/opt/xnulinux")
+    scope={"__name__":"nova_console"}
+    code=(bundle/"terminal.py").read_bytes()
+    if TERMINAL_SHA256 is None or hashlib.sha256(code).hexdigest()!=TERMINAL_SHA256:
+        raise RuntimeError("controller identity")
+    exec(compile(code,"terminal.py","exec"),scope)
+    if scope["PROFILE"]!="development":
+        raise RuntimeError("unsupported profile "+repr(scope["PROFILE"]))
+    mode=boot_mode()
+    platform={"__name__":"xnufusion_platform"}
+    code=(bundle/"platform.py").read_bytes()
+    if PLATFORM_SHA256 is None or hashlib.sha256(code).hexdigest()!=PLATFORM_SHA256:
+        raise RuntimeError("platform console identity")
+    exec(compile(code,"platform.py","exec"),platform)
+    media=None
+    if mode=="diagnostics":
+        # The platform console without Apple files and without XNU.
+        action=platform["console"](None,None,"diagnostics")
+        if action in ("restart","poweroff"):
+            power(action)
+        return True
+    if mode=="recovery":
+        def attempt():
+            shown=[-1]
+            def progress(done,total):
+                pct=done*100//total
+                if pct>=shown[0]+10:
+                    shown[0]=pct
+                    platform["say"](f"Checking the Recovery files... {pct}%")
+            scope["status"]("Checking the Recovery USB...")
+            return platform["recovery_media"](progress)
+        try:
+            media=attempt()
+        except platform["MediaError"] as exc:
+            # Missing or wrong input: the platform console with the reason,
+            # before any XNU resource is reserved. Never another root.
+            media=platform["console"](exc,attempt,"recovery")
+        if not isinstance(media,dict):
+            if media in ("restart","poweroff"):
+                power(media)
+            return False
+        # Measured separately (owner priority 2026-12-14): media, check, map.
+        scope["kmsg"](6,"recovery media "+media["disk"]+"/"+media["partition"]+" "+repr(media["seconds"]))
+    return run_session(scope,bundle,media,mode,platform)
+
+def run_session(scope,bundle,media,mode,platform):
+    # One loader entry. Recovery returns to the existing console, with no
+    # retry callback: CONFIG_MODULE_UNLOAD=n requires a user-chosen restart.
+    ok=False
+    failure=None
+    try:
+        ok=start_session(scope,bundle,media,mode)
+    except BaseException as exc:
+        if mode!="recovery":
+            raise
+        failure="Fusion session failed: "+repr(exc)
+        report_failure(failure)
+    finally:
+        if media is not None:
+            # Do not detach a filesystem still in use by rootd. A failed
+            # close/unmount is logged; it is never a release confirmation.
+            try:
+                os.close(media["fd"])
+            except OSError as exc:
+                text="Recovery file close: "+str(exc)
+                kernel_log(3,text)
+                failure=failure or text
+                ok=False
+            try:
+                platform["unmount_data"]()
+            except platform["MediaError"] as exc:
+                text="Recovery unmount: "+str(exc)
+                kernel_log(3,text)
+                failure=failure or text
+                ok=False
+    if mode=="recovery":
+        reason=platform["MediaError"]("session", failure or (
+            "Recovery session ended." if ok else
+            "Recovery session did not finish cleanly; see the kernel log."),
+            fix="Review the kernel log; choose Restart before starting a new XNU session.")
+        action=platform["console"](reason,None,"recovery")
+        if action in ("restart","poweroff"):
+            power(action)
+    return ok
+
+def start_session(scope,bundle,media,mode):
+    kernel,loader,image,module=Path("/owner.ids").read_text("ascii").splitlines()
+    if not (re.fullmatch("[0-9a-f]{40}",kernel) and re.fullmatch("[0-9a-f]{40}",loader)
+            and re.fullmatch("[0-9a-f]{64}",image) and re.fullmatch("[0-9a-f]{64}",module)):
+        raise RuntimeError("invalid owner IDs")
+    if os.uname().release!=LINUX_RELEASE or scope["note"](Path("/sys/kernel/notes").read_bytes())!=kernel:
+        raise RuntimeError("unexpected Linux image")
+    if Path("/sys/module/xnu").exists() or not Path("/sys/module/fki").exists():
+        raise RuntimeError("provider/loader order")
+    if not {0,1}.issubset(os.sched_getaffinity(0)):
+        raise RuntimeError("Linux service CPU or BSP unavailable")
+    os.sched_setaffinity(0,{0})
+    scope["verify"](Path("/xnu.ko"),module)
+    scope["verify"](Path("/lib/firmware")/scope["FIRMWARE"],image)
+    scope["verify_bundle"](bundle,media)
+    active=Path("/sys/devices/system/clocksource/clocksource0/current_clocksource")
+    limit=time.monotonic()+12
+    while active.read_text().strip()!="tsc":
+        if time.monotonic()>=limit:
+            raise RuntimeError("Linux clocksource "+active.read_text().strip())
+        time.sleep(0.05)
+    if media is not None and not media["unchanged"]():
+        raise RuntimeError("Recovery USB changed before loader setup")
+    scope["status"]("Preparing FKI...")
+    # Register once, with no start in module_init. kmod quotes the space
+    # in the single bootargs value. Controller reads all values back.
+    cpu,ram=RESOURCES[mode]
+    call("/sbin/insmod","/xnu.ko","autostart=0","linux_cpu="+cpu,"ram_mb="+ram,
+         "hostdisk_rw=0","bootargs="+scope["boot_args"](media))
+    return scope["run"](str(bundle),kernel,loader,image,cpu,ram,media)
+
+def main():
+    os.environ["PATH"]="/bin:/sbin:/usr/bin"
+    for typ,path in (("proc","/proc"),("sysfs","/sys"),("devtmpfs","/dev")):
+        call("/bin/busybox","mount","-t",typ,typ,path)
+    kernel_log(5,"Linux PID 1 mounted proc, sysfs and devtmpfs")
+    child=os.fork()
+    if not child:
+        try:
+            ok=launch()
+        except BaseException as exc:
+            # First cause, kept: kernel log first (the terminal may be gone),
+            # then best effort on the terminal.
+            report_failure("Fusion session failed: "+repr(exc))
+            os._exit(1)
+        os._exit(0 if ok else 1)
+    while True:
+        pid,status=os.wait()
+        if pid==child:
+            kernel_log(5 if status==0 else 2, "Linux session ended, wait status "+str(status))
+            break
+
+if __name__=="__main__":
+    if os.getpid()!=1 or os.getppid()!=0 or os.path.realpath(__file__)!="/init":
+        raise SystemExit("guest init only")
+    try:
+        main()
+    except BaseException as exc:
+        report_failure("Linux startup failed: "+repr(exc))
+    # No rescue shell, automatic retry, forced unload or power transition.
+    while True:
+        try:
+            os.wait()
+        except ChildProcessError:
+            signal.pause()

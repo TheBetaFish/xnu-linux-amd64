@@ -1,0 +1,8 @@
+{
+  "expected": "9fbad9f95766a88b807db8bbcb2927511d40f89c18e19dd3410e5851b65bb33f",
+  "original_sha256": "b14f903d15509eb2267fe1e49422a0d1cc5c22aa1495d9bfdf0729f144dd52ee",
+  "patch": "--- original.c\n+++ reconstructed.c\n@@ -206,6 +206,17 @@\n static timer_call_t     grab_warm_timer_call(void);\n static void             free_warm_timer_call(timer_call_t call);\n \n+#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)\n+static boolean_t\n+xnul_smp_vmm_present(void)\n+{\n+ extern boolean_t xnul_amd_boot_vmm_present(boolean_t *);\n+ boolean_t present;\n+ if(xnul_amd_boot_vmm_present(&present))return present;\n+ return cpuid_vmm_present();\n+}\n+#endif\n+\n void\n smp_init(void)\n {\n@@ -235,7 +246,11 @@\n \tif (PE_parse_boot_argn(\"TSC_sync_margin\",\n \t    &TSC_sync_margin, sizeof(TSC_sync_margin))) {\n \t\tkprintf(\"TSC sync Margin 0x%x\\n\", TSC_sync_margin);\n-\t} else if (cpuid_vmm_present()) {\n+\t#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)\n+ } else if (xnul_smp_vmm_present()) {\n+#else\n+ } else if (cpuid_vmm_present()) {\n+#endif\n \t\tkprintf(\"TSC sync margin disabled\\n\");\n \t\tTSC_sync_margin = 0;\n \t}\n",
+  "patch_sha256": "b09ea20d8cabcaa0d0a3e006c15009c3141ad532ad833b97cd2c3af5e04b68de",
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "source": "osfmk/i386/mp.c"
+}

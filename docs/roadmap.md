@@ -10,7 +10,7 @@ The first physical Fusion target is the Core i5-7500T. Hosted shares the common 
 1. **Preserve optimized Nova.** Retain both R112 working terminal builds, original failures and recipes.
 2. **Complete validation.** Both IOKit waits are resolved in the tested development path; KVM measurement is 12.787253 s to command response and prompt. Complete controlled withdrawal, production profile and physical timing independently.
 3. **Qualify lifecycle and hardware.** Verify controlled stop/drain, Intel and AMD execution, Hosted, memory, SMP and storage.
-4. **XNU Fusion Astra 1.** Integrate compatible Recovery media and original userspace; verify real graphics, input, storage, networking and then hardware Metal acceleration. Keep the standalone control distinct.
+4. **XNU Fusion Astra 1.** Original launchd is observed on the verified 21G83 md0 path. Resolve the MAPS/URET admission failure, then qualify Recovery Springboard, WindowServer, input, storage, networking and actual Apple utilities. Hardware Metal acceleration follows. Keep KC and DIRECT on hold and keep the standalone control distinct.
 5. **Installation and distribution.** Qualify the ISO builder, explicitly selected target disk, automatic installer continuation and independent cold boot from SSD/NVMe, on separately qualified BIOS and UEFI paths. Publish complete corresponding source and reproducible instructions with any binary distribution; exclude proprietary Apple inputs.
 
 [Current report](../research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md) · [Hardware matrix](hardware-compatibility.md) · [Distribution policy](../LICENSES/README.md).

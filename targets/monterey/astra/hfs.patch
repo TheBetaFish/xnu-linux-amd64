@@ -1,0 +1,409 @@
+--- a/core/hfs_catalog.c
++++ b/core/hfs_catalog.c
+@@ -1561,6 +1561,16 @@
+ 	return cat_update_internal(hfsmp, false, descp, attrp, dataforkp, rsrcforkp);
+ }
+ 
++/* Finder metadata is two distinct 16-byte catalog fields. Keep each
++ * checked copy inside one field for both record kinds. */
++_Static_assert(sizeof(((struct cat_attr *)0)->ca_finderinfo) == 32, "Finder attribute");
++_Static_assert(sizeof(FndrDirInfo) == 16 && sizeof(FndrFileInfo) == 16 &&
++    sizeof(FndrOpaqueInfo) == 16, "Finder fields");
++_Static_assert(__builtin_offsetof(HFSPlusCatalogFolder, finderInfo) ==
++    __builtin_offsetof(HFSPlusCatalogFolder, userInfo) + 16, "Folder layout");
++_Static_assert(__builtin_offsetof(HFSPlusCatalogFile, finderInfo) ==
++    __builtin_offsetof(HFSPlusCatalogFile, userInfo) + 16, "File layout");
++
+ /*
+  * catrec_update - Update the fields of a catalog record
+  * This is called from within BTUpdateRecord.
+@@ -1602,7 +1612,8 @@
+ 			dir->textEncoding = descp->cd_encoding;
+ 		}
+ 		dir->folderCount      = attrp->ca_dircount;
+-		bcopy(&attrp->ca_finderinfo[0], &dir->userInfo, 32);
++		bcopy(&attrp->ca_finderinfo[0], &dir->userInfo, sizeof(dir->userInfo));
++		bcopy(&attrp->ca_finderinfo[16], &dir->finderInfo, sizeof(dir->finderInfo));
+ 		/*
+ 		 * Update the BSD Info if it was already initialized on
+ 		 * disk or if the runtime values have been modified.
+@@ -1669,7 +1680,8 @@
+ 		} else {
+ 			file->textEncoding = descp->cd_encoding;
+ 		}
+-		bcopy(&attrp->ca_finderinfo[0], &file->userInfo, 32);
++		bcopy(&attrp->ca_finderinfo[0], &file->userInfo, sizeof(file->userInfo));
++		bcopy(&attrp->ca_finderinfo[16], &file->finderInfo, sizeof(file->finderInfo));
+ 		/*
+ 		 * Update the BSD Info if it was already initialized on
+ 		 * disk or if the runtime values have been modified.
+@@ -3712,7 +3724,8 @@
+ 		crp->hfsPlusFolder.backupDate = 0;
+ 		crp->hfsPlusFolder.textEncoding = encoding;
+ 		crp->hfsPlusFolder.folderCount = 0;
+-		bcopy(attrp->ca_finderinfo, &crp->hfsPlusFolder.userInfo, 32);
++		bcopy(&attrp->ca_finderinfo[0], &crp->hfsPlusFolder.userInfo, sizeof(crp->hfsPlusFolder.userInfo));
++		bcopy(&attrp->ca_finderinfo[16], &crp->hfsPlusFolder.finderInfo, sizeof(crp->hfsPlusFolder.finderInfo));
+ 		bsdp = &crp->hfsPlusFolder.bsdInfo;
+ 		bsdp->special.linkCount = 1;
+ 		*recordSize = sizeof(HFSPlusCatalogFolder);
+@@ -3728,7 +3741,8 @@
+ 		crp->hfsPlusFile.backupDate = 0;
+ 		crp->hfsPlusFile.textEncoding = encoding;
+ 		crp->hfsPlusFile.reserved2 = 0;
+-		bcopy(attrp->ca_finderinfo, &crp->hfsPlusFile.userInfo, 32);
++		bcopy(&attrp->ca_finderinfo[0], &crp->hfsPlusFile.userInfo, sizeof(crp->hfsPlusFile.userInfo));
++		bcopy(&attrp->ca_finderinfo[16], &crp->hfsPlusFile.finderInfo, sizeof(crp->hfsPlusFile.finderInfo));
+ 		bsdp = &crp->hfsPlusFile.bsdInfo;
+ 		/* BLK/CHR need to save the device info */
+ 		if (type == S_IFBLK || type == S_IFCHR) {
+@@ -3914,7 +3928,8 @@
+ 	
+ 	attrp->ca_fileid = crp->fileID;
+ 
+-	bcopy(&crp->userInfo, attrp->ca_finderinfo, 32);
++	bcopy(&crp->userInfo, &attrp->ca_finderinfo[0], sizeof(crp->userInfo));
++	bcopy(&crp->finderInfo, &attrp->ca_finderinfo[16], sizeof(crp->finderInfo));
+ }
+ 
+ /*
+--- a/core/hfs_vfsops.c
++++ b/core/hfs_vfsops.c
+@@ -1,4 +1,4 @@
+-/*
++/* XNULINUX modification, 2026-12-11. Validate file-backed read-only root geometry.
+  * Copyright (c) 1999-2017 Apple Inc. All rights reserved.
+  *
+  * @APPLE_OSREFERENCE_LICENSE_HEADER_START@
+@@ -131,6 +131,8 @@
+ // variables to manage HFS kext retain count -- only supported on Macs
+ #if	TARGET_OS_OSX
+ int hfs_active_mounts = 0;
++extern dev_t mdevlookup(int);
++extern int mdevgetrange(int, uint64_t *, uint64_t *);
+ #endif
+ 
+ extern struct vnodeopv_desc hfs_vnodeop_opv_desc;
+@@ -166,6 +168,36 @@
+ #include <IOKit/IOLib.h>
+ #endif
+ 
++/* The native regression image is a RAM device. A hosted root is an
++ * immutable-mode, file-backed md0 with no addressable memory extent.
++ * Only an explicitly selected, generation-bound RAM overlay permits RW. */
++extern __attribute__((visibility("hidden"))) int xnufusion_md_volatile_root(dev_t);
++static int
++hfs_md0_root_size(vnode_t devvp, vfs_context_t context, uint64_t *bytes, int *file_backed)
++{
++	uint64_t base, sectors;
++	uint32_t writable, sector;
++	int range_error = mdevgetrange(0, &base, bytes);
++
++	if (file_backed) {
++		*file_backed = range_error == ENXIO;
++	}
++	if (range_error == 0) {
++		return *bytes == 8 * 1024 * 1024 ? 0 : ENOTSUP;
++	}
++	/* Only an initialized, file-backed md unit returns ENXIO here. */
++	if (range_error != ENXIO ||
++	    VNOP_IOCTL(devvp, DKIOCISWRITABLE, (caddr_t)&writable, 0, context) ||
++	    writable != (uint32_t)xnufusion_md_volatile_root(vnode_specrdev(devvp)) ||
++	    VNOP_IOCTL(devvp, DKIOCGETBLOCKSIZE, (caddr_t)&sector, 0, context) || sector != 512 ||
++	    VNOP_IOCTL(devvp, DKIOCGETBLOCKCOUNT, (caddr_t)&sectors, 0, context) ||
++	    sectors < 8 || sectors > ((uint64_t)UINT32_MAX << 3) || (sectors & 7)) {
++		return ENOTSUP;
++	}
++	*bytes = sectors * 512;
++	return 0;
++}
++
+ /*
+  * VFS Operations.
+  *
+@@ -189,6 +221,16 @@
+ 	struct hfs_mount_args args;
+ 	int retval = E_NONE;
+ 	u_int32_t cmdflags;
++
++	/* Restrict the resident filesystem to a supported md0 root in its negotiated mode. */
++	uint64_t media_size;
++	if (!mp || !devvp || !vnode_isblk(devvp) ||
++	    vnode_specrdev(devvp) != mdevlookup(0) ||
++	    data || !(vfs_flags(mp) & MNT_ROOTFS) ||
++	    ((vfs_flags(mp) & MNT_RDONLY) != 0) == xnufusion_md_volatile_root(vnode_specrdev(devvp)) ||
++	    (vfs_flags(mp) & (MNT_UPDATE | MNT_RELOAD | MNT_CPROTECT)) ||
++	    hfs_md0_root_size(devvp, context, &media_size, NULL))
++		return ENOTSUP;
+ 
+ 	if (data && (retval = copyin(data, (caddr_t)&args, sizeof(args)))) {
+ 		if (HFS_MOUNT_DEBUG) {
+@@ -515,7 +557,7 @@
+ #if	TARGET_OS_OSX 
+ 		// increment kext retain count
+ 		OSIncrementAtomic(&hfs_active_mounts);
+-		OSKextRetainKextWithLoadTag(OSKextGetCurrentLoadTag());
++		/* Permanently resident built-in driver; no kext instance to retain. */
+ 		if (hfs_active_mounts <= 0 && panic_on_assert)
+ 			panic("hfs_mount: error - kext resource count is non-positive: %d but at least one active mount\n", hfs_active_mounts);
+ #endif
+@@ -1093,6 +1135,16 @@
+ hfs_mountfs(struct vnode *devvp, struct mount *mp, struct hfs_mount_args *args,
+             int journal_replay_only, vfs_context_t context)
+ {
++	/* No md0 mode supports journal replay or remount. */
++	uint64_t media_size;
++	int file_backed;
++	if (!mp || !devvp || args || journal_replay_only ||
++	    !vnode_isblk(devvp) || vnode_specrdev(devvp) != mdevlookup(0) ||
++	    !(vfs_flags(mp) & MNT_ROOTFS) || ((vfs_flags(mp) & MNT_RDONLY) != 0) == xnufusion_md_volatile_root(vnode_specrdev(devvp)) ||
++	    (vfs_flags(mp) & (MNT_UPDATE | MNT_RELOAD | MNT_CPROTECT)) ||
++	    hfs_md0_root_size(devvp, context, &media_size, &file_backed))
++		return ENOTSUP;
++
+ 	struct proc *p = vfs_context_proc(context);
+ 	int retval = E_NONE;
+ 	struct hfsmount	*hfsmp = NULL;
+@@ -1176,6 +1228,10 @@
+ 	}
+ 
+ 
++	/* This fixture is only qualified with the native 512-byte md0 geometry. */
++	if (log_blksize != 512 || phys_blksize != 512)
++		return ENOTSUP;
++
+ 	/* Switch to 512 byte sectors (temporarily) */
+ 	if (log_blksize > 512) {
+ 		u_int32_t size512 = 512;
+@@ -1198,6 +1254,9 @@
+ 		retval = ENXIO;
+ 		goto error_exit;
+ 	}
++	if (log_blkcnt != media_size / 512)
++		return ENOTSUP;
++
+ 	/* Compute an accurate disk size (i.e. within 512 bytes) */
+ 	disksize = (u_int64_t)log_blkcnt * (u_int64_t)512;
+ 
+@@ -1269,6 +1328,37 @@
+ 	buf_brelse(bp);
+ 	bp = NULL;
+ 
++	/* Reject unsupported primary headers before wrapper offset calculation,
++	 * device geometry changes, mount state allocation, or journal handling. */
++	HFSPlusVolumeHeader *primary = (HFSPlusVolumeHeader *)mdbp;
++	uint16_t primary_signature = SWAP_BE16(primary->signature);
++	uint32_t primary_attributes = SWAP_BE32(primary->attributes);
++	if (primary_signature == kHFSSigWord || primary_signature == kHFSXSigWord) {
++		hfs_free_data(mdbp, kMDBSize);
++		return ENOTSUP;
++	}
++	if (primary_signature != kHFSPlusSigWord ||
++	    SWAP_BE16(primary->version) != kHFSPlusVersion) {
++		hfs_free_data(mdbp, kMDBSize);
++		return EINVAL;
++	}
++	/* Confirm the whole raw HFS+ volume fits the media actually published
++	 * by md0 before allocating mount state. Both fields are 32-bit. */
++	uint32_t allocation_bytes = SWAP_BE32(primary->blockSize);
++	uint32_t allocations = SWAP_BE32(primary->totalBlocks);
++	if (file_backed && (allocation_bytes < 512 || (allocation_bytes & (allocation_bytes - 1)) ||
++	    (uint64_t)allocation_bytes * allocations != media_size)) {
++		hfs_free_data(mdbp, kMDBSize);
++		return EINVAL;
++	}
++	if ((primary_attributes & (kHFSContentProtectionMask |
++	        kHFSVolumeJournaledMask | kHFSVolumeInconsistentMask |
++	        kHFSBootVolumeInconsistentMask)) ||
++	    !(primary_attributes & kHFSVolumeUnmountedMask)) {
++		hfs_free_data(mdbp, kMDBSize);
++		return ENOTSUP;
++	}
++
+ 	hfsmp = hfs_malloc_type(struct hfsmount);
+ 
+ 	hfs_chashinit_finish(hfsmp);
+@@ -1336,12 +1426,15 @@
+ 	lck_spin_init(&hfsmp->hfs_xattr_io.lock, hfs_spinlock_group, hfs_lock_attr);
+ #endif
+ 
+-	if (mp)
+-		vfs_setfsprivate(mp, hfsmp);
++	/* XNULINUX 2026-12-11: publish only an acquired device usecount. */
++	retval = vnode_ref(devvp);
++	if (retval)
++		goto error_exit;
+ 	hfsmp->hfs_mp = mp;			/* Make VFSTOHFS work */
+ 	hfsmp->hfs_raw_dev = vnode_specrdev(devvp);
+ 	hfsmp->hfs_devvp = devvp;
+-	vnode_ref(devvp);  /* Hold a ref on the device, dropped when hfsmp is freed. */
++	if (mp)
++		vfs_setfsprivate(mp, hfsmp);
+ 	hfsmp->hfs_logical_block_size = log_blksize;
+ 	hfsmp->hfs_logical_block_count = log_blkcnt;
+ 	hfsmp->hfs_logical_bytes = (uint64_t) log_blksize * (uint64_t) log_blkcnt;
+@@ -1419,7 +1512,8 @@
+ 		int   jnl_disable = 0;
+ 	
+ 		/* Get the embedded Volume Header */
+-		if (SWAP_BE16(mdbp->drEmbedSigWord) == kHFSPlusSigWord) {
++		if (SWAP_BE16(mdbp->drSigWord) == kHFSSigWord &&
++		    SWAP_BE16(mdbp->drEmbedSigWord) == kHFSPlusSigWord) {
+ 			embeddedOffset = SWAP_BE16(mdbp->drAlBlSt) * kHFSBlockSize;
+ 			embeddedOffset += (u_int64_t)SWAP_BE16(mdbp->drEmbedExtent.startBlock) *
+ 			                  (u_int64_t)SWAP_BE32(mdbp->drAlBlkSiz);
+@@ -1506,7 +1600,24 @@
+ 		retval = hfs_ValidateHFSPlusVolumeHeader(hfsmp, vhp);
+ 		if (retval)
+ 			goto error_exit;
+-
++#if !CONFIG_PROTECT
++		/* No AppleKeyStore backend in this macOS diagnostic configuration.
++		 * Never mount a protected volume or replay its journal. */
++		if ((SWAP_BE32(vhp->attributes) & kHFSContentProtectionMask) ||
++		    (vfs_flags(mp) & MNT_CPROTECT)) {
++			retval = ENOTSUP;
++			goto error_exit;
++		}
++#endif
++
++
++
++		if (embeddedOffset || SWAP_BE16(vhp->signature) != kHFSPlusSigWord ||
++		    (SWAP_BE32(vhp->attributes) & (kHFSVolumeJournaledMask | kHFSVolumeInconsistentMask)) ||
++		    !(SWAP_BE32(vhp->attributes) & kHFSVolumeUnmountedMask)) {
++			retval = ENOTSUP;
++			goto error_exit;
++		}
+ 		/*
+ 		 * If allocation block size is less than the physical block size,
+ 		 * invalidate the buffer read in using native physical block size
+@@ -1822,7 +1933,7 @@
+ 				(HFSTOVCB(hfsmp)->totalBlocks / 100) * HFS_ROOTLOWDISKTRIGGERFRACTION);
+ 		hfsmp->hfs_freespace_notify_nearwarninglimit =
+ 			MIN(HFS_ROOTNEARLOWDISKTRIGGERLEVEL / HFSTOVCB(hfsmp)->blockSize,
+-				(HFSTOVCB(hfsmp)->totalBlocks / 100) * HFS_ROOTNEARLOWDISKTRIGGERFRACTION);
++				((uint64_t)(HFSTOVCB(hfsmp)->totalBlocks / 100) * 21) / 2);
+ 		hfsmp->hfs_freespace_notify_desiredlevel =
+ 			MIN(HFS_ROOTLOWDISKSHUTOFFLEVEL / HFSTOVCB(hfsmp)->blockSize,
+ 				(HFSTOVCB(hfsmp)->totalBlocks / 100) * HFS_ROOTLOWDISKSHUTOFFFRACTION);
+@@ -2102,7 +2213,7 @@
+ 	// decrement kext retain count
+ #if	TARGET_OS_OSX
+ 	OSDecrementAtomic(&hfs_active_mounts);
+-	OSKextReleaseKextWithLoadTag(OSKextGetCurrentLoadTag());
++	/* Permanently resident built-in driver; no kext instance to release. */
+ #endif
+ 
+ #if HFS_LEAK_DEBUG && TARGET_OS_OSX
+@@ -2725,6 +2836,13 @@
+ 	int error;
+ 	struct hfsmount *hfsmp;
+ 	struct proc *p = NULL;
++
++	/* No media-changing control operations in the resident root fixture. */
++	if (!name || namelen == 0)
++		return EINVAL;
++	if (name[0] == HFS_EXTEND_FS || name[0] == HFS_ENABLE_JOURNALING ||
++	    name[0] == HFS_DISABLE_JOURNALING || name[0] == HFS_REPLAY_JOURNAL)
++		return ENOTSUP;
+ 
+ 	/* all sysctl names at this level are terminal */
+ #if  TARGET_OS_OSX
+--- a/core/hfs_vfsutils.c
++++ b/core/hfs_vfsutils.c
+@@ -908,8 +908,9 @@
+ 		}
+ 
+ #else
+-		/* If CONFIG_PROTECT not built, ignore CP */
+-		vfs_clearflags(hfsmp->hfs_mp, MNT_CPROTECT);	
++		/* Defense in depth: protected media require the actual backend. */
++		retval = ENOTSUP;
++		goto ErrorExit;	
+ #endif
+ 	}
+ 
+--- a/core/hfs_iokit.cpp
++++ b/core/hfs_iokit.cpp
+@@ -47,31 +47,17 @@
+ bool hfs_corruption_panics = true;
+ #endif
+ 
+-class com_apple_filesystems_hfs : public IOService {
+-    OSDeclareDefaultStructors(com_apple_filesystems_hfs)
+-
+-public:
+-
+-	bool start(IOService *provider) override;
+-	void stop(IOService *provider) override;
+-
+-protected:
+-	vfstable_t vfs_handle;
+-};
+-
+-#define super IOService
+-OSDefineMetaClassAndStructors(com_apple_filesystems_hfs, IOService)
+-
+ extern struct vnodeopv_desc hfs_vnodeop_opv_desc;
+ extern struct vnodeopv_desc hfs_specop_opv_desc;
+ extern struct vnodeopv_desc hfs_fifoop_opv_desc;
+ extern struct vfsops hfs_vfsops;
+ 
+-bool com_apple_filesystems_hfs::start(IOService *provider)
+-{
+-	if (!super::start(provider))
+-		return false;
+-
++extern "C" void hfs_converterinit(void);
++static vfstable_t vfs_handle;
++extern "C" __attribute__((noinline)) int xnul_hfs_static_register(void)
++{
++	if (vfs_handle) return EALREADY;
++	hfs_converterinit();
+ #ifndef panic_on_assert
+ 	panic_on_assert = PE_i_can_has_kernel_configuration() & kPEICanHasAssertions;
+ #endif
+@@ -110,7 +96,7 @@
+ 	if (ret) {
+ 		printf("hfs: vfs_fsadd failed: %d!\n", ret);
+ 		vfs_handle = NULL;
+-		return false;
++		return ret;
+ 	}
+ 
+ 	hfs_init_zones();
+@@ -129,18 +115,7 @@
+ 		}
+ 	}
+ 
+-	return true;
+-}
+-
+-void com_apple_filesystems_hfs::stop(IOService *provider)
+-{
+-	if (vfs_handle) {
+-		vfs_fsremove(vfs_handle);
+-		hfs_sysctl_unregister();
+-		vfs_handle = NULL;
+-	}
+-
+-	super::stop(provider);
++	return 0;
+ }
+ 
+ int hfs_is_ejectable(const char *cdev_name)
+@@ -257,6 +232,7 @@
+ }
+ 
+ // Interface with AKS
++#if CONFIG_PROTECT
+ 
+ static aks_file_system_key_services_t *
+ key_services(void)
+@@ -312,3 +288,5 @@
+ 		return ENXIO;
+ 	return ks->backup_key(access, wrapped_key_in, wrapped_key_out);
+ }
++
++#endif /* CONFIG_PROTECT */

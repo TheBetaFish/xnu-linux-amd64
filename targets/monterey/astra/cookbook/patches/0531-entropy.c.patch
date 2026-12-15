@@ -1,0 +1,92 @@
+--- a/osfmk/prng/entropy.c
++++ b/osfmk/prng/entropy.c
+@@ -26,8 +26,8 @@
+  * @APPLE_OSREFERENCE_LICENSE_HEADER_END@
+  */
+ 
+-#include <libkern/crypto/sha2.h>
+-#include <libkern/crypto/crypto_internal.h>
++#include <corecrypto/ccdigest.h>
++#include <corecrypto/ccsha2.h>
+ #include <os/atomic_private.h>
+ #include <kern/assert.h>
+ #include <kern/percpu.h>
+@@ -93,13 +93,9 @@
+ 	// State for a SHA256 computation. This is used to accumulate
+ 	// entropy samples from across all CPUs. It is finalized when
+ 	// entropy is provided to the consumer of this module.
+-	SHA256_CTX sha256_ctx;
+-
+-	// Since the corecrypto kext is not loaded when this module is
+-	// initialized, we cannot initialize the SHA256 state at that
+-	// time. Instead, we initialize it lazily during entropy
+-	// consumption. This flag tracks whether initialization is
+-	// complete.
++	cc_ctx_decl_field(struct ccdigest_ctx, ccdigest_ctx_size(32, 64), sha256_ctx);
++
++	// Initialize the in-tree digest lazily under the entropy mutex.
+ 	bool sha256_ctx_init;
+ 
+ 	// A buffer to hold a bitmap with one bit per sample of an entropy
+@@ -476,21 +472,12 @@
+ int32_t
+ entropy_provide(size_t *entropy_size, void *entropy, __unused void *arg)
+ {
+-#if (DEVELOPMENT || DEBUG)
+-	if (*entropy_size < SHA256_DIGEST_LENGTH) {
++	if (*entropy_size < 32) {
+ 		panic("[entropy_provide] recipient entropy buffer is too small");
+ 	}
+-#endif
+ 
+ 	int32_t sample_count = 0;
+ 	*entropy_size = 0;
+-
+-	// The first call to this function comes while the corecrypto kext
+-	// is being loaded. We require SHA256 to accumulate entropy
+-	// samples.
+-	if (__improbable(!g_crypto_funcs)) {
+-		return sample_count;
+-	}
+ 
+ 	// There is only one consumer (the kernel PRNG), but they could
+ 	// try to consume entropy from different threads. We simply fail
+@@ -499,11 +486,9 @@
+ 		return sample_count;
+ 	}
+ 
+-	// This only happens on the first call to this function. We cannot
+-	// perform this initialization in entropy_init because the
+-	// corecrypto kext is not loaded yet.
++	// Initialize the in-tree digest on first consumption.
+ 	if (__improbable(!entropy_data.sha256_ctx_init)) {
+-		SHA256_Init(&entropy_data.sha256_ctx);
++		ccdigest_init(&ccsha256_ltc_di, entropy_data.sha256_ctx);
+ 		entropy_data.sha256_ctx_init = true;
+ 	}
+ 
+@@ -539,7 +524,7 @@
+ 		// We accumulate the samples regardless of whether the test
+ 		// failed or a particular sample was filtered. It cannot hurt.
+ 		entropy_data.total_sample_count += filtered_sample_count;
+-		SHA256_Update(&entropy_data.sha256_ctx, e->samples, cpu_sample_count * sizeof(e->samples[0]));
++		ccdigest_update(&ccsha256_ltc_di, entropy_data.sha256_ctx, cpu_sample_count * sizeof(e->samples[0]), e->samples);
+ 
+ 		// "Drain" the per-CPU buffer by resetting its sample count.
+ 		os_atomic_store(&e->sample_count, 0, relaxed);
+@@ -576,12 +561,12 @@
+ 		goto out;
+ 	}
+ 
+-	SHA256_Final(entropy, &entropy_data.sha256_ctx);
+-	SHA256_Init(&entropy_data.sha256_ctx);
++	ccdigest_final(&ccsha256_ltc_di, entropy_data.sha256_ctx, entropy);
++	ccdigest_init(&ccsha256_ltc_di, entropy_data.sha256_ctx);
+ 	entropy_data.read_sample_count = entropy_data.total_sample_count;
+ 
+ 	sample_count = n;
+-	*entropy_size = SHA256_DIGEST_LENGTH;
++	*entropy_size = 32;
+ 
+ out:
+ 	lck_mtx_unlock(&entropy_data.mutex);

@@ -1,0 +1,301 @@
+--- /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/generated-modern/IOServiceStateNotificationDispatchSource.iig.cpp
++++ /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/monterey/generated/DriverKit/IOServiceStateNotificationDispatchSource.iig.cpp
+@@ -11,6 +11,39 @@
+ #include <DriverKit/IOReturn.h>
+ #include <DriverKit/IOServiceStateNotificationDispatchSource.h>
+ 
++
++
++/* XNU 8020 kernel-only compatibility probe. No IORPC ABI field additions. */
++#if KERNEL
++static IORPCMessage *xnulinux_checked_rpc_content(const IORPC rpc)
++{
++    IORPCMessageMach *mach = rpc.message;
++    if (!mach || rpc.sendSize < sizeof(*mach) + sizeof(IORPCMessage))
++        return NULL;
++    const size_t n = mach->msgh.msgh_size;
++    if (n > rpc.sendSize || n < sizeof(*mach) + sizeof(IORPCMessage) ||
++        mach->msgh.msgh_id != kIORPCVersion190615)
++        return NULL;
++    size_t offset = sizeof(*mach);
++    for (uint32_t i = 0; i < mach->msgh_body.msgh_descriptor_count; ++i) {
++        /* Validate a descriptor before letting the pinned implementation walk it.
++         * x86_64 kernel port and OOL descriptors have the same size. */
++        static_assert(sizeof(mach_msg_port_descriptor_t) == sizeof(mach_msg_ool_descriptor_t), "descriptor width");
++        if (n - offset < sizeof(mach_msg_port_descriptor_t) + sizeof(IORPCMessage))
++            return NULL;
++        const auto *desc = (const mach_msg_port_descriptor_t *)((const char *)mach + offset);
++        if (desc->type != MACH_MSG_PORT_DESCRIPTOR && desc->type != MACH_MSG_OOL_DESCRIPTOR)
++            return NULL;
++        offset += sizeof(*desc);
++    }
++    if (n - offset < sizeof(IORPCMessage)) return NULL;
++    auto *content = IORPCMessageFromMach(mach, false);
++    if ((const char *)content != (const char *)mach + offset) return NULL;
++    if (content->objectRefs > (n - offset - sizeof(IORPCMessage))/sizeof(OSObjectRef))
++        return NULL;
++    return content;
++}
++#endif
+ 
+ #if __has_builtin(__builtin_load_member_function_pointer)
+ #define SimpleMemberFunctionCast(cfnty, self, func) (cfnty)__builtin_load_member_function_pointer(self, func)
+@@ -77,17 +110,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOServiceStateNotificationDispatchSource_Create_Msg * message;
+-#else /* KERNEL */
+         const struct IOServiceStateNotificationDispatchSource_Create_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOServiceStateNotificationDispatchSource_Create_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOServiceStateNotificationDispatchSource_Create_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOServiceStateNotificationDispatchSource_Create_Invocation;
+ struct IOServiceStateNotificationDispatchSource_SetHandler_Msg_Content
+@@ -136,17 +162,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOServiceStateNotificationDispatchSource_SetHandler_Msg * message;
+-#else /* KERNEL */
+         const struct IOServiceStateNotificationDispatchSource_SetHandler_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOServiceStateNotificationDispatchSource_SetHandler_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOServiceStateNotificationDispatchSource_SetHandler_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOServiceStateNotificationDispatchSource_SetHandler_Invocation;
+ struct IOServiceStateNotificationDispatchSource_StateNotificationBegin_Msg_Content
+@@ -192,17 +211,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOServiceStateNotificationDispatchSource_StateNotificationBegin_Msg * message;
+-#else /* KERNEL */
+         const struct IOServiceStateNotificationDispatchSource_StateNotificationBegin_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOServiceStateNotificationDispatchSource_StateNotificationBegin_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOServiceStateNotificationDispatchSource_StateNotificationBegin_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOServiceStateNotificationDispatchSource_StateNotificationBegin_Invocation;
+ struct IOServiceStateNotificationDispatchSource_StateNotificationReady_Msg_Content
+@@ -251,17 +263,10 @@
+     const IORPC rpc;
+     struct
+     {
+-#ifdef KERNEL
+-        const struct IOServiceStateNotificationDispatchSource_StateNotificationReady_Msg * message;
+-#else /* KERNEL */
+         const struct IOServiceStateNotificationDispatchSource_StateNotificationReady_Msg_With_Content * message;
+-#endif /* KERNEL */
+         struct IOServiceStateNotificationDispatchSource_StateNotificationReady_Rpl_With_Content       * reply;
+         uint32_t sendSize;
+         uint32_t replySize;
+-#ifdef KERNEL
+-        const struct IOServiceStateNotificationDispatchSource_StateNotificationReady_Msg_Content * kernelContent;
+-#endif /* KERNEL */
+     };
+ } IOServiceStateNotificationDispatchSource_StateNotificationReady_Invocation;
+ #if !KERNEL
+@@ -376,11 +381,7 @@
+ 
+ #endif /* !KERNEL */
+ 
+-#ifdef KERNEL
+-#define MESSAGE_CONTENT(__field) (messageContent->__field)
+-#else /* KERNEL */
+ #define MESSAGE_CONTENT(__field) (message->content.__field)
+-#endif /* KERNEL */
+ 
+ kern_return_t
+ IOServiceStateNotificationDispatchSource::Dispatch(const IORPC rpc)
+@@ -392,11 +393,12 @@
+ IOServiceStateNotificationDispatchSource::_Dispatch(IOServiceStateNotificationDispatchSource * self, const IORPC rpc)
+ {
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -444,11 +446,12 @@
+ #endif /* !KERNEL */
+ 
+     kern_return_t ret = kIOReturnUnsupported;
+-#ifdef KERNEL
+-    IORPCMessage * msg = rpc.kernelContent;
+-#else /* KERNEL */
++#if KERNEL
++    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++#else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
+-#endif /* KERNEL */
++#endif
++    if (!msg) return kIOReturnIPCError;
+ 
+     switch (msg->msgid)
+     {
+@@ -511,11 +514,7 @@
+     msg->queue__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+     msg->content.queue = (OSObjectRef) queue;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     ret = OSMTypeID(IOServiceStateNotificationDispatchSource)->Invoke(rpc);
+ 
+     if (kIOReturnSuccess == ret)
+@@ -573,11 +572,7 @@
+     msg->action__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+     msg->content.action = (OSObjectRef) action;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -629,11 +624,7 @@
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl), .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+-#endif /* KERNEL */
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
+@@ -684,11 +675,7 @@
+     msg->action__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+     msg->content.action = (OSObjectRef) action;
+ 
+-#ifdef KERNEL
+-    IORPC rpc = { .message = &buf.msg.mach, .reply = NULL, .sendSize = sizeof(*msg), .replySize = 0, .kernelContent = &buf.msg.content.__hdr };
+-#else /* KERNEL */
+     IORPC rpc = { .message = &buf.msg.mach, .reply = NULL, .sendSize = sizeof(*msg), .replySize = 0 };
+-#endif /* KERNEL */
+     ret = action->Invoke(rpc);
+ 
+ }
+@@ -699,14 +686,17 @@
+ {
+     IOServiceStateNotificationDispatchSource_Create_Invocation rpc = { _rpc };
+     IOServiceStateNotificationDispatchSource_Create_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOServiceStateNotificationDispatchSource_Create_Msg *         message = rpc.message;
+-    const IOServiceStateNotificationDispatchSource_Create_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOServiceStateNotificationDispatchSource_Create_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOServiceStateNotificationDispatchSource_Create_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOServiceStateNotificationDispatchSource_Create_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     IOService * service;
+@@ -747,14 +737,17 @@
+ {
+     IOServiceStateNotificationDispatchSource_SetHandler_Invocation rpc = { _rpc };
+     IOServiceStateNotificationDispatchSource_SetHandler_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOServiceStateNotificationDispatchSource_SetHandler_Msg *         message = rpc.message;
+-    const IOServiceStateNotificationDispatchSource_SetHandler_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOServiceStateNotificationDispatchSource_SetHandler_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOServiceStateNotificationDispatchSource_SetHandler_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOServiceStateNotificationDispatchSource_SetHandler_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+     OSAction * action;
+@@ -788,14 +781,17 @@
+ {
+     IOServiceStateNotificationDispatchSource_StateNotificationBegin_Invocation rpc = { _rpc };
+     IOServiceStateNotificationDispatchSource_StateNotificationBegin_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOServiceStateNotificationDispatchSource_StateNotificationBegin_Msg *         message = rpc.message;
+-    const IOServiceStateNotificationDispatchSource_StateNotificationBegin_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOServiceStateNotificationDispatchSource_StateNotificationBegin_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOServiceStateNotificationDispatchSource_StateNotificationBegin_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOServiceStateNotificationDispatchSource_StateNotificationBegin_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+ #if __has_builtin(__builtin_assume)
+-    __builtin_assume(reply != NULL);
++    if (reply == NULL) return kIOReturnIPCError;
+ #endif /* __has_builtin(__builtin_assume) */
+     kern_return_t ret;
+ 
+@@ -834,12 +830,15 @@
+ {
+     IOServiceStateNotificationDispatchSource_StateNotificationReady_Invocation rpc = { _rpc };
+     IOServiceStateNotificationDispatchSource_StateNotificationReady_Rpl_With_Content * reply = rpc.reply;
+-#ifdef KERNEL
+-    const IOServiceStateNotificationDispatchSource_StateNotificationReady_Msg *         message = rpc.message;
+-    const IOServiceStateNotificationDispatchSource_StateNotificationReady_Msg_Content * messageContent = rpc.kernelContent;
+-#else /* KERNEL */
+     const IOServiceStateNotificationDispatchSource_StateNotificationReady_Msg_With_Content * message = rpc.message;
+-#endif /* KERNEL */
++#if KERNEL
++    static_assert(sizeof(IOServiceStateNotificationDispatchSource_StateNotificationReady_Invocation) == sizeof(IORPC), "old IORPC view");
++    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
++    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
++    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
++    if (IOServiceStateNotificationDispatchSource_StateNotificationReady_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
++    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
++#endif
+     OSAction * action;
+ 
+     if (2 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);

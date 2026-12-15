@@ -611,9 +611,31 @@
       "physical": "HOLD",
       "hosted": "HOLD",
       "production_direct": "HOLD"
+    },
+    "astra_monterey_recovery_20261215": {
+      "status": "PASS_SCOPED_ORIGINAL_LAUNCHD_HOLD_RECOVERY",
+      "environment": "Intel KVM",
+      "xnu_sha256": "e6ef620764340d1e6e15bbbdd9e2efd088e99b2fcf73b84030e215be2988125e",
+      "module_sha256": "bc3aeda393d78f4d2caa3b072bca600d0af1bcf9a5101be3f73208cc96a689bf",
+      "diagnostic_linux_id": "d6426aa9082a515db1400a66fe37dbb7bf207c03",
+      "best_failure": {
+        "opcode": "XNUMAPS1",
+        "seq": 120043,
+        "rc": -116
+      },
+      "latest_failure": {
+        "opcode": "XNUURET1",
+        "seq": 51590,
+        "rc": -22
+      },
+      "kc": "HOLD",
+      "direct": "HOLD",
+      "graphical_recovery": "HOLD",
+      "clean_source_build": "HOLD",
+      "report": "research/2026-12/dp361-interim/reports/2026-12-15-astra-source-and-recovery.md"
     }
   },
-  "next": "Preserve the optimized Nova baseline and qualify controlled stop and physical display/input. Prepare XNU Fusion Astra 1 for version-compatible original Monterey Recovery, verified user-supplied media and real userspace. Then qualify graphical operation, storage, networking, installation and hardware acceleration. Production DIRECT remains HOLD.",
+  "next": "Resolve the observed URET and MAPS FKI rejection while retaining protections. Qualify original Monterey graphical Recovery, then installation and desktop. Preserve the terminal baseline. KC and DIRECT remain HOLD.",
   "references": {
     "current_report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md",
     "build_report": "research/2026-11/checkpoint-613-620.md",
@@ -874,11 +896,16 @@
     "description": "XNU Fusion targets a physical PC booted through GNU GRUB into Liquorix. XNULINUX Hosted targets an existing Linux installation. Both use one shared Monterey XNU candidate and FKI. Linux owns the hardware. The public packaging path builds a source-based firmware component. The Darwin userspace and complete dual-kernel boot are still in development."
   },
   "current_status": {
-    "date": "2026-12-14",
-    "title": "R112: Fusion Darwin terminal in 12.787 seconds",
-    "summary": "The optimized R112 development image reaches a complete Darwin prompt 12.448396 seconds after GRUB selection, executes a real command and displays the next prompt at 12.787253 seconds in one private Intel QEMU/KVM run. Both former thirty-second IOKit waits are absent. Linux remains running beneath XNU through FKI; actual project-owned PID 1, Mach IPC, PTY and HFS+ file access remain functional.",
-    "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md",
+    "date": "2026-12-15",
+    "title": "Astra 1: original Monterey launchd, FKI user-return HOLD",
+    "summary": "The shared R112 XNU mounts verified owner 21G83 BaseSystem through md0 with COW and executes original Apple launchd with SIP engaged in Intel KVM. The best run announced data-protection before XNUMAPS1 ESTALE. The latest diagnostic run stopped after SIP in XNUURET1 EINVAL. Graphical Recovery and installation remain unqualified.",
+    "report": "research/2026-12/dp361-interim/reports/2026-12-15-astra-source-and-recovery.md",
     "evidence": [
+      {
+        "area": "Original Monterey Recovery boot tasks",
+        "environment": "Owner Intel KVM, verified private 21G83 md0 COW",
+        "result": "Original Apple launchd and SIP observed. Best run data-protection announcement, XNUMAPS1 seq 120043 -116; latest run XNUURET1 seq 51590 -22 before mount-phase-1."
+      },
       {
         "area": "Fusion GRUB/KVM (optimized R112)",
         "environment": "One private Intel KVM run",
@@ -916,9 +943,9 @@
       }
     ],
     "remaining": [
-      "Preserve the optimized Nova baseline and qualify controlled stop and physical display/input. Prepare XNU Fusion Astra 1 for version-compatible original Monterey Recovery, verified user-supplied media and real userspace. Then qualify graphical operation, storage, networking, installation and hardware acceleration. Production DIRECT remains HOLD.",
+      "Resolve the observed URET and MAPS FKI rejection while retaining protections. Qualify original Monterey graphical Recovery, then installation and desktop. Preserve the terminal baseline. KC and DIRECT remain HOLD.",
       "Live controlled stop, grant return, physical Intel and AMD and independent Hosted qualification remain open.",
-      "Original Monterey Recovery, graphical desktop, Metal, installation and complete source reconstruction remain separate dependencies."
+      "WindowServer, Recovery Springboard, HID, Apple utilities, network, installation and complete clean-source reconstruction remain separate gates."
     ],
     "hardware": [
       {
@@ -991,7 +1018,7 @@
     "release_available": false,
     "physical_fusion_executed": false,
     "hosted_execution": false,
-    "original_launchd_executed": false,
+    "original_launchd_executed": true,
     "development_baseline": "shared-execution-root-20261211",
     "accepted_result_sha256": "13ce071feb15c45161936f00c942b70f5a0478706c816196b30ff65fb2ccc477",
     "earlier_component_build": {
@@ -1139,6 +1166,17 @@
         "known_wait_seconds": 60.053535,
         "arithmetic_remainder_seconds": 9.231029
       }
+    },
+    "previous_optimized_status": {
+      "date": "2026-12-14",
+      "title": "R112: Fusion Darwin terminal in 12.787 seconds",
+      "summary": "The optimized R112 development image reaches a complete Darwin prompt 12.448396 seconds after GRUB selection, executes a real command and displays the next prompt at 12.787253 seconds in one private Intel QEMU/KVM run. Both former thirty-second IOKit waits are absent. Linux remains running beneath XNU through FKI; actual project-owned PID 1, Mach IPC, PTY and HFS+ file access remain functional.",
+      "report": "research/2026-12/dp361-interim/reports/2026-12-14-fusion-optimized-terminal-r112.md",
+      "remaining": [
+        "Preserve the optimized Nova baseline and qualify controlled stop and physical display/input. Prepare XNU Fusion Astra 1 for version-compatible original Monterey Recovery, verified user-supplied media and real userspace. Then qualify graphical operation, storage, networking, installation and hardware acceleration. Production DIRECT remains HOLD.",
+        "Live controlled stop, grant return, physical Intel and AMD and independent Hosted qualification remain open.",
+        "Original Monterey Recovery, graphical desktop, Metal, installation and complete source reconstruction remain separate dependencies."
+      ]
     }
   }
 }

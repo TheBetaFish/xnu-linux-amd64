@@ -1,0 +1,68 @@
+--- a/iokit/Kernel/IOWorkLoop.cpp
++++ b/iokit/Kernel/IOWorkLoop.cpp
+@@ -155,10 +155,9 @@
+ 	if (controlG == NULL) {
+ 		controlG = IOCommandGate::commandGate(
+ 			this,
+-			OSMemberFunctionCast(
+-				IOCommandGate::Action,
+-				this,
+-				&IOWorkLoop::_maintRequest));
++			[](OSObject *target, void *a, void *b, void *c, void *d) -> IOReturn {
++				return static_cast<IOWorkLoop *>(target)->_maintRequest(a, b, c, d);
++			});
+ 
+ 		if (!controlG) {
+ 			return false;
+@@ -173,10 +172,9 @@
+ 	}
+ 
+ 	if (workThread == NULL) {
+-		thread_continue_t cptr = OSMemberFunctionCast(
+-			thread_continue_t,
+-			this,
+-			&IOWorkLoop::threadMain);
++		thread_continue_t cptr = [](void *parameter, wait_result_t) {
++			static_cast<IOWorkLoop *>(parameter)->threadMain();
++		};
+ 		if (KERN_SUCCESS != kernel_thread_start(cptr, this, &workThread)) {
+ 			return false;
+ 		}
+@@ -441,8 +439,9 @@
+ 			IOSimpleLockUnlockEnableInterrupt(workToDoLock, is);
+ 			thread_continue_t cptr = NULL;
+ 			if (!reserved || !(kPreciousStack & reserved->options)) {
+-				cptr = OSMemberFunctionCast(
+-					thread_continue_t, this, &IOWorkLoop::threadMain);
++				cptr = [](void *parameter, wait_result_t) {
++					static_cast<IOWorkLoop *>(parameter)->threadMain();
++				};
+ 			}
+ 			thread_block_parameter(cptr, this);
+ 			goto restartThread;
+@@ -710,8 +709,13 @@
+ 		void *  ptr1;
+ 		void *  ptr2;
+ 
++		// Compare resolved code addresses only; never invoke the erased member type.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+ 		ptr1 = OSMemberFunctionCast(void*, inEventSource, &IOEventSource::checkForWork);
+ 		ptr2 = OSMemberFunctionCast(void*, controlG, &IOEventSource::checkForWork);
++#pragma clang diagnostic pop
+ 
+ 		if (ptr1 == ptr2) {
+ 			result = false;
+@@ -729,9 +733,9 @@
+ 	if (time > reserved->lockInterval) {
+ 		absolutetime_to_nanoseconds(time, &time);
+ 		if (kTimeLockPanics & reserved->options) {
+-			panic("IOWorkLoop %p lock time %qd us", this, time / 1000ULL);
++			panic("IOWorkLoop %p lock time %qu us", this, time / 1000ULL);
+ 		} else {
+-			OSReportWithBacktrace("IOWorkLoop %p lock time %qd us", this, time / 1000ULL);
++			OSReportWithBacktrace("IOWorkLoop %p lock time %qu us", this, time / 1000ULL);
+ 		}
+ 	}
+ }

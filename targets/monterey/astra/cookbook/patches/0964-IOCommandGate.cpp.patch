@@ -1,0 +1,45 @@
+--- a/iokit/Kernel/IOCommandGate.cpp
++++ b/iokit/Kernel/IOCommandGate.cpp
+@@ -72,10 +72,24 @@
+ 
+ #endif /* IOKITSTATS */
+ 
++// IOEventSource stores the typed gate callback without invoking the erased type.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++static inline IOEventSource::Action gateStoreAction(IOCommandGate::Action fn)
++{
++	return reinterpret_cast<IOEventSource::Action>(fn);
++}
++static inline IOCommandGate::Action gateLoadAction(IOEventSource::Action fn)
++{
++	return reinterpret_cast<IOCommandGate::Action>(fn);
++}
++#pragma clang diagnostic pop
++
+ bool
+ IOCommandGate::init(OSObject *inOwner, Action inAction)
+ {
+-	bool res = super::init(inOwner, (IOEventSource::Action) inAction);
++	bool res = super::init(inOwner, gateStoreAction(inAction));
+ 	if (res) {
+ 		IOStatisticsInitializeCounter();
+ 	}
+@@ -163,14 +177,14 @@
+ IOCommandGate::runCommand(void *arg0, void *arg1,
+     void *arg2, void *arg3)
+ {
+-	return runAction((Action) action, arg0, arg1, arg2, arg3);
++	return runAction(gateLoadAction(action), arg0, arg1, arg2, arg3);
+ }
+ 
+ IOReturn
+ IOCommandGate::attemptCommand(void *arg0, void *arg1,
+     void *arg2, void *arg3)
+ {
+-	return attemptAction((Action) action, arg0, arg1, arg2, arg3);
++	return attemptAction(gateLoadAction(action), arg0, arg1, arg2, arg3);
+ }
+ 
+ 

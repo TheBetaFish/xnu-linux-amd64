@@ -1,0 +1,46 @@
+/* Test vectors from BearSSL v0.6 test/test_crypto.c.
+Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>
+
+Permission is hereby granted, free of charge, to any person obtaining 
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be 
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND 
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+#include "bearssl.h"
+static const unsigned char v0[] = {0x0,0x9a,0x4d,0x67,0x92,0x29,0x5a,0x7f,0x73,0xf,0xc3,0xf2,0xb4,0x9c,0xbc,0xf,0x62,0xe8,0x62,0x27,0x2f,0x1,0x79,0x5e,0xdf,0xd,0x54,0xdb,0x76,0xf,0x15,0x6d,0xd,0xac,0x4,0xc0,0x32,0x2b,0x3a,0x20,0x42,0x24};
+static const unsigned char v1[] = {0x93,0x5,0xa4,0x6d,0xe7,0xff,0x8e,0xb1,0x7,0x19,0x4d,0xeb,0xd3,0xfd,0x48,0xaa,0x20,0xd5,0xe7,0x65,0x6c,0xbe,0xe,0xa6,0x9d,0x2a,0x8d,0x4e,0x7c,0x67};
+static const unsigned char v2[] = {0xc7,0xc,0x78,0x60,0x8a,0x3b,0x5b,0xe9,0x28,0x9b,0xe9,0xe,0xf6,0xe8,0x1a,0x9e,0x2c,0x15,0x16,0xd5,0x75,0x1d,0x2f,0x75,0xf5,0x0,0x33,0xe4,0x5f,0x73};
+static const unsigned char v3[] = {0x47,0x5e,0x80,0xe9,0x92,0x14,0x5,0x67,0xfc,0xc3,0xa5,0xd,0xab,0x90,0xfe,0x84,0xbc,0xd7,0xbb,0x3,0x63,0x8e,0x9c,0x46,0x56,0xa0,0x6f,0x37,0xf6,0x50};
+
+__attribute__((noinline))
+int xnul_bearssl_guest_kat(void)
+{
+    br_hmac_drbg_context ctx;
+    unsigned char buf[30];
+    const unsigned char *expected[] = {v1,v2,v3};
+    for (unsigned mode=0; mode<2; mode++) {
+        if (!mode) br_hmac_drbg_init(&ctx,&br_sha256_vtable,v0,sizeof(v0));
+        else br_hmac_drbg_vtable.init(&ctx.vtable,&br_sha256_vtable,v0,sizeof(v0));
+        for (unsigned i=0;i<3;i++) {
+            if (!mode) br_hmac_drbg_generate(&ctx,buf,sizeof(buf));
+            else ctx.vtable->generate(&ctx.vtable,buf,sizeof(buf));
+            if (memcmp(buf,expected[i],sizeof(buf))) return -(int)(mode*3+i+1);
+        }
+    }
+    return 6;
+}

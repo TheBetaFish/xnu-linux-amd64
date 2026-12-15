@@ -1,0 +1,50 @@
+--- a/recipes/make-astra-media.py
++++ b/recipes/make-astra-media.py
+@@ -277,14 +277,14 @@
+     review=json.loads((CAND/"reviewed-pair.json").read_text())
+     if not re.fullmatch(r"fki-run\.[a-zA-Z0-9]{8}",review["fki"]) or not re.fullmatch(r"module-run\.[a-zA-Z0-9]{8}",review["module"]):
+         fail("unexpected owner attempt name")
+-    if Path(root).resolve()!=CAND.parent/review["module"] or sha_file(Path(root)/"xnu-pair.sha256")!=review["pair_sha256"]:
++    if Path(root).resolve()!=base/"hfs-review"/review["module"] or sha_file(Path(root)/"xnu-pair.sha256")!=review["pair_sha256"]:
+         fail("unreviewed module")
+-    k = CAND.parent / review["fki"] / "build/kbuild"
++    k = base / "claude-recovery-20261215" / review["fki"] / "build/kbuild"
+     receipt = k.parent / "fki-relink.json"
+     if Path(bzimage).resolve() != k / boot or sha_file(receipt) != review["receipt_sha256"]:
+         fail("wrong FKI build")
+     r = json.loads(receipt.read_bytes())
+-    binding=CAND.parent/"components/r112-binding.json"
++    binding=base/"hfs-review/components/r112-binding.json"
+     if r.get("binding_sha256")!=sha_file(binding) or (r.get("idle"),r.get("halt"))!=("0x724de8","0xaf4ce9"):
+         fail("wrong HFS gate binding")
+     if set(r["files"])!={"drivers/fki/x86_64/exec/cpu.o","arch/x86/boot/bzImage","vmlinux",".config","Module.symvers"}:
+@@ -315,13 +315,19 @@
+         if len(spans)!=69 or len(fix)!=66:
+             fail("vector table count")
+         return b"".join(struct.pack("<II32B",*v) for v in spans),b"".join(struct.pack("<IIQ",*v) for v in fix)
+-    spans,fix=records(CAND.parent/"components/r112-xnu_vector_input.h")
++    spans,fix=records(base/"hfs-review/components/r112-xnu_vector_input.h")
+     old,_=records(base/"run/source/src/drivers/fki/x86_64/exec/xnu_vector_input.h")
+     b=Path(bzimage).read_bytes()
+     off,size=struct.unpack_from("<II",b,0x248)
+     off+=512*((b[497] or 4)+1)
+     payload=gzip.decompress(b[off:off+size])
+     prior,_=records(base/"sidt-review/components/r112-xnu_vector_input.h")
++    if ids != ["d6426aa9082a515db1400a66fe37dbb7bf207c03"]:
++        fail("expected MAPS diagnostic Linux ID")
++    marker = b"fki: maps rejected seq=%llu rc=%d called=%d gen_ok=%d"
++    for image in ((k/"drivers/fki/x86_64/exec/cpu.o").read_bytes(),linux.read_bytes(),payload):
++        if marker not in image:
++            fail("missing MAPS diagnostic")
+     for data in (linux.read_bytes(),payload):
+         hits=[data.count(struct.pack("<Q",0xffffff8000000000+offset)) for offset in
+               (0x724de8,0xaf4ce9,0xaf4ca9,0xaf46e9)]
+@@ -481,7 +487,7 @@
+         fw = "lib/firmware/xnu/kernel-x86_64.macho"
+         if sha(old[fw]) != "b841a0205a1da8cf94722611857ecca766141186e0d65a7668624d4b2b6f6d90":
+             fail("wrong original R112 firmware")
+-        changes[fw] = (CAND.parent / "components/r112-kernel-x86_64.unstripped").read_bytes()
++        changes[fw] = (CAND.parent.parent / "hfs-review/components/r112-kernel-x86_64.unstripped").read_bytes()
+         if sha(changes[fw]) != pair["record"]["monterey_sha256"]:
+             fail("wrong HFS firmware")
+     new_runtime = rewrite(runtime, changes,

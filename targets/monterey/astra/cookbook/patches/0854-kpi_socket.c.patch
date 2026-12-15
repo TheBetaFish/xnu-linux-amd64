@@ -1,0 +1,11 @@
+--- a/bsd/kern/kpi_socket.c
++++ b/bsd/kern/kpi_socket.c
+@@ -725,7 +725,7 @@
+ 	int error = 0;
+ 	user_ssize_t length = 0;
+ 	struct sockaddr *fromsa = NULL;
+-	uio_stackbuf_t uio_buf[UIO_SIZEOF((msg != NULL) ? msg->msg_iovlen : 0)];
++	char uio_buf[UIO_SIZEOF((msg != NULL) ? msg->msg_iovlen : 0)] __attribute__((aligned(_Alignof(union iovecs))));
+ 
+ 	if (sock == NULL) {
+ 		return EINVAL;

@@ -1,0 +1,41 @@
+--- a/iokit/Kernel/IOTimerEventSource.cpp
++++ b/iokit/Kernel/IOTimerEventSource.cpp
+@@ -101,6 +101,20 @@
+ // the timeout interval expires.
+ //
+ 
++// Store a typed callback in IOEventSource's erased slot; restore before calling.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++static inline IOEventSource::Action timerStoreAction(IOTimerEventSource::Action fn)
++{
++	return reinterpret_cast<IOEventSource::Action>(fn);
++}
++static inline IOTimerEventSource::Action timerLoadAction(IOEventSource::Action fn)
++{
++	return reinterpret_cast<IOTimerEventSource::Action>(fn);
++}
++#pragma clang diagnostic pop
++
+ __inline__ void
+ IOTimerEventSource::invokeAction(IOEventSource::Action _action, IOTimerEventSource * ts,
+     OSObject * _owner, IOWorkLoop * _workLoop)
+@@ -123,7 +137,7 @@
+ 	if (kActionBlock & flags) {
+ 		((IOTimerEventSource::ActionBlock) actionBlock)(ts);
+ 	} else {
+-		((IOTimerEventSource::Action)_action)(_owner, ts);
++		timerLoadAction(_action)(_owner, ts);
+ 	}
+ 
+ #if CONFIG_DTRACE
+@@ -306,7 +320,7 @@
+ bool
+ IOTimerEventSource::init(OSObject *inOwner, Action inAction)
+ {
+-	if (!super::init(inOwner, (IOEventSource::Action) inAction)) {
++	if (!super::init(inOwner, timerStoreAction(inAction))) {
+ 		return false;
+ 	}
+ 

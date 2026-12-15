@@ -1,0 +1,12 @@
+--- a/xnu/osfmk/kern/startup.c
++++ b/xnu/osfmk/kern/startup.c
+@@ -697,6 +697,9 @@
+ 
+ 	kernel_startup_initialize_upto(STARTUP_SUB_SYSCTL);
+ 
++	extern void xnul_prng_bootstrap(void);
++	xnul_prng_bootstrap();
++
+ #ifdef  IOKIT
+ 	kernel_bootstrap_log("PE_init_iokit");
+ 	PE_init_iokit();

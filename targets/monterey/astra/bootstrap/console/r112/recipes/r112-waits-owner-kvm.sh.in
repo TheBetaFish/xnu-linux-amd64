@@ -1,0 +1,83 @@
+#!/bin/bash
+# OpenAI Codex GPT-6. Private, one owner-approved isolated GRUB/KVM attempt.
+set -euo pipefail
+umask 077
+# Adapted from kaby/boot/owner-kvm.sh for the R94 serial owner pair.
+cd "$(dirname "$0")/../../../../../.."
+astra=FUSION-NOVA/inputs/astra-r94-parity-20261212/fusion-kext
+pkg=$astra/owner
+[[ $# == 1 && $1 =~ ^build\.[A-Za-z0-9]{8}$ ]]
+ev=$pkg/evidence/owner-linux/$1
+[[ -d "$ev" && ! -L "$ev" ]]
+media="$ev/media"
+out=FUSION-NOVA/testing/kbuild-shared-runtime/p01/cloud/run/out
+exec 9<.xnulinux-storage.lock
+flock -w 12 9
+[[ $(hostname -s) == @OWNER_HOST@ && $EUID -ne 0 && -t 0 && -t 1 ]]
+[[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]]
+[[ $(findmnt -n -o UUID -T .) == @OWNER_VOLUME_UUID@ ]]
+[[ $(findmnt -n -o FSTYPE -T .) == ext4 ]]
+read -r blocks unit total free < <(stat -f -c "%a %S %b %f" .)
+(( (total-free)*unit+134217728<=214748364800 && blocks*unit >= 15*1024*1024*1024+134217728 ))
+[[ $(awk '$1=="MemAvailable:"{print $2}' /proc/meminfo) -ge 3342336 ]]
+[[ $(cat "$ev/wrapper.rc") == 0 && $(cat "$ev/modpost.rc") == 0 && $(cat "$ev/vermagic.status") == VERIFIED ]]
+[[ ! -s $ev/objtool.diff && ! -s $ev/fki-unavailable && -s $ev/linked-return.log ]]
+[[ $(cat "$ev/direct.status") == HELD_NOT_EXECUTED && $(cat "$ev/identity.status") == VERIFIED ]]
+(cd "$astra"; sha256sum --quiet --strict -c MANIFEST.sha256)
+(cd "$pkg"; sha256sum --quiet --strict -c provider.SHA256)
+(cd "$ev"; sha256sum --strict -c owner-boot.sha256)
+expected_kernel=b841a0205a1da8cf94722611857ecca766141186e0d65a7668624d4b2b6f6d90
+(cd "$ev/private"; printf '%s  lib/firmware/xnu/kernel-x86_64.macho\n' "$expected_kernel" | sha256sum --quiet --strict -c -)
+(cd "$astra/claude-20261214-r112-integration/components"; printf '%s  r112-kernel-x86_64.unstripped\n' "$expected_kernel" | sha256sum --quiet --strict -c -)
+cmp "$media/readback/boot/grub/grub.cfg" "$astra/claude-20261214-r112-integration/boot/grub.cfg"
+cmp "$media/readback/boot/vmlinuz" "$out/arch/x86/boot/bzImage"
+cmp "$media/readback/boot/runtime.cpio.gz" "$media/stage/boot/runtime.cpio.gz"
+cmp "$media/readback/boot/owner.cpio.gz" "$media/stage/boot/owner.cpio.gz"
+(cd "$ev"; sha256sum --strict --quiet -c terminal.SHA256 module.SHA256)
+(cd "$media"; sha256sum --strict --quiet -c stage.sha256 iso.sha256)
+cmp "$ev/xnu.o" "$astra/claude-20261214-r112-integration/components/r112-xnu.o"
+(cd "$astra"; sha256sum --strict --quiet -c claude-20261214-r112-integration/stage-waits/inputs.sha256)
+cmp "$ev/tree.sha256" "$astra/claude-20261214-r112-integration/stage-waits/tree.sha256"
+[[ $(cat "$astra/claude-20261214-r112-integration/stage-waits/owner-build") == "$1" ]]
+receipt=$PWD/$ev
+(cd "$out"; sha256sum --strict --quiet -c "$receipt/image.SHA256" "$receipt/recompiled.SHA256")
+qemu=$(command -v qemu-system-x86_64)
+run="$ev/grub-kvm-1"
+mkdir "$run" || { echo "Attempt already reserved. Do not repeat."; exit 1; }
+cmd=("$qemu" -no-user-config -machine pc -accel kvm -cpu host,migratable=off
+     -smp 2 -m 1216 -display none -monitor none -nic none -no-reboot
+     -chardev "stdio,id=tty,signal=on,logfile=$run/serial.log,logappend=off" -serial chardev:tty
+     -chardev "pipe,id=klog,path=$run/klog" -serial chardev:klog
+     -drive "if=ide,index=2,media=cdrom,readonly=on,format=raw,file=$media/terminal.iso" -boot order=d)
+printf '%q ' "${cmd[@]}" > "$run/argv"; printf '\n' >>"$run/argv"
+"$qemu" --version >"$run/qemu.version"
+sha256sum "$qemu" "$media/terminal.iso" "$astra/claude-20261214-r112-integration/recipes/r112-waits-owner-kvm.sh" "$astra/claude-20261214-r112-integration/tools/receipt.py" "$astra/claude-20261214-r112-integration/tools/ttybridge.py" "$astra/claude-20261214-r112-integration/tools/tty-timeline.py" "$astra/claude-20261214-r112-integration/stage-waits/expect.json" >"$run/inputs.sha256"
+echo 'GRUB -> Linux -> FKI -> b841a020. When the highlighted XNU Fusion entry appears, press Enter once.'
+echo 'The bridge answers the first dsh$ with one random echo. Then type status, id, pwd, ls /bin and cat /motd one at a time, then exit. Ctrl-] requests a controlled stop. Ctrl-C ends QEMU.'
+echo "Receipt $run"
+saved=$(stty -g)
+trap 'stty "$saved"' EXIT
+date -Ins > "$run/started"
+ulimit -c 0
+ulimit -f 32768
+code=0
+trap ':' INT
+python3 -IB "$astra/claude-20261214-r112-integration/tools/ttybridge.py" --probe --kernel "$run/klog" "$run" -- timeout --foreground --kill-after=5s 210s "${cmd[@]}" 2>"$run/qemu.err" || code=$?
+trap - INT
+stty "$saved"
+date -Ins > "$run/finished"
+echo "$code" > "$run/qemu.rc"
+python3 -IB "$astra/claude-20261214-r112-integration/tools/receipt.py" "$run/kernel.log" "$run/serial.log" "$astra/claude-20261214-r112-integration/stage-waits/expect.json" >"$run/range.json" 2>"$run/range.err" || echo "Check range.err, kernel.log and serial.log" >&2
+python3 -IB "$astra/claude-20261214-r112-integration/tools/tty-timeline.py" "$run" >"$run/timeline.json" 2>"$run/timeline.err" || echo "Check timeline.err" >&2
+(
+    cd "$run"
+    files=(argv inputs.sha256 qemu.version started finished qemu.err qemu.rc range.json range.err timeline.json timeline.err)
+    for f in serial.log kernel.log tty.timed probe.json; do if [[ -f $f ]]; then files+=("$f"); fi; done
+    sha256sum "${files[@]}" >SHA256SUMS
+)
+tail -6 "$run/qemu.err"
+printf 'Guest process status %s. Receipt %s\n' "$code" "$run"
+if [[ -s "$run/kernel.log" ]]; then
+    grep -aE 'fki: (view rejected |resume |first failure |failed worker |BSP stop |XNU debugger|XNU panic|console: )' "$run/kernel.log" || true
+fi
+exit "$code"

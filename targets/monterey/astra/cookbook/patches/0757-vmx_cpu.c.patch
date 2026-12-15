@@ -1,0 +1,19 @@
+--- a/osfmk/i386/vmx/vmx_cpu.c
++++ b/osfmk/i386/vmx/vmx_cpu.c
+@@ -52,6 +52,16 @@
+ static inline boolean_t
+ vmx_is_available(void)
+ {
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ /* VMX is an Intel facility. Do not enter Intel VMX MSR paths on AMD.
++  * This is not an assertion of SVM support. Keep normal Intel policy. */
++ uint32_t r[4];do_cpuid(0,r);
++ if(r[1]==0x68747541u&&r[3]==0x69746e65u&&r[2]==0x444d4163u){
++  do_cpuid(1,r);
++  if(r[2]&(1u<<5))panic("Contradictory AMD VMX advertisement");
++  return FALSE;
++ }
++#endif
+ 	return 0 != (cpuid_features() & CPUID_FEATURE_VMX);
+ }
+ 

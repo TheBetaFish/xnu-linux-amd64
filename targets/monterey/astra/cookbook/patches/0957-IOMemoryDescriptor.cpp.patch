@@ -1,0 +1,29 @@
+--- a/iokit/Kernel/IOMemoryDescriptor.cpp
++++ b/iokit/Kernel/IOMemoryDescriptor.cpp
+@@ -1491,7 +1491,7 @@
+ 				    VM_INHERIT_NONE);
+ 			}
+ 			if (KERN_SUCCESS != err) {
+-				panic("map enter err %x", err);
++				panic("map enter err %x", static_cast<unsigned int>(err));
+ 				break;
+ 			}
+ #if LOGUNALIGN
+@@ -2135,7 +2135,7 @@
+ 		case kIODirectionNone:
+ 		case kIODirectionOutIn:
+ 		default:
+-			panic("bad dir for upl 0x%x", (int) options);
++			panic("bad dir for upl 0x%x", (unsigned int) options);
+ 			break;
+ 		}
+ 		//       _wireCount++;	// UPLs start out life wired
+@@ -4934,7 +4934,7 @@
+ 			}
+ 
+ 			if (kIOReturnSuccess != err) {
+-				IOLog("upl_transpose(%x)\n", err);
++				IOLog("upl_transpose(%x)\n", static_cast<unsigned int>(err));
+ 				err = kIOReturnSuccess;
+ 			}
+ 

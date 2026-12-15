@@ -1,0 +1,60 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Private GRUB media from the owner's completed Kbuild only. Does not boot.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/../../../../../.."
+root=$PWD
+pkg=FUSION-NOVA/inputs/astra-r94-parity-20261212/fusion-kext/owner
+e="$root/$pkg/evidence/owner-linux/$1"
+boot=$root/$pkg/boot
+out=$root/FUSION-NOVA/testing/kbuild-shared-runtime/p01/cloud/run/out
+[[ $1 =~ ^build\.[A-Za-z0-9]{8}$ && $2 =~ ^[0-9a-f]{64}$ ]]
+exec 9<.xnulinux-storage.lock
+flock -w 15 9
+[[ -d "$e" && ! -L "$e" && ! -e "$e/media" && ! -L "$e/media" ]]
+[[ "$(stat -c %d "$e")" == "$(stat -c %d "$out")" && "$(findmnt -n -o FSTYPE -T "$e")" == ext4 ]]
+read -r blocks unit total free < <(stat -f -c "%a %S %b %f" "$root")
+(( (total-free)*unit + 512*1024*1024 <= 214748364800 && blocks*unit >= 16*1024*1024*1024 ))
+for name in wrapper build image modpost module; do [[ $(cat "$e/$name.rc") == 0 ]]; done
+[[ $(cat "$e/vermagic.status") == VERIFIED && $(cat "$e/identity.status") == VERIFIED ]]
+for file in objtool.diff fki-unavailable; do
+  [[ -f "$e/$file" && ! -L "$e/$file" && ! -s "$e/$file" ]]
+done
+[[ -s "$e/linked-return.log" && $(cat "$e/direct.status") == HELD_NOT_EXECUTED ]]
+[[ $(findmnt -n -o UUID -T "$root") == @OWNER_VOLUME_UUID@ ]]
+(cd "$pkg/.."; sha256sum --quiet --strict -c MANIFEST.sha256)
+(cd "$e"; sha256sum --strict --quiet -c module.SHA256 terminal.SHA256; printf '%s  terminal.json\n' "$2" |sha256sum --strict -c -)
+(cd "$out"; sha256sum --strict --quiet -c "$e/image.SHA256" "$e/recompiled.SHA256")
+(cd "$pkg"; sha256sum --strict --quiet -c provider.SHA256)
+[[ $(hostname -s) == @OWNER_HOST@ && $EUID -ne 0 && -t 0 && -t 1 ]]
+cd "$boot"
+# The prior owner runtime is the immutable reference for unchanged members.
+printf '%s  SHA256SUMS\n' 'eabae5a58890d936956159175bcb512c31fdf4aab544844618a0c86964efe979' | sha256sum --strict --quiet -c -
+sha256sum --strict --quiet -c SHA256SUMS
+parent_media="$root/$pkg/evidence/owner-linux/build.Visv5leu/media"
+cmp "$parent_media/stage/boot/runtime.cpio.gz" "$parent_media/readback/boot/runtime.cpio.gz"
+python3 -ISB "$root/$pkg/../claude-20261214-r112-integration/recipes/r112-waits-owner-stage.py" pack "$e" "$2" |tee "$e/owner-pack.log"
+m=$e/media
+cd "$m"
+sha256sum --strict -c stage.sha256
+mkdir tmp
+export TMPDIR="$m/tmp"
+nice -n 15 ionice -c3 grub-mkrescue -o "$m/terminal.iso" -volid XNUFKI_TERM "$m/stage" >grub-build.log 2>&1
+xorriso -indev terminal.iso -report_el_torito plain > eltorito.log 2>&1
+grep 'El Torito boot img' eltorito.log
+grep -q BIOS eltorito.log
+mkdir -p readback/boot/grub
+for f in boot/grub/grub.cfg boot/vmlinuz boot/early-microcode.cpio boot/runtime.cpio.gz boot/owner.cpio.gz; do
+  xorriso -osirrox on -indev terminal.iso -extract "/$f" "readback/$f" >>read.log 2>&1
+  cmp "readback/$f" "stage/$f"
+done
+python3 -ISB "$root/$pkg/../claude-20261214-r112-integration/recipes/r112-waits-owner-stage.py" readback "$e"
+grub-script-check readback/boot/grub/grub.cfg
+sha256sum terminal.iso readback/boot/grub/grub.cfg readback/boot/{vmlinuz,early-microcode.cpio,runtime.cpio.gz,owner.cpio.gz} >iso.sha256
+sha256sum --strict -c iso.sha256
+[[ $(sha256sum terminal.iso | cut -d' ' -f1) != 6516816cd311ce97e70939990f3246462b47670ba564c2173a607bbe9cd2146a ]]
+head -1 iso.sha256
+
+(cd "$e"; set -C; sha256sum terminal.json media/terminal.iso > owner-boot.sha256; sha256sum --strict -c owner-boot.sha256)
+echo "FUSION ISO READY  $e/media/terminal.iso"

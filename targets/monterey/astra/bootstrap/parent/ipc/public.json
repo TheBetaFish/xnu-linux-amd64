@@ -1,0 +1,330 @@
+{
+  "public/Libc/include/stdint.h": {
+    "repo": "apple-oss-distributions/Libc",
+    "ref": "dbde50970329ace8793fca2b63d708d280c33d88",
+    "path": "include/stdint.h",
+    "blob": "f4bb4cd758fc1bb95912e99dd2ada6b8bc3e1762",
+    "export": "public/Libc/include/stdint.h",
+    "sha256": "9d070aad02d9f2ba1f2248d093b4194b62cf8d363778c737d1110f4736e5ed3c"
+  },
+  "public/Libc/include/string.h": {
+    "repo": "apple-oss-distributions/Libc",
+    "ref": "dbde50970329ace8793fca2b63d708d280c33d88",
+    "path": "include/string.h",
+    "blob": "479c759af86171a288e9d7ed1f7c3950e724af6a",
+    "omit_lines": [
+      [
+        75,
+        75
+      ],
+      [
+        77,
+        77
+      ],
+      [
+        81,
+        81
+      ],
+      [
+        83,
+        83
+      ],
+      [
+        85,
+        87
+      ],
+      [
+        89,
+        93
+      ],
+      [
+        142,
+        142
+      ],
+      [
+        144,
+        144
+      ]
+    ],
+    "export": "export/string.h",
+    "sha256": "3e73dd3dd8ce8b1fd2043a580d7d3ba1807b328df12a47a22595047eeac559bc"
+  },
+  "public/Libc/include/_types.h": {
+    "repo": "apple-oss-distributions/Libc",
+    "ref": "dbde50970329ace8793fca2b63d708d280c33d88",
+    "path": "include/_types.h",
+    "blob": "12db190b95f498baa47b6d458e02c7a931f2a333",
+    "omit_lines": [
+      [
+        40,
+        40
+      ],
+      [
+        42,
+        42
+      ]
+    ],
+    "export": "export/_types.h",
+    "sha256": "095b99208cc0d01305288840e0a46f633130e9ebe9beaf2ee212197170293689"
+  },
+  "public/Libc/include/strings.h": {
+    "repo": "apple-oss-distributions/Libc",
+    "ref": "dbde50970329ace8793fca2b63d708d280c33d88",
+    "path": "include/strings.h",
+    "blob": "c0e915f8ac35949d5f29ac8a6904b8ea17679ec1",
+    "export": "public/Libc/include/strings.h",
+    "sha256": "f774fe5d44f261c846bf597df2c5c55cf758c4666cc07b31d080fbc1d2dd6689"
+  },
+  "public/Libc/include/stdlib.h": {
+    "repo": "apple-oss-distributions/Libc",
+    "ref": "dbde50970329ace8793fca2b63d708d280c33d88",
+    "path": "include/stdlib.h",
+    "blob": "5dd874715f579fb767cc07796be70e52c608ba9b",
+    "omit_lines": [
+      [
+        66,
+        66
+      ],
+      [
+        68,
+        68
+      ],
+      [
+        104,
+        104
+      ],
+      [
+        107,
+        107
+      ],
+      [
+        132,
+        132
+      ],
+      [
+        134,
+        134
+      ],
+      [
+        139,
+        139
+      ],
+      [
+        141,
+        141
+      ],
+      [
+        151,
+        151
+      ],
+      [
+        153,
+        153
+      ],
+      [
+        155,
+        155
+      ],
+      [
+        159,
+        159
+      ],
+      [
+        167,
+        167
+      ],
+      [
+        169,
+        169
+      ],
+      [
+        173,
+        173
+      ],
+      [
+        175,
+        175
+      ],
+      [
+        178,
+        178
+      ],
+      [
+        182,
+        182
+      ],
+      [
+        198,
+        201
+      ],
+      [
+        207,
+        211
+      ],
+      [
+        213,
+        213
+      ],
+      [
+        218,
+        218
+      ],
+      [
+        249,
+        251
+      ],
+      [
+        253,
+        257
+      ],
+      [
+        260,
+        272
+      ],
+      [
+        278,
+        280
+      ],
+      [
+        283,
+        285
+      ],
+      [
+        287,
+        291
+      ],
+      [
+        293,
+        295
+      ],
+      [
+        297,
+        301
+      ],
+      [
+        314,
+        316
+      ],
+      [
+        318,
+        322
+      ],
+      [
+        327,
+        327
+      ],
+      [
+        331,
+        331
+      ],
+      [
+        334,
+        334
+      ],
+      [
+        338,
+        338
+      ],
+      [
+        344,
+        344
+      ],
+      [
+        350,
+        350
+      ],
+      [
+        352,
+        352
+      ],
+      [
+        366,
+        366
+      ],
+      [
+        387,
+        387
+      ],
+      [
+        411,
+        411
+      ],
+      [
+        423,
+        423
+      ],
+      [
+        437,
+        437
+      ],
+      [
+        444,
+        444
+      ],
+      [
+        451,
+        451
+      ],
+      [
+        454,
+        454
+      ]
+    ],
+    "export": "export/stdlib.h",
+    "sha256": "67b8024e7987ccd4f673b49c446d664c0c71497ff37ec999b51d0026a542748a"
+  },
+  "public/Libc/include/alloca.h": {
+    "repo": "apple-oss-distributions/Libc",
+    "ref": "dbde50970329ace8793fca2b63d708d280c33d88",
+    "path": "include/alloca.h",
+    "blob": "6f41a4d7305cf8181d1ac1e91752d1c1c998ca13",
+    "omit_lines": [
+      [
+        31,
+        31
+      ],
+      [
+        35,
+        35
+      ]
+    ],
+    "export": "export/alloca.h",
+    "sha256": "90abde5731f7ed5f731818de0ed9cab3e750b8ab7b86afeb46dbae4b9b6ad0a1"
+  },
+  "public/libmalloc/include/malloc/_malloc.h": {
+    "repo": "apple-oss-distributions/libmalloc",
+    "ref": "941b0cda8249b4f87e2e0190006a6c6f79f12967",
+    "path": "include/malloc/_malloc.h",
+    "blob": "8c0d4cadd69eeb3849caa4c3cdbf8ba81348d403",
+    "export": "public/libmalloc/include/malloc/_malloc.h",
+    "sha256": "4ab8a51491f5f5b23e76a7b4132fc1ea597112d32962c3038af9afc13384baea"
+  },
+  "public/llvm-project/clang/lib/Headers/stdint.h": {
+    "repo": "llvm/llvm-project",
+    "ref": "llvmorg-19.1.7",
+    "path": "clang/lib/Headers/stdint.h",
+    "blob": "01feab7b1ee2c206b22447dabaf9515086f90006",
+    "export": "public/llvm-project/clang/lib/Headers/stdint.h",
+    "sha256": "655616d8fcb2c92b38c039019685c658c2346b3dd0021aed4ea057b43f621247"
+  },
+  "public/llvm-project/clang/lib/Headers/__stdarg_va_arg.h": {
+    "repo": "llvm/llvm-project",
+    "ref": "llvmorg-19.1.7",
+    "path": "clang/lib/Headers/__stdarg_va_arg.h",
+    "blob": "89bd2f65d3bea2c8bd3142254171e3353a587368",
+    "export": "public/llvm-project/clang/lib/Headers/__stdarg_va_arg.h",
+    "sha256": "db0cca3b7768cf07807553fb88ea74e00cba4503e08a5f5504989fb3cc3e4cf1"
+  },
+  "public/llvm-project/clang/LICENSE.TXT": {
+    "repo": "llvm/llvm-project",
+    "ref": "llvmorg-19.1.7",
+    "path": "clang/LICENSE.TXT",
+    "blob": "24806ab4c9eb291db4d28e159901f7a0901b9fd1"
+  },
+  "public/Libc/APPLE_LICENSE": {
+    "repo": "apple-oss-distributions/Libc",
+    "ref": "dbde50970329ace8793fca2b63d708d280c33d88",
+    "path": "APPLE_LICENSE",
+    "blob": "fe81a60cae982c042a69f97623b427666c455093"
+  }
+}

@@ -1,0 +1,11 @@
+--- a/bsd/kern/kern_descrip.c
++++ b/bsd/kern/kern_descrip.c
+@@ -2202,7 +2202,7 @@
+ 	int flags = 0;
+ 	int spacetype;
+ 	uio_t auio = NULL;
+-	uio_stackbuf_t uio_buf[UIO_SIZEOF(1)];
++	char uio_buf[UIO_SIZEOF(1)] __attribute__((aligned(_Alignof(union iovecs))));
+ 	struct vfs_context context = *(vfs_context_current());
+ 
+ 	p = current_proc();

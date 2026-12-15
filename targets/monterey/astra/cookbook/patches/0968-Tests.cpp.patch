@@ -1,0 +1,22 @@
+--- a/iokit/Tests/Tests.cpp
++++ b/iokit/Tests/Tests.cpp
+@@ -1353,9 +1353,19 @@
+ 	return error;
+ }
+ 
++__startup_func
++static void typed_sysctl_register_oid_early(const void *arg)
++{
++	sysctl_register_oid_early(static_cast<struct sysctl_oid *>(const_cast<void *>(arg)));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_PROC(_kern, OID_AUTO, iokittest,
+     CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_iokittest, "I", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
+ #endif // __clang_analyzer__
+ 
+ #if DEVELOPMENT || DEBUG

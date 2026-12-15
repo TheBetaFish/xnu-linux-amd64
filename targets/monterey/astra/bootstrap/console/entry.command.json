@@ -1,0 +1,1 @@
+["clang-19", "-target", "x86_64-apple-macos12.5", "-c", "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/fixture/init.S", "-o", "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/fixture/init.o"]

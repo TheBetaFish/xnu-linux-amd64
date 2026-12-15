@@ -1,0 +1,20 @@
+--- a/iokit/bsddev/DINetBootHook.cpp
++++ b/iokit/bsddev/DINetBootHook.cpp
+@@ -223,7 +223,7 @@
+ 	}
+ 
+ 	if (res) {
+-		IOLog("%s is 0x%08X/%d\n", kDIRootImageResultKey, res, res);
++		IOLog("%s is 0x%08X/%d\n", kDIRootImageResultKey, static_cast<unsigned int>(res), res);
+ 		goto di_root_image_FAILED;
+ 	}
+ 
+@@ -328,7 +328,7 @@
+ 	}
+ 
+ 	if (res) {
+-		IOLog("%s is 0x%08X/%d\n", kDIRootImageResultKey, res, res);
++		IOLog("%s is 0x%08X/%d\n", kDIRootImageResultKey, static_cast<unsigned int>(res), res);
+ 		goto out;
+ 	}
+ 

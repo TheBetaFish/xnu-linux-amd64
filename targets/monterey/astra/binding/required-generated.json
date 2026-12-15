@@ -1,0 +1,6 @@
+{
+  "linux-overlay/drivers/fki/x86_64/exec/bsp_identity.h": "8fd24cbe64ce563d2dd7ff5418417762a834d54a8d34b926dfcb46ed262980e2",
+  "linux-overlay/drivers/fki/x86_64/exec/xnu_vector_input.h": "66688e435e499916e0d8d596a840202436812ac66ccb820e7295529c85326c95",
+  "loader/xnu-ko/xnu_owned_input.h": "d23d226408e65721368c614ef2b0a82b50ec30839f613544eb76583d2a7c8740",
+  "loader/xnu-ko/xnu_vector_input.h": "66688e435e499916e0d8d596a840202436812ac66ccb820e7295529c85326c95"
+}

@@ -1,0 +1,157 @@
+--- a/osfmk/i386/mtrr.c
++++ b/osfmk/i386/mtrr.c
+@@ -107,6 +107,31 @@
+  */
+ static uint64_t mtrr_phys_mask = PHYS_BITS_TO_MASK(36);
+ 
++/* Pure helpers used by the standalone MTRR implementation. */
++boolean_t xnul_mtrr_width_mask(uint32_t, uint64_t *);
++boolean_t xnul_mtrr_range_within(uint64_t, uint64_t, uint64_t);
++boolean_t
++xnul_mtrr_width_mask(uint32_t bits, uint64_t *out)
++{
++ if (out == NULL || bits < 32 || bits > 52) {
++  return FALSE;
++ }
++ *out = PHYS_BITS_TO_MASK(bits);
++ return TRUE;
++}
++boolean_t
++xnul_mtrr_range_within(uint64_t mask, uint64_t address, uint64_t length)
++{
++ if (mask < PHYS_BITS_TO_MASK(32) || mask > PHYS_BITS_TO_MASK(52) ||
++     (mask & (mask + 1)) != 0 || length < 0x1000 ||
++     (length & (length - 1)) != 0 || (address & (length - 1)) != 0 ||
++     address > mask || length - 1 > mask - address) {
++  return FALSE;
++ }
++ return TRUE;
++}
++
++
+ #define IA32_MTRR_PHYMASK_VALID         0x0000000000000800ULL
+ #define IA32_MTRR_PHYSBASE_MASK         (mtrr_phys_mask & ~0x0000000000000FFFULL)
+ #define IA32_MTRR_PHYSBASE_TYPE         0x00000000000000FFULL
+@@ -265,6 +290,11 @@
+  * support.  The MTRR state on the BP is saved, any additional processors
+  * will have the same settings applied to ensure MTRR consistency.
+  */
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++#include "mtrr_input.h"
++uint32_t xnul_amd_mtrr_input_verified;
++#endif
++
+ void
+ mtrr_init(void)
+ {
+@@ -273,11 +303,27 @@
+ 		return;
+ 	}
+ 
+-	/* check for presence of MTRR feature on the processor */
++	#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ uint32_t width=0;
++ struct xnul_mem_snapshot observed={0};
++ boolean_t private_mtrr=xnul_amd_boot_mtrr_input(&width,&observed);
++ if(private_mtrr){
++  if(!xnul_mtrr_width_mask(width,&mtrr_phys_mask))
++   panic("AMD private MTRR width rejected");
++ } else
++#endif
++ {
++ /* check for presence of MTRR feature on the processor */
+ 	if ((cpuid_features() & CPUID_FEATURE_MTRR) == 0) {
+ 		return;  /* no MTRR feature */
+ 	}
+-	/* use a lock to serialize MTRR changes */
++	/* CPUID reports the real implemented physical width. */
++	if (!xnul_mtrr_width_mask(cpuid_info()->cpuid_address_bits_physical,
++	    &mtrr_phys_mask)) {
++		panic("Unsupported physical address width for MTRR");
++	}
++	}
++ /* use a lock to serialize MTRR changes */
+ 	bzero((void *)&mtrr_state, sizeof(mtrr_state));
+ 	simple_lock_init(&mtrr_lock, 0);
+ 
+@@ -307,7 +353,24 @@
+ 		mtrr_get_fix_ranges(mtrr_state.fix_range);
+ 	}
+ 
+-	mtrr_initialized = TRUE;
++	#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ if(private_mtrr){
++  if(mtrr_state.MTRRcap!=observed.cap||mtrr_state.MTRRdefType!=observed.def||
++     mtrr_state.var_count!=observed.count)
++   panic("AMD MTRR initialization snapshot mismatch");
++  for(unsigned i=0;i<observed.count;i++)
++   if(mtrr_state.var_range[i].base!=observed.variable[i][0]||
++      mtrr_state.var_range[i].mask!=observed.variable[i][1]||
++      mtrr_state.var_range[i].refcnt!=!!(observed.variable[i][1]&IA32_MTRR_PHYMASK_VALID))
++    panic("AMD variable MTRR snapshot mismatch");
++  if(observed.fixed_supported)
++   for(unsigned i=0;i<11;i++)
++    if(mtrr_state.fix_range[i].types!=observed.fixed[i])
++     panic("AMD fixed MTRR snapshot mismatch");
++  xnul_amd_mtrr_input_verified=1;
++ }
++#endif
++ mtrr_initialized = TRUE;
+ 
+ #if MTRR_DEBUG
+ 	mtrr_msr_dump();        /* dump firmware settings */
+@@ -507,6 +570,10 @@
+ 		return KERN_NOT_SUPPORTED;
+ 	}
+ 
++	if (!xnul_mtrr_range_within(mtrr_phys_mask, address, length)) {
++		return KERN_INVALID_ARGUMENT;
++	}
++
+ 	/* check memory type (GPF exception for undefined types) */
+ 	if ((type != MTRR_TYPE_UNCACHEABLE) &&
+ 	    (type != MTRR_TYPE_WRITECOMBINE) &&
+@@ -603,6 +670,10 @@
+ 
+ 	if (mtrr_initialized == FALSE) {
+ 		return KERN_NOT_SUPPORTED;
++	}
++
++	if (!xnul_mtrr_range_within(mtrr_phys_mask, address, length)) {
++		return KERN_INVALID_ARGUMENT;
+ 	}
+ 
+ 	MTRR_LOCK();
+@@ -689,13 +760,21 @@
+ /*
+  * Initialize PAT (Page Attribute Table)
+  */
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++#include "pat_input.h"
++#endif
+ void
+ pat_init(void)
+ {
+ 	boolean_t       istate;
+ 	uint64_t        pat;
+ 
+-	if (!(cpuid_features() & CPUID_FEATURE_PAT)) {
++	#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ struct xnul_pat_plan observed={0};
++ boolean_t private_pat=xnul_amd_boot_pat_plan(&observed);
++ if(!private_pat)
++#endif
++ if (!(cpuid_features() & CPUID_FEATURE_PAT)) {
+ 		return;
+ 	}
+ 
+@@ -709,4 +788,8 @@
+ 		mtrr_update_action(CACHE_CONTROL_PAT);
+ 	}
+ 	ml_set_interrupts_enabled(istate);
+-}
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++ if(private_pat)xnul_amd_boot_pat_verify(&observed);
++#endif
++
++}

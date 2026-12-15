@@ -1,0 +1,27 @@
+--- research/m1.5/full-kernel-build-2026-11-25/obj/EXPORT_HDRS/bsd/sys/queue.h
++++ research/m1.5/full-kernel-build-2026-11-25/statistics-nvram-01/overlay/sys/queue.h
+@@ -631,7 +631,7 @@
+ 	      TAILQ_FIRST((head)) != NULL &&                            \
+ 	      TAILQ_FIRST((head))->field.tqe_prev !=                    \
+ 	      &TAILQ_FIRST((head))))                                    \
+-	             panic("Bad tailq head %p first->prev != head @%u", \
++	             panic("Bad tailq head %p first->prev != head @%d", \
+ 	                 (head), __LINE__);                             \
+ } while (0)
+ 
+@@ -640,13 +640,13 @@
+ 	      TAILQ_NEXT((elm), field) != NULL &&                       \
+ 	      TAILQ_NEXT((elm), field)->field.tqe_prev !=               \
+ 	      &((elm)->field.tqe_next)))                                \
+-	             panic("Bad tailq elm %p next->prev != elm @%u",    \
++	             panic("Bad tailq elm %p next->prev != elm @%d",    \
+ 	                 (elm), __LINE__);                              \
+ } while(0)
+ 
+ #define TAILQ_CHECK_PREV(elm, field) do {                               \
+        if (__improbable(*(elm)->field.tqe_prev != (elm)))               \
+-	      panic("Bad tailq elm %p prev->next != elm @%u",           \
++	      panic("Bad tailq elm %p prev->next != elm @%d",           \
+ 	          (elm), __LINE__);                                     \
+ } while(0)
+ #else

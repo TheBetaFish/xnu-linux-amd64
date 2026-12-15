@@ -1,0 +1,23 @@
+# Recovery after losing the development disks
+
+Read the repository's WORKING_FOLDER/RECOVERY.md and the [Astra entry point](../README.md). On a replacement Linux machine, record the commit, verify the repository with Git and run the offline source inventory. A successful source inventory is the first criterion. An owner build, a tested media pair and an interactive session are separate criteria. This directory records how the components originated. Historical scripts have input contracts with earlier trees. Do not run them sequentially as an installer.
+
+See [the earlier GRUB and console sources](console/README.md), [FKI and loader changes](fki-history/README.md), [the terminal parent](parent/README.md) and [the kernel profiles](../HISTORY.md).
+
+## First source records
+
+The original project IIG recipes in [iig](iig) consume two project helpers. The array family adapter uses array-bounds.h in IOMemoryDescriptor and IODMACommand. The client adapter uses client-bounds.h in IOUserClient. All three original C++ sources and objects match slots 946 through 948 by SHA-256. The compile dependencies and debug line tables identify the headers by name. The original object identity cannot prove the complete header text, including unused branches. The archived fixtures and these adapter scripts do not generate the two headers. The [retained candidates](iig/unqualified) match the current inventory. Keep both inputs held until the historical text is independently established.
+
+## From the first terminal to Astra
+
+1. [The first terminal packer](media/terminal/boot/pack.py) constructs the runtime from individual inputs. It collects BusyBox, insmod, Python, imported standard library files, dynamic dependencies and six application files. It emits newc archives with gen_init_cpio and checks their members. The owner layer adds init, xnu.ko and owner.ids. Keep the Linux kernel, early microcode and GRUB menu separate.
+2. [The Darwin console builder](console/graphics/wm1/build.py) creates a new 8 MiB HFS+ image with mkfs.hfsplus. It populates directories and executables with a pinned HFS host tool and verifies contents, modes and fsck. The first project-authored [probe.txt](console/probe.txt) is the exact 39-byte fixture. The historical builder extracts it from a previous image. The source for the fresh path is here. Six wm1 inputs originally pointed at dev1. Their contents were resolved and checked against the wm1 source inventory. This developer root runs session.c under the name /sbin/launchd. It does not provide Apple launchd or a macOS desktop.
+3. [The reader](reader/build.sh) links rootd.c with eight.c, libcrypto and zlib. The corresponding service sources are also under host/service. [The controller](controller-next/build.sh) compiles md0_session.c and md0_deferred.c into md0.so. [The parity recipe](media/parity/recipes/terminal.py) switches to the wm1 root. [The parity packer](media/parity/boot/pack.py) records the six inputs and verifies them. Retain the split between the session implementation and the reader service.
+4. [The later Fusion packer](media/fusion/boot/pack.py) checks an archived parent runtime. The R112 waits variant compares its predecessor and replaces only the selected controller and firmware members while retaining verified metadata. The Astra media recipe subsequently consumes that verified ISO. To rebuild independently, restore the original source inputs and toolchain first. Reproduce and compare newc members, metadata, ordering, Linux ABI, kernel binding and module identity before attempting to replace a previous parent in the recipe.
+5. The current Recovery selection uses local Monterey 21G83 and md0 with COW. It reached original Apple launchd. Do not substitute the development shell. The first observed failure in the corrected run is XNUMAPS1 ESTALE during dispatch. Graphical Recovery remains the first functional goal.
+
+## Remaining dependencies
+
+The SDK inputs, tool installations, previous binaries, original media, user data and private evidence are excluded. The old signing and verification sources are retained for locally built development executables. The original command templates and tool identities still require reconstruction. Review the source and license of each foundational package. No release should depend on the maintainer's filesystem, a customer image or a historical host alias.
+
+The first independent recovery drill should use a clean clone and no mounts from the old machine. Save digest results for each phase and record the first unresolved input. A private backup of local owner-only material must remain separate from the source repository.

@@ -1,0 +1,862 @@
+--- a/iokit/Kernel/IOPMrootDomain.cpp
++++ b/iokit/Kernel/IOPMrootDomain.cpp
+@@ -51,6 +51,16 @@
+ #include "RootDomainUserClient.h"
+ #include "IOKit/pwr_mgt/IOPowerConnection.h"
+ #include "IOPMPowerStateQueue.h"
++// Store a typed callback in IOEventSource's erased slot; restore before calling.
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
++static inline IOEventSource::Action powerQueueStoreAction(IOPMPowerStateQueueAction fn)
++{
++	return reinterpret_cast<IOEventSource::Action>(fn);
++}
++#pragma clang diagnostic pop
++
+ #include <IOKit/IOCatalogue.h>
+ #include <IOKit/IOReportMacros.h>
+ #include <IOKit/IOLib.h>
+@@ -976,7 +986,7 @@
+ 		absolutetime_to_nanoseconds(mach_absolute_time() - startTime, &nano);
+ 		millis = nano / NSEC_PER_MSEC;
+ 		if (gHaltTimeMaxLog && (millis >= gHaltTimeMaxLog)) {
+-			printf("waitQuiet() for unmount %qd ms\n", millis);
++			printf("waitQuiet() for unmount %llu ms\n", millis);
+ 		}
+ #endif /* defined(XNU_TARGET_OS_OSX) */
+ 		return;
+@@ -989,7 +999,7 @@
+ 		absolutetime_to_nanoseconds(mach_absolute_time() - startTime, &nano);
+ 		millis = nano / NSEC_PER_MSEC;
+ 		if (true || (gHaltTimeMaxLog && (millis >= gHaltTimeMaxLog))) {
+-			printf("IOServicePH::systemHalt took %qd ms\n", millis);
++			printf("IOServicePH::systemHalt took %llu ms\n", millis);
+ 		}
+ 		return;
+ 	}
+@@ -1186,18 +1196,47 @@
+ 	}
+ }
+ 
++__startup_func
++static void typed_sysctl_register_oid_early(const void *arg)
++{
++	sysctl_register_oid_early(static_cast<struct sysctl_oid *>(const_cast<void *>(arg)));
++}
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, sleeptime,
+     CTLTYPE_STRUCT | CTLFLAG_RD | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     &gIOLastUserSleepTime, 0, sysctl_sleepwaketime, "S,timeval", "");
+-
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, waketime,
+     CTLTYPE_STRUCT | CTLFLAG_RD | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     &gIOLastWakeTime, 0, sysctl_sleepwaketime, "S,timeval", "");
+-
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_QUAD(_kern, OID_AUTO, wake_abs_time, CTLFLAG_RD | CTLFLAG_LOCKED, &gIOLastWakeAbsTime, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_QUAD(_kern, OID_AUTO, sleep_abs_time, CTLFLAG_RD | CTLFLAG_LOCKED, &gIOLastSleepAbsTime, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_QUAD(_kern, OID_AUTO, useractive_abs_time, CTLFLAG_RD | CTLFLAG_LOCKED, &gUserActiveAbsTime, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_QUAD(_kern, OID_AUTO, userinactive_abs_time, CTLFLAG_RD | CTLFLAG_LOCKED, &gUserInactiveAbsTime, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ static int
+ sysctl_willshutdown SYSCTL_HANDLER_ARGS
+@@ -1219,9 +1258,13 @@
+ 	return error;
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, willshutdown,
+     CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_willshutdown, "I", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ #if defined(XNU_TARGET_OS_OSX)
+ 
+@@ -1257,13 +1300,21 @@
+ 	return error;
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, progressmeterenable,
+     CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_progressmeterenable, "I", "");
+-
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, progressmeter,
+     CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_progressmeter, "I", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ #endif /* defined(XNU_TARGET_OS_OSX) */
+ 
+@@ -1285,9 +1336,13 @@
+ 	return error;
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, consoleoptions,
+     CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_consoleoptions, "I", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ 
+ static int
+@@ -1296,9 +1351,13 @@
+ 	return sysctl_io_opaque(req, &vc_user_options, sizeof(vc_user_options), NULL);
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, progressoptions,
+     CTLTYPE_STRUCT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED | CTLFLAG_ANYBODY,
+     NULL, 0, sysctl_progressoptions, "S,vc_progress_user_options", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ 
+ static int
+@@ -1316,9 +1375,13 @@
+ 	return sysctl_io_string(req, wr, 0, 0, NULL);
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_PROC(_kern, OID_AUTO, wakereason,
+     CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_wakereason, "A", "wakereason");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ static int
+ sysctl_bootreason SYSCTL_HANDLER_ARGS
+@@ -1330,9 +1393,13 @@
+ 	return sysctl_io_string(req, gBootReasonString, 0, 0, NULL);
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_PROC(_kern, OID_AUTO, bootreason,
+     CTLFLAG_RD | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_bootreason, "A", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ static int
+ sysctl_shutdownreason SYSCTL_HANDLER_ARGS
+@@ -1349,9 +1416,13 @@
+ 	return sysctl_io_string(req, sr, 0, 0, NULL);
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_PROC(_kern, OID_AUTO, shutdownreason,
+     CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_shutdownreason, "A", "shutdownreason");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ static int
+ sysctl_targettype SYSCTL_HANDLER_ARGS
+@@ -1371,15 +1442,39 @@
+ 	return sysctl_io_string(req, tt, 0, 0, NULL);
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ SYSCTL_PROC(_hw, OID_AUTO, targettype,
+     CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_targettype, "A", "targettype");
+-
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_INT(_debug, OID_AUTO, noidle, CTLFLAG_RW, &gNoIdleFlag, 0, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_INT(_debug, OID_AUTO, swd_sleep_timeout, CTLFLAG_RW, &gSwdSleepTimeout, 0, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_INT(_debug, OID_AUTO, swd_wake_timeout, CTLFLAG_RW, &gSwdWakeTimeout, 0, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_INT(_debug, OID_AUTO, swd_timeout, CTLFLAG_RW, &gSwdSleepWakeTimeout, 0, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_INT(_debug, OID_AUTO, swd_panic, CTLFLAG_RW, &gSwdPanic, 0, "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ #if DEVELOPMENT || DEBUG
+ static SYSCTL_INT(_debug, OID_AUTO, swd_panic_phase, CTLFLAG_RW, &swd_panic_phase, 0, "");
+ #if defined(XNU_TARGET_OS_OSX)
+@@ -1403,9 +1498,13 @@
+ 	return sysctl_io_opaque(req, gRootDomain->_aotMetrics, sizeof(IOPMAOTMetrics), NULL);
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, aotmetrics,
+     CTLTYPE_STRUCT | CTLFLAG_RD | CTLFLAG_KERN | CTLFLAG_LOCKED | CTLFLAG_ANYBODY,
+     NULL, 0, sysctl_aotmetrics, "S,IOPMAOTMetrics", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ 
+ static int
+@@ -1449,9 +1548,13 @@
+ 	return error;
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, aotmodebits,
+     CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED,
+     NULL, 0, sysctl_aotmodebits, "I", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ static int
+ sysctl_aotmode
+@@ -1474,9 +1577,13 @@
+ 	return error;
+ }
+ 
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) typed_ ## func
+ static SYSCTL_PROC(_kern, OID_AUTO, aotmode,
+     CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_KERN | CTLFLAG_LOCKED | CTLFLAG_ANYBODY,
+     NULL, 0, sysctl_aotmode, "I", "");
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ //******************************************************************************
+ 
+@@ -1616,8 +1723,7 @@
+ 
+ #if DARK_TO_FULL_EVALUATE_CLAMSHELL_DELAY
+ 	fullWakeThreadCall = thread_call_allocate_with_options(
+-		OSMemberFunctionCast(thread_call_func_t, this,
+-		&IOPMrootDomain::fullWakeDelayedWork),
++		[](void *target, void *) { static_cast<IOPMrootDomain *>(target)->fullWakeDelayedWork(); },
+ 		(thread_call_param_t) this, THREAD_CALL_PRIORITY_KERNEL,
+ 		THREAD_CALL_OPTIONS_ONCE);
+ #endif
+@@ -1717,14 +1823,14 @@
+ 	// Create IOPMPowerStateQueue used to queue external power
+ 	// events, and to handle those events on the PM work loop.
+ 	pmPowerStateQueue = IOPMPowerStateQueue::PMPowerStateQueue(
+-		this, OSMemberFunctionCast(IOEventSource::Action, this,
+-		&IOPMrootDomain::dispatchPowerEvent));
++		this, powerQueueStoreAction([](OSObject *owner, uint32_t event, void *arg0, uint64_t arg1) {
++			static_cast<IOPMrootDomain *>(owner)->dispatchPowerEvent(event, arg0, arg1);
++		}));
+ 	gIOPMWorkLoop->addEventSource(pmPowerStateQueue);
+ 
+ 	_aotMode = 0;
+ 	_aotTimerES = IOTimerEventSource::timerEventSource(this,
+-	    OSMemberFunctionCast(IOTimerEventSource::Action,
+-	    this, &IOPMrootDomain::aotEvaluate));
++	    [](OSObject *target, IOTimerEventSource *sender) { static_cast<IOPMrootDomain *>(target)->aotEvaluate(sender); });
+ 	gIOPMWorkLoop->addEventSource(_aotTimerES.get());
+ 
+ 	// create our power parent
+@@ -2522,7 +2628,7 @@
+ 
+ 	ASSERT_GATED();
+ 	if (gNoIdleFlag) {
+-		DLOG("idle timer not set (noidle=%d)\n", gNoIdleFlag);
++		DLOG("idle timer not set (noidle=%u)\n", gNoIdleFlag);
+ 		return;
+ 	}
+ 	if (inMilliSeconds) {
+@@ -2587,8 +2693,7 @@
+ {
+ 	if (!gIOPMWorkLoop->inGate()) {
+ 		gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, this,
+-			&IOPMrootDomain::handleSleepTimerExpiration),
++			[](OSObject *target, void *, void *, void *, void *) -> IOReturn { static_cast<IOPMrootDomain *>(target)->handleSleepTimerExpiration(); return kIOReturnSuccess; },
+ 			this);
+ 		return;
+ 	}
+@@ -2903,7 +3008,7 @@
+ 		// Code will resume execution here upon wake.
+ 
+ 		clock_get_uptime(&gIOLastWakeAbsTime);
+-		IOLog("gIOLastWakeAbsTime: %lld\n", gIOLastWakeAbsTime);
++		IOLog("gIOLastWakeAbsTime: %llu\n", gIOLastWakeAbsTime);
+ 		_highestCapability = 0;
+ 
+ #if HIBERNATION
+@@ -3327,8 +3432,7 @@
+ 
+ 	if (!gIOPMWorkLoop->inGate()) {
+ 		gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, this,
+-			&IOPMrootDomain::IOPMrootDomain::copySleepPreventersList),
++			[](OSObject *target, void *a, void *b, void *, void *) -> IOReturn { static_cast<IOPMrootDomain *>(target)->copySleepPreventersList(static_cast<OSArray **>(a), static_cast<OSArray **>(b)); return kIOReturnSuccess; },
+ 			this, (void *)idleSleepList, (void *)systemSleepList);
+ 		return;
+ 	}
+@@ -3379,8 +3483,7 @@
+ 
+ 	if (!gIOPMWorkLoop->inGate()) {
+ 		gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, this,
+-			&IOPMrootDomain::IOPMrootDomain::copySleepPreventersListWithID),
++			[](OSObject *target, void *a, void *b, void *, void *) -> IOReturn { static_cast<IOPMrootDomain *>(target)->copySleepPreventersListWithID(static_cast<OSArray **>(a), static_cast<OSArray **>(b)); return kIOReturnSuccess; },
+ 			this, (void *)idleSleepList, (void *)systemSleepList);
+ 		return;
+ 	}
+@@ -3453,7 +3556,7 @@
+ 
+ 	if (!ignoreTellChangeDown) {
+ 		userActivityAtSleep = userActivityCount;
+-		DLOG("tellChangeDown::userActivityAtSleep %d\n", userActivityAtSleep);
++		DLOG("tellChangeDown::userActivityAtSleep %u\n", userActivityAtSleep);
+ 
+ 		if (SLEEP_STATE == stateNum) {
+ 			hibernateAborted = false;
+@@ -3544,7 +3647,7 @@
+ 			if (((now + _aotWakePreWindow) >= _aotWakeTimeContinuous)
+ 			    && (now < (_aotWakeTimeContinuous + _aotWakePostWindow))) {
+ 				*cancel = true;
+-				IOLog("AOT wake window cancel: %qd, %qd\n", now, _aotWakeTimeContinuous);
++				IOLog("AOT wake window cancel: %llu, %llu\n", now, _aotWakeTimeContinuous);
+ 			}
+ 		}
+ 	}
+@@ -4062,7 +4165,7 @@
+ 	bool ret = activitySinceSleep();
+ 
+ 	if (ret && !hibernateAborted && checkSystemCanSustainFullWake()) {
+-		DLOG("activitySinceSleep ABORT [%d, %d]\n", userActivityCount, userActivityAtSleep);
++		DLOG("activitySinceSleep ABORT [%u, %u]\n", userActivityCount, userActivityAtSleep);
+ 		hibernateAborted = true;
+ 	}
+ 	return ret;
+@@ -4193,7 +4296,7 @@
+ 				clock_get_uptime(&now);
+ 				SUB_ABSOLUTETIME(&now, &gIOLastWakeAbsTime);
+ 				absolutetime_to_nanoseconds(now, &nsec);
+-				DLOG("dark wake promotion disabled at %u ms\n",
++				DLOG("dark wake promotion disabled at %d ms\n",
+ 				    ((int)((nsec) / NSEC_PER_MSEC)));
+ 			}
+ 			darkWakePowerClamped = true;
+@@ -4296,8 +4399,7 @@
+ 	// User client calls this in non-gated context
+ 	if (gIOPMWorkLoop->inGate() == false) {
+ 		gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, this,
+-			&IOPMrootDomain::setClamShellSleepDisable),
++			[](OSObject *target, void *a, void *b, void *, void *) -> IOReturn { static_cast<IOPMrootDomain *>(target)->setClamShellSleepDisable(a != nullptr, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(b))); return kIOReturnSuccess; },
+ 			(OSObject *) this,
+ 			(void *) disable, (void *)(uintptr_t) bitmask);
+ 		return;
+@@ -5476,7 +5578,7 @@
+ 				// next sleep.
+ 				hibernateRetry = true;
+ 			}
+-			DLOG("wake in %u secs for hibernateDisabled %d, hibernateAborted %d, standbyNixed %d\n",
++			DLOG("wake in %u secs for hibernateDisabled %d, hibernateAborted %u, standbyNixed %d\n",
+ 			    params.ecWakeTimer, hibernateDisabled, hibernateAborted, standbyNixed);
+ 		} else {
+ 			hibernateRetry = false;
+@@ -5562,8 +5664,7 @@
+ 
+ 	if (gIOPMWorkLoop->inGate() == false) {
+ 		IOReturn ret = gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, this,
+-			&IOPMrootDomain::getSystemSleepType),
++			[](OSObject *target, void *a, void *b, void *, void *) -> IOReturn { return static_cast<IOPMrootDomain *>(target)->getSystemSleepType(static_cast<uint32_t *>(a), static_cast<uint32_t *>(b)); },
+ 			(OSObject *) this,
+ 			(void *) sleepType, (void *) standbyTimer);
+ 		return ret;
+@@ -5783,7 +5884,7 @@
+ 	LOG("%s total %u ms\n", gHaltRestartCtx.LogString, deltaTime);
+ 
+ 	if (gHaltLog && gHaltTimeMaxLog && (deltaTime >= gHaltTimeMaxLog)) {
+-		printf("%s total %d ms:%s\n", gHaltRestartCtx.LogString, deltaTime, gHaltLog);
++		printf("%s total %u ms:%s\n", gHaltRestartCtx.LogString, deltaTime, gHaltLog);
+ 	}
+ 
+ 	checkShutdownTimeout();
+@@ -5808,10 +5909,10 @@
+ 		if ((gHaltRestartCtx.phase == kNotifyPriorityClients) && gHaltRestartCtx.handler) {
+ 			halt_log_enter("Blocked on priority client", (void *)gHaltRestartCtx.handler, mach_absolute_time() - gHaltStartTime);
+ 		}
+-		panic("%s timed out in phase '%s'. Total %d ms:%s",
++		panic("%s timed out in phase '%s'. Total %u ms:%s",
+ 		    gHaltRestartCtx.LogString, shutdownPhase2String(gHaltRestartCtx.phase), timeoutInMs, gHaltLog);
+ 	} else {
+-		panic("%s timed out in phase \'%s\'. Total %d ms",
++		panic("%s timed out in phase \'%s\'. Total %u ms",
+ 		    gHaltRestartCtx.LogString, shutdownPhase2String(gHaltRestartCtx.phase), timeoutInMs);
+ 	}
+ }
+@@ -5860,19 +5961,13 @@
+ 
+ 	if (service == this) {
+ 		actions->actionPowerChangeStart =
+-		    OSMemberFunctionCast(
+-			IOPMActionPowerChangeStart, this,
+-			&IOPMrootDomain::handleOurPowerChangeStart);
++		    [](void *target, IOService *service, IOPMActions *actions, const IOPMRequest *request, IOPMPowerStateIndex state, IOPMPowerChangeFlags *flags) { static_cast<IOPMrootDomain *>(target)->handleOurPowerChangeStart(service, actions, request, state, flags); };
+ 
+ 		actions->actionPowerChangeDone =
+-		    OSMemberFunctionCast(
+-			IOPMActionPowerChangeDone, this,
+-			&IOPMrootDomain::handleOurPowerChangeDone);
++		    [](void *target, IOService *service, IOPMActions *actions, const IOPMRequest *request, IOPMPowerStateIndex state, IOPMPowerChangeFlags flags) { static_cast<IOPMrootDomain *>(target)->handleOurPowerChangeDone(service, actions, request, state, flags); };
+ 
+ 		actions->actionPowerChangeOverride =
+-		    OSMemberFunctionCast(
+-			IOPMActionPowerChangeOverride, this,
+-			&IOPMrootDomain::overrideOurPowerChange);
++		    [](void *target, IOService *service, IOPMActions *actions, const IOPMRequest *request, IOPMPowerStateIndex *state, IOPMPowerChangeFlags *flags) { static_cast<IOPMrootDomain *>(target)->overrideOurPowerChange(service, actions, request, state, flags); };
+ 		return;
+ 	}
+ 
+@@ -5944,20 +6039,14 @@
+ 		DLOG("%s tag flags %x\n", service->getName(), flags);
+ 		actions->flags |= flags;
+ 		actions->actionPowerChangeOverride =
+-		    OSMemberFunctionCast(
+-			IOPMActionPowerChangeOverride, this,
+-			&IOPMrootDomain::overridePowerChangeForService);
++		    [](void *target, IOService *service, IOPMActions *actions, const IOPMRequest *request, IOPMPowerStateIndex *state, IOPMPowerChangeFlags *flags) { static_cast<IOPMrootDomain *>(target)->overridePowerChangeForService(service, actions, request, state, flags); };
+ 
+ 		if (flags & kPMActionsFlagIsDisplayWrangler) {
+ 			actions->actionActivityTickle =
+-			    OSMemberFunctionCast(
+-				IOPMActionActivityTickle, this,
+-				&IOPMrootDomain::handleActivityTickleForDisplayWrangler);
++			    [](void *target, IOService *service, IOPMActions *actions) { static_cast<IOPMrootDomain *>(target)->handleActivityTickleForDisplayWrangler(service, actions); };
+ 
+ 			actions->actionUpdatePowerClient =
+-			    OSMemberFunctionCast(
+-				IOPMActionUpdatePowerClient, this,
+-				&IOPMrootDomain::handleUpdatePowerClientForDisplayWrangler);
++			    [](void *target, IOService *service, IOPMActions *actions, const OSSymbol *client, IOPMPowerStateIndex oldState, IOPMPowerStateIndex newState) { static_cast<IOPMrootDomain *>(target)->handleUpdatePowerClientForDisplayWrangler(service, actions, client, oldState, newState); };
+ 		}
+ 		return;
+ 	}
+@@ -5987,14 +6076,10 @@
+ 				actions->flags |= (bit & kPMActionsPCIBitNumberMask);
+ 
+ 				actions->actionPowerChangeStart =
+-				    OSMemberFunctionCast(
+-					IOPMActionPowerChangeStart, this,
+-					&IOPMrootDomain::handlePowerChangeStartForPCIDevice);
++				    [](void *target, IOService *service, IOPMActions *actions, const IOPMRequest *request, IOPMPowerStateIndex state, IOPMPowerChangeFlags *flags) { static_cast<IOPMrootDomain *>(target)->handlePowerChangeStartForPCIDevice(service, actions, request, state, flags); };
+ 
+ 				actions->actionPowerChangeDone =
+-				    OSMemberFunctionCast(
+-					IOPMActionPowerChangeDone, this,
+-					&IOPMrootDomain::handlePowerChangeDoneForPCIDevice);
++				    [](void *target, IOService *service, IOPMActions *actions, const IOPMRequest *request, IOPMPowerStateIndex state, IOPMPowerChangeFlags flags) { static_cast<IOPMrootDomain *>(target)->handlePowerChangeDoneForPCIDevice(service, actions, request, state, flags); };
+ 			}
+ 		}
+ 	}
+@@ -6591,7 +6676,7 @@
+ 
+ 		if (enableClamp) {
+ 			actions->state |= kPMActionsStatePowerClamped;
+-			DLOG("power clamp enabled %s %qx, pendingCap 0x%x, ps %d, cflags 0x%x\n",
++			DLOG("power clamp enabled %s %qx, pendingCap 0x%x, ps %u, cflags 0x%x\n",
+ 			    service->getName(), service->getRegistryEntryID(),
+ 			    _pendingCapability, powerState, changeFlags);
+ 		}
+@@ -6613,7 +6698,7 @@
+ 
+ 		if (disableClamp) {
+ 			actions->state &= ~kPMActionsStatePowerClamped;
+-			DLOG("power clamp removed %s %qx, pendingCap 0x%x, ps %d, cflags 0x%x\n",
++			DLOG("power clamp removed %s %qx, pendingCap 0x%x, ps %u, cflags 0x%x\n",
+ 			    service->getName(), service->getRegistryEntryID(),
+ 			    _pendingCapability, powerState, changeFlags);
+ 		}
+@@ -6671,7 +6756,7 @@
+ 				clock_get_uptime(&now);
+ 				SUB_ABSOLUTETIME(&now, &gIOLastWakeAbsTime);
+ 				absolutetime_to_nanoseconds(now, &nsec);
+-				DLOG("dark wake power clamped after %u ms\n",
++				DLOG("dark wake power clamped after %d ms\n",
+ 				    ((int)((nsec) / NSEC_PER_MSEC)));
+ 			}
+ 			darkWakePowerClamped = true;
+@@ -6697,7 +6782,7 @@
+ 	    || (lastSleepReason == kIOPMSleepReasonSoftware));
+ 	if (aborting) {
+ 		userActivityCount++;
+-		DLOG("display wrangler tickled1 %d lastSleepReason %d\n",
++		DLOG("display wrangler tickled1 %u lastSleepReason %u\n",
+ 		    userActivityCount, lastSleepReason);
+ 	}
+ 
+@@ -7168,7 +7253,7 @@
+ 	}
+ 
+ 	displayPowerState = params->stateNumber;
+-	DLOG("wrangler %s ps %d\n",
++	DLOG("wrangler %s ps %u\n",
+ 	    getIOMessageString(messageType), (uint32_t) displayPowerState);
+ 
+ 	switch (messageType) {
+@@ -7605,7 +7690,7 @@
+ 	clock_gettimeofday_and_absolute_time(&nowsecs, &nowmicrosecs, &nowAbs);
+ 	wakeAbs = continuoustime_to_absolutetime(wakeContinuousTime);
+ 	if (wakeAbs < nowAbs) {
+-		printf(LOG_PREFIX "wakeAbs %qd < nowAbs %qd\n", wakeAbs, nowAbs);
++		printf(LOG_PREFIX "wakeAbs %llu < nowAbs %llu\n", wakeAbs, nowAbs);
+ 		wakeAbs = nowAbs;
+ 	}
+ 	wakeAbs -= nowAbs;
+@@ -7667,7 +7752,7 @@
+ 	}
+ 	if (exitNow) {
+ 		_aotPendingFlags |= kIOPMWakeEventAOTExit;
+-		IOLog(LOG_PREFIX "AOT exit for %s, sc %d po %d, cp %d, rj %d, ex %d, nt %d, rt %d\n",
++		IOLog(LOG_PREFIX "AOT exit for %s, sc %u po %u, cp %u, rj %u, ex %u, nt %u, rt %u\n",
+ 		    reason,
+ 		    _aotMetrics->sleepCount,
+ 		    _aotMetrics->possibleCount,
+@@ -8065,7 +8150,7 @@
+ 
+ 	if (gIOPMWorkLoop->inGate() == false) {
+ 		gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, this, &IOPMrootDomain::setThermalState),
++			[](OSObject *target, void *a, void *, void *, void *) -> IOReturn { static_cast<IOPMrootDomain *>(target)->setThermalState(static_cast<OSObject *>(a)); return kIOReturnSuccess; },
+ 			(OSObject *)this,
+ 			(void *)value);
+ 
+@@ -8249,7 +8334,7 @@
+ 		if (aborting) {
+ 			userActivityCount++;
+ 		}
+-		DLOG("clamshell tickled %d lastSleepReason %d\n", userActivityCount, lastSleepReason);
++		DLOG("clamshell tickled %u lastSleepReason %u\n", userActivityCount, lastSleepReason);
+ 	}
+ 
+ 	/*
+@@ -8519,7 +8604,7 @@
+ 		DLOG("aggressiveness changed: system %u->%u, display %u\n",
+ 		    sleepSlider, minutesToIdleSleep, minutesToDisplayDim);
+ 
+-		DLOG("idle time -> %d ms (ena %d)\n",
++		DLOG("idle time -> %u ms (ena %d)\n",
+ 		    idleMilliSeconds, (minutesToIdleSleep != 0));
+ 
+ 		// How long to wait before sleeping the system once
+@@ -8874,7 +8959,7 @@
+ 		clock_get_uptime(&now);
+ 		SUB_ABSOLUTETIME(&now, &gIOLastWakeAbsTime);
+ 		absolutetime_to_nanoseconds(now, &nsec);
+-		MSG("full wake %s (reason %u) %u ms\n",
++		MSG("full wake %s (reason %u) %d ms\n",
+ 		    promotion ? "promotion" : "request",
+ 		    fullWakeReason, ((int)((nsec) / NSEC_PER_MSEC)));
+ 	}
+@@ -8934,14 +9019,13 @@
+ #if DARK_TO_FULL_EVALUATE_CLAMSHELL_DELAY
+ 	if (!gIOPMWorkLoop->inGate()) {
+ 		gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(IOWorkLoop::Action, this,
+-			&IOPMrootDomain::fullWakeDelayedWork), this);
++			[](OSObject *target, void *, void *, void *, void *) -> IOReturn { static_cast<IOPMrootDomain *>(target)->fullWakeDelayedWork(); return kIOReturnSuccess; }, this);
+ 		return;
+ 	}
+ 
+ 	DLOG("fullWakeDelayedWork cap cur %x pend %x high %x, clamshell disable %x/%x\n",
+ 	    _currentCapability, _pendingCapability, _highestCapability,
+-	    clamshellDisabled, clamshellSleepDisableMask);
++	    static_cast<unsigned int>(clamshellDisabled), clamshellSleepDisableMask);
+ 
+ 	if (clamshellExists &&
+ 	    CAP_CURRENT(kIOPMSystemCapabilityGraphics) &&
+@@ -9052,7 +9136,7 @@
+ 
+ 		if (stopping) {
+ 			delta = gPMStats.hibWrite.stop - gPMStats.hibWrite.start;
+-			IOLog("PMStats: Hibernate write took %qd ms\n", delta / NSEC_PER_MSEC);
++			IOLog("PMStats: Hibernate write took %llu ms\n", delta / NSEC_PER_MSEC);
+ 		}
+ 		break;
+ 	case kIOPMStatsHibernateImageRead:
+@@ -9064,7 +9148,7 @@
+ 
+ 		if (stopping) {
+ 			delta = gPMStats.hibRead.stop - gPMStats.hibRead.start;
+-			IOLog("PMStats: Hibernate read took %qd ms\n", delta / NSEC_PER_MSEC);
++			IOLog("PMStats: Hibernate read took %llu ms\n", delta / NSEC_PER_MSEC);
+ 
+ 			publishPMStats = OSData::withValue(gPMStats);
+ 			setProperty(kIOPMSleepStatisticsKey, publishPMStats.get());
+@@ -9447,7 +9531,7 @@
+ 	kdebugTrace(kPMLogDrvResponseDelay, notifier->uuid0,
+ 	    (uintptr_t) notifier->uuid1, (uintptr_t) 0, (uintptr_t) delay_ms);
+ 
+-	DLOG("%s[%u] ack from %s took %d ms\n",
++	DLOG("%s[%u] ack from %s took %u ms\n",
+ 	    getIOMessageString(notifier->msgType), notifier->msgIndex, getNotificationClientName(notifier), delay_ms);
+ 	if (delay_ms > notifier->maxAckDelayMS) {
+ 		notifier->maxAckDelayMS = delay_ms;
+@@ -9470,11 +9554,11 @@
+ 
+ 	if (ack_time_us == 0) {
+ 		// Client work is done and ack will not be forthcoming
+-		DLOG("%s[%u] response from %s took %d ms\n",
++		DLOG("%s[%u] response from %s took %u ms\n",
+ 		    getIOMessageString(notifier->msgType), notifier->msgIndex, getNotificationClientName(notifier), delay_ms);
+ 	} else {
+ 		// Client needs more time and it must ack within ack_time_us
+-		DLOG("%s[%u] response from %s took %d ms (ack in %d us)\n",
++		DLOG("%s[%u] response from %s took %u ms (ack in %u us)\n",
+ 		    getIOMessageString(notifier->msgType), notifier->msgIndex, getNotificationClientName(notifier), delay_ms, ack_time_us);
+ 	}
+ }
+@@ -9601,7 +9685,7 @@
+ 		} else if ((channelList->channels[cnt].channel_id == kAssertDelayChID) ||
+ 		    (channelList->channels[cnt].channel_id == kSleepDelaysChID)) {
+ 			gIOPMWorkLoop->runAction(
+-				OSMemberFunctionCast(IOWorkLoop::Action, this, &IOPMrootDomain::configureReportGated),
++				[](OSObject *target, void *a, void *b, void *c, void *) -> IOReturn { static_cast<IOPMrootDomain *>(target)->configureReportGated(reinterpret_cast<uintptr_t>(a), reinterpret_cast<uintptr_t>(b), c); return kIOReturnSuccess; },
+ 				(OSObject *)this, (void *)channelList->channels[cnt].channel_id,
+ 				(void *)configAction, (void *)result);
+ 		}
+@@ -9666,7 +9750,7 @@
+ 
+ 		if ((ch_id == kAssertDelayChID) || (ch_id == kSleepDelaysChID)) {
+ 			gIOPMWorkLoop->runAction(
+-				OSMemberFunctionCast(IOWorkLoop::Action, this, &IOPMrootDomain::updateReportGated),
++				[](OSObject *target, void *a, void *b, void *c, void *) -> IOReturn { return static_cast<IOPMrootDomain *>(target)->updateReportGated(reinterpret_cast<uintptr_t>(a), b, static_cast<IOBufferMemoryDescriptor *>(c)); },
+ 				(OSObject *)this, (void *)ch_id,
+ 				(void *)result, (void *)dest);
+ 			continue;
+@@ -9995,7 +10079,7 @@
+ 	}
+ 
+ 	// No more work to do, terminate thread
+-	DLOG("All done for worker: %p (visits = %u)\n", OBFUSCATE(me), me->visits);
++	DLOG("All done for worker: %p (visits = %d)\n", OBFUSCATE(me), me->visits);
+ 	thread_wakeup( &gPMHaltDepth );
+ 	me->release();
+ }
+@@ -10055,7 +10139,12 @@
+ 			    service->getName(), service->getRegistryEntryID(),
+ 			    (uint32_t) deltaTime );
+ 			halt_log_enter("PowerOff/Restart handler completed",
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+ 			    OSMemberFunctionCast(const void *, service.get(), &IOService::systemWillShutdown),
++#pragma clang diagnostic pop
++
+ 			    elapsedTime);
+ 		}
+ 
+@@ -10084,7 +10173,12 @@
+ 			me->timeout = true;
+ 
+ 			halt_log_enter("PowerOff/Restart still waiting on handler",
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+ 			    OSMemberFunctionCast(const void *, me->service, &IOService::systemWillShutdown),
++#pragma clang diagnostic pop
++
+ 			    endTime);
+ 			MSG("%s still waiting on %s\n",
+ 			    (gPMHaltMessageType == kIOMessageSystemWillPowerOff) ?  "PowerOff" : "Restart",
+@@ -10153,7 +10247,12 @@
+ 
+ 	DLOG("%s msgType = 0x%x\n", __FUNCTION__, messageType);
+ 
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+ 	baseFunc = OSMemberFunctionCast(void *, root, &IOService::systemWillShutdown);
++#pragma clang diagnostic pop
++
+ 
+ 	// Iterate the entire PM tree starting from root
+ 
+@@ -10206,7 +10305,12 @@
+ 			}
+ 
+ 			if (baseFunc ==
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wcast-function-type-strict"
++#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+ 			    OSMemberFunctionCast(void *, node, &IOService::systemWillShutdown)) {
++#pragma clang diagnostic pop
++
+ 				continue;
+ 			}
+ 
+@@ -10258,7 +10362,7 @@
+ 		if (inner != PLACEHOLDER) {
+ 			count = inner->getCount();
+ 		}
+-		DLOG("Nodes at depth %u = %u\n", i, count);
++		DLOG("Nodes at depth %d = %u\n", i, count);
+ 	}
+ 
+ 	// strip placeholders (not all depths are populated)
+@@ -10709,7 +10813,7 @@
+ 	WAKEEVENT_LOCK();
+ 	addWakeReason = _acceptSystemWakeEvents;
+ 	if (_aotMode) {
+-		IOLog("claimSystemWakeEvent(%s, %s, 0x%x) 0x%x %d\n", reason, deviceName->getCStringNoCopy(), (int)flags, _aotPendingFlags, _aotReadyToFullWake);
++		IOLog("claimSystemWakeEvent(%s, %s, 0x%x) 0x%x %d\n", reason, deviceName->getCStringNoCopy(), static_cast<unsigned int>((int)flags), _aotPendingFlags, _aotReadyToFullWake);
+ 	}
+ 	aotFlags        = (kIOPMWakeEventAOTFlags & flags);
+ 	aotFlags        = (aotFlags & ~_aotPendingFlags);
+@@ -10733,7 +10837,7 @@
+ 		needAOTEvaluate   = _aotReadyToFullWake;
+ 	}
+ 	DMSG("claimSystemWakeEvent(%s, 0x%x, %s, 0x%llx) aot %d phase 0x%x add %d\n",
+-	    reason, (int)flags, deviceName->getCStringNoCopy(), device->getRegistryEntryID(),
++	    reason, static_cast<unsigned int>((int)flags), deviceName->getCStringNoCopy(), device->getRegistryEntryID(),
+ 	    _aotNow, pmTracer->getTracePhase(), addWakeReason);
+ 
+ 	if (!gWakeReasonSysctlRegistered) {
+@@ -11348,10 +11452,7 @@
+ {
+ 	if (gIOPMWorkLoop) {
+ 		gIOPMWorkLoop->runAction(
+-			OSMemberFunctionCast(
+-				IOWorkLoop::Action,
+-				this,
+-				&PMAssertionsTracker::handleSetUserAssertionLevels),
++			[](OSObject *target, void *a, void *, void *, void *) -> IOReturn { return static_cast<PMAssertionsTracker *>(target)->handleSetUserAssertionLevels(a); },
+ 			this,
+ 			(void *) &new_user_levels, NULL, NULL, NULL);
+ 	}
+@@ -11873,7 +11974,7 @@
+ 			PERemoveNVRAMProperty(nvram_var_name_buffer);
+ 			concat_len += len;
+ 		}
+-		LOG("Concatenated length for the SWD blob %d\n", concat_len);
++		LOG("Concatenated length for the SWD blob %u\n", concat_len);
+ 
+ 		if (concat_len) {
+ 			error = sleepWakeDebugSaveFile(kSleepWakeStacksFilename, outbuf, concat_len);
+@@ -11925,9 +12026,9 @@
+ 
+ 	*thread = NULL;
+ 	if ((tracePhase < kIOPMTracePointSystemSleep) || (tracePhase == kIOPMTracePointDarkWakeEntry)) {
+-		snprintf(failureStr, strLen, "Sleep transition timed out after %d seconds", timeout);
++		snprintf(failureStr, strLen, "Sleep transition timed out after %u seconds", timeout);
+ 	} else {
+-		snprintf(failureStr, strLen, "Wake transition timed out after %d seconds", timeout);
++		snprintf(failureStr, strLen, "Wake transition timed out after %u seconds", timeout);
+ 	}
+ 	tracePhase2String(tracePhase, &phaseString, &phaseDescription);
+ 
+@@ -11999,7 +12100,7 @@
+ swd_zs_alloc(void *__unused ref, u_int items, u_int size)
+ {
+ 	void *result;
+-	LOG("Alloc in zipping %d items of size %d\n", items, size);
++	LOG("Alloc in zipping %u items of size %u\n", items, size);
+ 
+ 	result = (void *)(swd_zs_zmem + swd_zs_zoffset);
+ 	swd_zs_zoffset += ~31L & (31 + (items * size)); // 32b align for vector crc
+@@ -12142,7 +12243,7 @@
+ 			swd_zip_var.error = zr;
+ 		} else {
+ 			if (zs->total_in == numBytes) {
+-				LOG("Total output size %d\n", swd_zip_var.outlen);
++				LOG("Total output size %u\n", swd_zip_var.outlen);
+ 				break;
+ 			}
+ 		}
+@@ -12224,7 +12325,7 @@
+ 		clock_get_uptime(&now);
+ 		SUB_ABSOLUTETIME(&now, &gIOLastWakeAbsTime);
+ 		absolutetime_to_nanoseconds(now, &nsec);
+-		snprintf(failureStr, sizeof(failureStr), "Power button pressed during wake transition after %u ms.\n", ((int)((nsec) / NSEC_PER_MSEC)));
++		snprintf(failureStr, sizeof(failureStr), "Power button pressed during wake transition after %d ms.\n", ((int)((nsec) / NSEC_PER_MSEC)));
+ 	}
+ 
+ 	if (swd_buffer == NULL) {
+@@ -12252,12 +12353,12 @@
+ 	while (success == 0 && cnt < max_cnt) {
+ 		bytesRemaining = bufSize - hdr->spindump_offset;
+ 		cnt++;
+-		DLOG("Taking snapshot. bytesRemaining: %d\n", bytesRemaining);
++		DLOG("Taking snapshot. bytesRemaining: %u\n", bytesRemaining);
+ 
+ 		size = bytesRemaining;
+ 		kr = stack_snapshot_from_kernel(pid, dstAddr, size, flags, 0, 0, &bytesWritten);
+-		DLOG("stack_snapshot_from_kernel returned 0x%x. pid: %d bufsize:0x%x flags:0x%llx bytesWritten: %d\n",
+-		    kr, pid, size, flags, bytesWritten);
++		DLOG("stack_snapshot_from_kernel returned 0x%x. pid: %d bufsize:0x%x flags:0x%llx bytesWritten: %u\n",
++		    static_cast<unsigned int>(kr), pid, size, flags, bytesWritten);
+ 		if (kr == KERN_INSUFFICIENT_BUFFER_SIZE) {
+ 			if (pid == -1) {
+ 				pid = 0;
+@@ -12268,7 +12369,7 @@
+ 		}
+ 		if (kr == KERN_SUCCESS) {
+ 			if (bytesWritten == 0) {
+-				MSG("Failed to get stackshot(0x%x) bufsize:0x%x flags:0x%llx\n", kr, size, flags);
++				MSG("Failed to get stackshot(0x%x) bufsize:0x%x flags:0x%llx\n", static_cast<unsigned int>(kr), size, flags);
+ 				continue;
+ 			}
+ 			bytesRemaining -= bytesWritten;
+@@ -12539,7 +12640,7 @@
+ 		error = vn_rdwr(UIO_WRITE, vp, buf, len, 0,
+ 		    UIO_SYSSPACE, IO_NODELOCKED | IO_UNIT, cred, (int *) NULL, vfs_context_proc(ctx));
+ 		if (error != 0) {
+-			LOG("Failed to save sleep wake log. err 0x%x\n", error);
++			LOG("Failed to save sleep wake log. err 0x%x\n", static_cast<unsigned int>(error));
+ 			swd_flags |= SWD_FILEOP_ERROR;
+ 		} else {
+ 			DLOG("Saved %d bytes to file %s\n", len, name);

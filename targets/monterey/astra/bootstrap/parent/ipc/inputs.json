@@ -1,0 +1,1358 @@
+{
+  "units": [
+    {
+      "object": "ipc.o",
+      "command": "compile.command.json",
+      "primary": "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/fixture/ipc.c",
+      "dependencies": [
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/fixture/ipc.c",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-userspace-tsd-dp069/typed-adapter/XNULINUXPrivateAvailability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/Availability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/AvailabilityVersions.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/AvailabilityInternal.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/XNULINUXMontereyAvailability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/std_types.h",
+        "@CLANG19@/stdint.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdint.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/cdefs.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_symbol_aliasing.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_posix_availability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-source/include/sys/_pthread/_pthread_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_intptr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uintptr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_intmax_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uintmax_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/boolean.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/boolean.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/boolean.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/kern_return.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/kern_return.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/kern_return.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/port.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/vm_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/vm_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_mach_port_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uuid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/message.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/appleapiopts.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/TargetConditionals.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_statistics.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/time_value.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_notify.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_special_ports.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/memory_object_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_prot.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_sync.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/exception_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/exception.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/exception.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_status.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/thread_status.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/thread_status.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/_structs.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/_structs.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/thread_state.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/thread_state.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/fp_reg.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/eflags.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach_debug/ipc_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_voucher_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/processor_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/processor_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/processor_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/policy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_inspect.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_policy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_special_ports.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_policy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_special_ports.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/clock_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_attributes.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_inherit.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_purgable.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_behavior.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_region.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/vm_param.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/vm_param.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_page_size.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/kmod.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/dyld_kernel.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsobj_id_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_interface.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-ndr-consumer-dp058/include/mach/clock_priv.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/string.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_size_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_null.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_rsize_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_errno_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ssize_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/strings.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-ndr-consumer-dp058/include/mach/ndr.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/_OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/i386/_OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/i386/OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_os_inline.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/notify.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/mig_errors.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/mig.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-userspace-tsd-dp069/export-group/include/mach/mig_strncpy_zerofill_support.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/host_priv.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/mach_debug_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/vm_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/zone_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/page_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/hash_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/lockgroup_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/host_security.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/lock_set.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/processor.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/processor_set.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/semaphore.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/sync_policy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/task.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/thread_act.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/vm_map.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_port.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_init.h",
+        "@CLANG19@/stdarg.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdarg.h",
+        "@CLANG19@/__stdarg_header_macro.h",
+        "@CLANG19@/__stdarg___gnuc_va_list.h",
+        "@CLANG19@/__stdarg_va_list.h",
+        "@CLANG19@/__stdarg_va_arg.h",
+        "@CLANG19@/__stdarg___va_copy.h",
+        "@CLANG19@/__stdarg_va_copy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_traps.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_host.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/thread_switch.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/rpc.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/machine/rpc.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_error.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/error.h"
+      ]
+    },
+    {
+      "object": "mach-msg.o",
+      "command": "mach-msg.command.json",
+      "primary": "@ROOT@/research/m1/xnu/libsyscall/mach/mach_msg.c",
+      "dependencies": [
+        "@ROOT@/research/m1/xnu/libsyscall/mach/mach_msg.c",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-userspace-tsd-dp069/typed-adapter/XNULINUXPrivateAvailability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/Availability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/AvailabilityVersions.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/AvailabilityInternal.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/XNULINUXMontereyAvailability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdlib.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/cdefs.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_symbol_aliasing.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_posix_availability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-source/include/sys/_pthread/_pthread_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/wait.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_pid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_id_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/signal.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/appleapiopts.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/signal.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/signal.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/_mcontext.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/_mcontext.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/_structs.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/_structs.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_intptr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uintptr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-source/include/sys/_pthread/_pthread_attr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_sigaltstack.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ucontext.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_sigset_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_size_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/resource.h",
+        "@CLANG19@/stdint.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdint.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_intmax_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uintmax_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_timeval.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/_OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/i386/_OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/alloca.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ct_rune_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_rune_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_wchar_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_null.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/malloc/_malloc.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_dev_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_mode_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/std_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/boolean.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/boolean.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/boolean.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/kern_return.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/kern_return.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/kern_return.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/port.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/vm_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/vm_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_mach_port_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uuid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/message.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/TargetConditionals.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_statistics.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/time_value.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_notify.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_special_ports.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/memory_object_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_prot.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_sync.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/exception_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/exception.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/exception.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_status.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/thread_status.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/thread_status.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/thread_state.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/thread_state.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/fp_reg.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/eflags.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach_debug/ipc_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_voucher_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/processor_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/processor_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/processor_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/policy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_inspect.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_policy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_special_ports.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_policy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_special_ports.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/clock_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_attributes.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_inherit.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_purgable.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_behavior.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_region.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/vm_param.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/vm_param.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_page_size.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/kmod.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/dyld_kernel.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsobj_id_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_interface.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-ndr-consumer-dp058/include/mach/clock_priv.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/string.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_rsize_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_errno_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ssize_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/strings.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-ndr-consumer-dp058/include/mach/ndr.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/i386/OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_os_inline.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/notify.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/mig_errors.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/mig.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-userspace-tsd-dp069/export-group/include/mach/mig_strncpy_zerofill_support.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/host_priv.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/mach_debug_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/vm_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/zone_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/page_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/hash_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/lockgroup_info.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/host_security.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/lock_set.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/processor.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/processor_set.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/semaphore.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/sync_policy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/task.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/thread_act.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/vm_map.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_port.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_init.h",
+        "@CLANG19@/stdarg.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdarg.h",
+        "@CLANG19@/__stdarg_header_macro.h",
+        "@CLANG19@/__stdarg___gnuc_va_list.h",
+        "@CLANG19@/__stdarg_va_list.h",
+        "@CLANG19@/__stdarg_va_arg.h",
+        "@CLANG19@/__stdarg___va_copy.h",
+        "@CLANG19@/__stdarg_va_copy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_traps.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_host.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/thread_switch.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/rpc.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/machine/rpc.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_error.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/error.h"
+      ]
+    },
+    {
+      "object": "mach_traps.o",
+      "command": "mach_traps.command.json",
+      "primary": "@ROOT@/research/m1/xnu/libsyscall/mach/mach_traps.s",
+      "dependencies": [
+        "@ROOT@/research/m1/xnu/libsyscall/mach/mach_traps.s",
+        "@ROOT@/research/m1/xnu/osfmk/mach/syscall_sw.h",
+        "@ROOT@/research/m1/xnu/osfmk/mach/machine/syscall_sw.h",
+        "@ROOT@/research/m1/xnu/osfmk/mach/i386/syscall_sw.h",
+        "@ROOT@/research/m1/xnu/EXTERNAL_HEADERS/architecture/i386/asm_help.h",
+        "@ROOT@/research/m1/xnu/EXTERNAL_HEADERS/architecture/i386/reg_help.h"
+      ]
+    },
+    {
+      "object": "mach_absolute_time.o",
+      "command": "mach_absolute_time.command.json",
+      "primary": "@ROOT@/research/m1/xnu/libsyscall/wrappers/mach_absolute_time.s",
+      "dependencies": [
+        "@ROOT@/research/m1/xnu/libsyscall/wrappers/mach_absolute_time.s",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/appleapiopts.h",
+        "@ROOT@/research/m1/xnu/osfmk/machine/cpu_capabilities.h",
+        "@ROOT@/research/m1/xnu/osfmk/i386/cpu_capabilities.h"
+      ]
+    },
+    {
+      "object": "cpu-get.o",
+      "command": "cpu-get.command.json",
+      "primary": "@ROOT@/research/m1/xnu/libsyscall/wrappers/__get_cpu_capabilities.s",
+      "dependencies": [
+        "@ROOT@/research/m1/xnu/libsyscall/wrappers/__get_cpu_capabilities.s",
+        "@ROOT@/research/m1/xnu/osfmk/machine/cpu_capabilities.h",
+        "@ROOT@/research/m1/xnu/osfmk/i386/cpu_capabilities.h"
+      ]
+    },
+    {
+      "object": "memmove-static.o",
+      "command": "memmove-static.command.json",
+      "primary": "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/source/src/string/generic/memmove.c",
+      "dependencies": [
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/source/src/string/generic/memmove.c",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-userspace-tsd-dp069/typed-adapter/XNULINUXPrivateAvailability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/Availability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/AvailabilityVersions.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/AvailabilityInternal.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/XNULINUXMontereyAvailability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/source/private/platform/string.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/cdefs.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_symbol_aliasing.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_posix_availability.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-source/include/sys/_pthread/_pthread_types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/TargetConditionals.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_size_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_null.h",
+        "@CLANG19@/stdint.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdint.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_intptr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int8_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int16_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int32_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uintptr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_intmax_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uintmax_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/types.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/appleapiopts.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_endian.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/_OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/i386/_OSByteOrder.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_char.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_short.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_caddr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_dev_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_blkcnt_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_blksize_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_gid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_in_addr_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_in_port_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ino_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ino64_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_key_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_mode_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_nlink_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_id_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_pid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_off_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uid_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_clock_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ssize_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_time_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_useconds_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_suseconds_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_rsize_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_errno_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_def.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_setsize.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_set.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_clr.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_zero.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_isset.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_copy.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-source/include/sys/_pthread/_pthread_key_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsblkcnt_t.h",
+        "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsfilcnt_t.h"
+      ]
+    }
+  ],
+  "headers_and_sources": {
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-runtime/adapter-build/lifecycle/mach-runtime/ipc/fixture/ipc.c": {
+      "sha256": "b7eec4592ac07d56e85c7fd86a1385054be2e42e2fd5e7ecbcf644e8d44dd8e2",
+      "file": "bootstrap/parent/ipc/ipc.c"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-userspace-tsd-dp069/typed-adapter/XNULINUXPrivateAvailability.h": {
+      "sha256": "b0a4ada61c2a0c80ef675fcb7c3f2827ed033b5bcd8e5559a35e9c0f1791c27b",
+      "file": "bootstrap/parent/ipc/adapters/XNULINUXPrivateAvailability.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/Availability.h": {
+      "sha256": "aec33013db73b14680f8e8275b24f005f3cc84a8687f68a4bbf4ed1c35e88ba9",
+      "file": "bootstrap/parent/ipc/declarations/Availability.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/AvailabilityVersions.h": {
+      "sha256": "db738a1ae1683abc8a1306517ddd582fd395223ca33c5c1a41f613cc70714f7c",
+      "file": "bootstrap/parent/ipc/declarations/AvailabilityVersions.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/AvailabilityInternal.h": {
+      "sha256": "c90dd46ea20d1cd4b023bf2d3ccff51191ae9d7d72602520d9f6b8fae74ebb7b",
+      "file": "bootstrap/parent/ipc/declarations/AvailabilityInternal.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/XNULINUXMontereyAvailability.h": {
+      "sha256": "bb151d2b25e3bf83a2612c49a1b943492527fed899bd20c3166c9c53c2313b97",
+      "file": "bootstrap/parent/ipc/declarations/XNULINUXMontereyAvailability.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach.h": {
+      "sha256": "94ecb23e86198125f3a44447bc67049758bffe53d782aa573cf8ab6dffc55a87",
+      "file": "upstream/xnu/libsyscall/mach/mach/mach.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/std_types.h": {
+      "sha256": "839d581eb7f1b8ac5d74ed9506fd11f49e287e0c2fb39ffc62f9139dffcdf3fb",
+      "file": "upstream/xnu/osfmk/mach/std_types.h"
+    },
+    "@CLANG19@/stdint.h": {
+      "sha256": "655616d8fcb2c92b38c039019685c658c2346b3dd0021aed4ea057b43f621247",
+      "file": "bootstrap/parent/ipc/public/llvm-project/clang/lib/Headers/stdint.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdint.h": {
+      "sha256": "9d070aad02d9f2ba1f2248d093b4194b62cf8d363778c737d1110f4736e5ed3c",
+      "file": "bootstrap/parent/ipc/public/Libc/include/stdint.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int8_t.h": {
+      "sha256": "607f6beede0251eb801e763493df26fd45d46eb951e4ff9cac17f1ac951b8cc0",
+      "file": "upstream/xnu/bsd/sys/_types/_int8_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int16_t.h": {
+      "sha256": "e40d40ad59c6dc98577b2c7cfdba1121ebfee17b29e093cbd10b7936df496d8e",
+      "file": "upstream/xnu/bsd/sys/_types/_int16_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int32_t.h": {
+      "sha256": "77127195e57f1690402377ddd72e3dcda684ddf591346f08ef4772dddcbbc281",
+      "file": "upstream/xnu/bsd/sys/_types/_int32_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_int64_t.h": {
+      "sha256": "a2427b34e5e83996bd28d83cec920cf3b82a366af90e767234557bd11fa33a18",
+      "file": "upstream/xnu/bsd/sys/_types/_int64_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint8_t.h": {
+      "sha256": "0a5c0353c8410f5e502db7971d987ac83a9ec3148905f10984c78152f541de68",
+      "file": "bootstrap/parent/ipc/declarations/_types/_uint8_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint16_t.h": {
+      "sha256": "adf29323b0ecb87cbc43ac3ff25c096de7a214ceb90007c2828616151c66ad37",
+      "file": "bootstrap/parent/ipc/declarations/_types/_uint16_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint32_t.h": {
+      "sha256": "951131475ec815813c8ff40d5e875029cd968334fd3a42d5a65fbe7851d1718c",
+      "file": "bootstrap/parent/ipc/declarations/_types/_uint32_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uint64_t.h": {
+      "sha256": "a5692cddb9c42d1b55ebcd6fa445b212c4b0c46db4583aaf3293ed6386d3d0d6",
+      "file": "bootstrap/parent/ipc/declarations/_types/_uint64_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types.h": {
+      "sha256": "05c2492e48ffb3929b077b1d191b25495361c87773a761951f9b61b4602b2f3d",
+      "file": "upstream/xnu/bsd/sys/_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/cdefs.h": {
+      "sha256": "097527c9458ef1fd4d0681d9186e25c8ee11b0fd6549dd9e5c51bebc347ccc8e",
+      "file": "upstream/xnu/bsd/sys/cdefs.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_symbol_aliasing.h": {
+      "sha256": "6a67afefd59a5be3a076beea02a8d3e15358b0ee4d63d61be081a81a6565fea3",
+      "file": "bootstrap/parent/ipc/declarations/sys/_symbol_aliasing.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_posix_availability.h": {
+      "sha256": "452bff9ae32655a49b65802e29b21c67a546be1446553f908ef9850a694746bd",
+      "file": "bootstrap/parent/ipc/declarations/sys/_posix_availability.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/_types.h": {
+      "sha256": "f27264f8fdec9f164b4fc2b556f666ed7c5c0e5b88fd9f23db0b731ffa6cf864",
+      "file": "upstream/xnu/bsd/machine/_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/_types.h": {
+      "sha256": "c789dc19fe2fa181a66bae5a2bebb2a094bd78ca9f5d04ece2d89be5747edc7d",
+      "file": "upstream/xnu/bsd/i386/_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-source/include/sys/_pthread/_pthread_types.h": {
+      "sha256": "741433612525badf767d48b1924d4c7ba564ccc5c1bab5cb7045c238850fa86b",
+      "file": "include/741433612525/_pthread_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_intptr_t.h": {
+      "sha256": "7b45af46d5dc1c1790e726c0eb7c56be27e1245ee027521520a1fdc9ce300448",
+      "file": "upstream/xnu/bsd/sys/_types/_intptr_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/types.h": {
+      "sha256": "76e7c59451d996fe674a6fc7e518366609a95875c9b9aec9fd590a3ac138dddd",
+      "file": "upstream/xnu/bsd/machine/types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/types.h": {
+      "sha256": "0e044799e0942372540686938544f1a1b3c3d35e1e83e4a28cd52fd4fad8b071",
+      "file": "upstream/xnu/bsd/i386/types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int8_t.h": {
+      "sha256": "7505dbbdf3ecca2b8e585871ad81c0e67a3cb63c97c47abe73fe262e071a3ebb",
+      "file": "upstream/xnu/bsd/sys/_types/_u_int8_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int16_t.h": {
+      "sha256": "9dabbd8280c28416a5ba115355678d2540588df1a7251bd9b4a13e30c309a71b",
+      "file": "upstream/xnu/bsd/sys/_types/_u_int16_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int32_t.h": {
+      "sha256": "196cba7a865c086bba457758d3b2605a4c1299c54a758366b7d420a585895f1d",
+      "file": "upstream/xnu/bsd/sys/_types/_u_int32_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int64_t.h": {
+      "sha256": "d096eee54a5acc2c3cd5cf71256d69198ada8f8d82cdb0a717bc8ed65650ad93",
+      "file": "upstream/xnu/bsd/sys/_types/_u_int64_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uintptr_t.h": {
+      "sha256": "e435f739013a22883da08b7d8b8819d6fd421756d025b369fecdee90ff40eb39",
+      "file": "upstream/xnu/bsd/sys/_types/_uintptr_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_intmax_t.h": {
+      "sha256": "215f90a4efdca4991735be55a1ff701964dde07d8b4a8382ec8ed41ecbf5f115",
+      "file": "bootstrap/parent/ipc/declarations/_types/_intmax_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types/_uintmax_t.h": {
+      "sha256": "0b154b16a3945edff78f00321d90a662d522e197c08e7de3b68f0ea44ae0d042",
+      "file": "bootstrap/parent/ipc/declarations/_types/_uintmax_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/boolean.h": {
+      "sha256": "c050da6ed29d186ac403c0ba187031aca3ac32da2b4e618e0d0c8ba1b7665523",
+      "file": "upstream/xnu/osfmk/mach/boolean.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/boolean.h": {
+      "sha256": "a22e0c8c541b9117a86d85ab4a977eda49917a9867b24576f5972b6fa6554f23",
+      "file": "upstream/xnu/osfmk/mach/machine/boolean.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/boolean.h": {
+      "sha256": "ee266280e9982d6efa1decf132c079769e17f66b9ea1908b838c78a8bbbebebb",
+      "file": "upstream/xnu/osfmk/mach/i386/boolean.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/kern_return.h": {
+      "sha256": "4577d58f74dfbb8ef07ce460f82cb7a45999ad2a0479486df8d22658d4847f50",
+      "file": "upstream/xnu/osfmk/mach/kern_return.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/kern_return.h": {
+      "sha256": "160d3b4460244b7f469a34f3030071bd717d2918cb748527c1207ca78310d51d",
+      "file": "upstream/xnu/osfmk/mach/machine/kern_return.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/kern_return.h": {
+      "sha256": "3c806753bb3af781d46d45fef3321928691e2e1b4ec86c4d89d163c3f399ad17",
+      "file": "upstream/xnu/osfmk/mach/i386/kern_return.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/port.h": {
+      "sha256": "04f3aac22d1fb03f489d7a3fd4a2753db874f409d993158a2f2fadb60f165bf7",
+      "file": "upstream/xnu/osfmk/mach/port.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/vm_types.h": {
+      "sha256": "1c2a4ff4b5843ded602775a447494f353a295015ca8d913a0a13439f4ee28654",
+      "file": "upstream/xnu/osfmk/mach/machine/vm_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/vm_types.h": {
+      "sha256": "ddbe43c3bfa2a4ea319f87429f1d6fabb83317516b155ab2bceb68f557cfa85a",
+      "file": "upstream/xnu/osfmk/mach/i386/vm_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_mach_port_t.h": {
+      "sha256": "8f178c4c396766f74c2cf8240af9ca420aef38b67bd0d6b7b1ec84c2c48dfc91",
+      "file": "upstream/xnu/bsd/sys/_types/_mach_port_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_types.h": {
+      "sha256": "7fbeaf25e38506d563eb385159ec1b0dd1847b72b7dd16e698f5742f0ecf5aff",
+      "file": "upstream/xnu/osfmk/mach/vm_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uuid_t.h": {
+      "sha256": "ba8364ff4aed847f5ca3259e27fc2d1920432d02e8e79c7ac57ec043f1dc2842",
+      "file": "upstream/xnu/bsd/sys/_types/_uuid_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_types.h": {
+      "sha256": "ee50c7e94fb16a7c57152a0b32e488dd572d4df7c4ca2bfa1118018d3caebff2",
+      "file": "upstream/xnu/osfmk/mach/mach_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_info.h": {
+      "sha256": "45903a1cb2b253134ae0482299955aeeab76d4bc3ad066c3e0a50e2c2f1eaf42",
+      "file": "upstream/xnu/osfmk/mach/host_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/message.h": {
+      "sha256": "5bf2cb4a26867e171d91affca0cde68bbcaf33b491fb1ab3a6b722ece8c0059f",
+      "file": "upstream/xnu/osfmk/mach/message.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/appleapiopts.h": {
+      "sha256": "efd9793f56c08917cf1ddf5108b78240ede88a5bbc8977d6fdaf1684b6b01c1c",
+      "file": "upstream/xnu/bsd/sys/appleapiopts.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/TargetConditionals.h": {
+      "sha256": "3abd9956b0d6feb841874f1fa8925b0d18e44fee4e16e830a155b4a6d8d77130",
+      "file": "bootstrap/parent/ipc/declarations/TargetConditionals.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_statistics.h": {
+      "sha256": "8dfa6ae73424ae5d68c83682f60c088150984ed01963785a1e61acea54aaf640",
+      "file": "upstream/xnu/osfmk/mach/vm_statistics.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine.h": {
+      "sha256": "2c46b5dcef91a5948f7e398dd1dec48d59f28a1172c53356763627013a751dfa",
+      "file": "upstream/xnu/osfmk/mach/machine.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/time_value.h": {
+      "sha256": "b11b0606d2f5f44bd0fa1728928ff6dd301b42d67d5ab2c035a84be85f1f7b21",
+      "file": "upstream/xnu/osfmk/mach/time_value.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_notify.h": {
+      "sha256": "31b3050a653a792d3f40294224d5edd5d0257611b48c34e123ee3296b7bf181a",
+      "file": "upstream/xnu/osfmk/mach/host_notify.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/host_special_ports.h": {
+      "sha256": "c7736fa1cce18b6e1816f43310d886f88ad90ba3ba64c67a8be2b1342b079ef7",
+      "file": "upstream/xnu/osfmk/mach/host_special_ports.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/memory_object_types.h": {
+      "sha256": "27a12dae555b88165c64a7d2df04ecafb8c779d1ddcdec704c77c035861d4ed1",
+      "file": "upstream/xnu/osfmk/mach/memory_object_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_prot.h": {
+      "sha256": "e81afa2e581e83f376b28dde34928cee71cd12a126333239aa4e5557829e0b81",
+      "file": "upstream/xnu/osfmk/mach/vm_prot.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_sync.h": {
+      "sha256": "666d92238e97817a42ff7c2aeca7ec701eef133bf895661399dcaac266bd63d2",
+      "file": "upstream/xnu/osfmk/mach/vm_sync.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/exception_types.h": {
+      "sha256": "b55fb5d9ee06472c58ea002c6f66095ea8f3306dc96d31c9ee59a264e95859bc",
+      "file": "upstream/xnu/osfmk/mach/exception_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/exception.h": {
+      "sha256": "50a572de0f7b9ddd7925debb3de372a1535baa0a6955c53e5709cbbf3947be94",
+      "file": "upstream/xnu/osfmk/mach/machine/exception.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/exception.h": {
+      "sha256": "9c157794ed9eca912c4ef683b0dbb4b446654628159dca81ab38338b0593e584",
+      "file": "upstream/xnu/osfmk/mach/i386/exception.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_status.h": {
+      "sha256": "ebffe87f2b535072fb6d6da945fbcdd6da7e6eab26bcb5383807d34e0299162b",
+      "file": "upstream/xnu/osfmk/mach/thread_status.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/thread_status.h": {
+      "sha256": "756a3db7289b7cea839f9bd9e9556427ab3c9effa77e552bdc9b2e6e096d2f7c",
+      "file": "upstream/xnu/osfmk/mach/machine/thread_status.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/thread_status.h": {
+      "sha256": "ab392bdbc970dcc1f294fafae65166517d4427d2f2fab48af249ce3c9ebf1358",
+      "file": "upstream/xnu/osfmk/mach/i386/thread_status.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/_structs.h": {
+      "sha256": "410350f04225bf139bd89f1a99418a55734e4ab2101bb93dc301f790a130f59c",
+      "file": "upstream/xnu/osfmk/mach/machine/_structs.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/_structs.h": {
+      "sha256": "6003cc7f64c45d144be10f5ddb270e0133e0e94f852a98be9a78771dd442ab03",
+      "file": "upstream/xnu/osfmk/mach/i386/_structs.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/thread_state.h": {
+      "sha256": "c3f5251c26e2bd1eaad3d57df544254e8ce4ffadde120c5394badcf24f9d6086",
+      "file": "upstream/xnu/osfmk/mach/machine/thread_state.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/thread_state.h": {
+      "sha256": "ec167951a952a94045359aff7d34153d32fb52af0f65f75576656d69898e0564",
+      "file": "upstream/xnu/osfmk/mach/i386/thread_state.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/fp_reg.h": {
+      "sha256": "371f5a74e412acb627b0b9b319c682f43a9d2f57b34415a6e21ab9bedd546292",
+      "file": "upstream/xnu/osfmk/mach/i386/fp_reg.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/eflags.h": {
+      "sha256": "443b68f584255f7f9942bd3f7579375e734e43a71351791fdde2d1e7255b6d73",
+      "file": "upstream/xnu/osfmk/i386/eflags.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach_debug/ipc_info.h": {
+      "sha256": "c0b057f67512ee0e87c3b93a8e2a1ba62a8cdcbba124622388dda53595aa2b09",
+      "file": "upstream/xnu/osfmk/mach_debug/ipc_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_voucher_types.h": {
+      "sha256": "a989eeef31b437ed4d3d2757696bf582208146a3a0db142aee06c2c0628255e9",
+      "file": "upstream/xnu/osfmk/mach/mach_voucher_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/processor_info.h": {
+      "sha256": "0434221df293bdca71ca1c0c6caa7a1874e2379b5d89e99661274689d111b81a",
+      "file": "upstream/xnu/osfmk/mach/processor_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/processor_info.h": {
+      "sha256": "806acb7cca13b111b07ca0aee27c12e72ea264d7e9220ceaeb2c24889129fd1b",
+      "file": "upstream/xnu/osfmk/mach/machine/processor_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/processor_info.h": {
+      "sha256": "4b77588c7403625db62340637fd479d5e2029321247704996c14bd287012bb29",
+      "file": "upstream/xnu/osfmk/mach/i386/processor_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_info.h": {
+      "sha256": "54f5264ac024346649c1b2617f83736ee60c7e3e67b96e9bce69e0a601371dfb",
+      "file": "upstream/xnu/osfmk/mach/task_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/policy.h": {
+      "sha256": "a457c6acb170fab0e17c517959c01098c9625960e1d077d232a89a5b288595b8",
+      "file": "upstream/xnu/osfmk/mach/policy.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_inspect.h": {
+      "sha256": "686e81a4c1c01904b6ce238d98341bc9652dffe7df3e78c2814f12957de04471",
+      "file": "upstream/xnu/osfmk/mach/task_inspect.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_policy.h": {
+      "sha256": "c7eecf0838fdd5cd0f9c004e686cedbe4f242e21f550ddf104215cc693dc7529",
+      "file": "upstream/xnu/osfmk/mach/task_policy.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/task_special_ports.h": {
+      "sha256": "1229346aa214a879cc8661c1e97752a2a8722b1734add4b43089c834731c088a",
+      "file": "upstream/xnu/osfmk/mach/task_special_ports.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_info.h": {
+      "sha256": "0248ce5526e6239e2e6ee824b358a60f74dff68d81a5ff912aea72e15d54440b",
+      "file": "upstream/xnu/osfmk/mach/thread_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_policy.h": {
+      "sha256": "18adc111337072135cf7d17044304940ac92a19d317f978bd04c584854dd4427",
+      "file": "upstream/xnu/osfmk/mach/thread_policy.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/thread_special_ports.h": {
+      "sha256": "e1bede553979e7d79b9035c351d303a68f1d0384de5e8098929f07d04f34beb1",
+      "file": "upstream/xnu/osfmk/mach/thread_special_ports.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/clock_types.h": {
+      "sha256": "eadbcec07f37d0f7c07dc4c2f7c3a4c5c6949bcdd54c440b484e69dee55f25f0",
+      "file": "upstream/xnu/osfmk/mach/clock_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_attributes.h": {
+      "sha256": "b00af7534a5025e955c6dec28e8ab2085f652fc59d000f45cf1f9fbe39579222",
+      "file": "upstream/xnu/osfmk/mach/vm_attributes.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_inherit.h": {
+      "sha256": "e17decc7bed87d828afbf77199b6263d12c1d5219f0f9c5b6600d81d6463d266",
+      "file": "upstream/xnu/osfmk/mach/vm_inherit.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_purgable.h": {
+      "sha256": "d63a19a52f2e9cd3c0b7528111f3ee52609ea52b72f28158c92cddff79826c26",
+      "file": "upstream/xnu/osfmk/mach/vm_purgable.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_behavior.h": {
+      "sha256": "19f9046991bafec8af9f23d4b3e850ff16e40e291bf1e3ac2f7b33e9e8105cc0",
+      "file": "upstream/xnu/osfmk/mach/vm_behavior.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_region.h": {
+      "sha256": "e137d05cf33d62a7303fd5a3f62c6963546fcffbc8fa4aeca65a4d06fa58667d",
+      "file": "upstream/xnu/osfmk/mach/vm_region.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/machine/vm_param.h": {
+      "sha256": "574cf089b3d18d6334da1339692ffff16d15d5064692af27fc0a94042603a2d8",
+      "file": "upstream/xnu/osfmk/mach/machine/vm_param.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/i386/vm_param.h": {
+      "sha256": "3f1e6ff4a48a981a8fac23cf99d4fb21c461d1d77c5a814c89bf4f4b43719457",
+      "file": "upstream/xnu/osfmk/mach/i386/vm_param.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/vm_page_size.h": {
+      "sha256": "b438a06335ed21e1c2e6f543250516628d436c1fefc9d4a44f37177c8c94f4a4",
+      "file": "upstream/xnu/libsyscall/mach/mach/vm_page_size.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/kmod.h": {
+      "sha256": "a8fcc1de6620c9484ff96f699d20d37e2b1504615f2acfc547e8f0d14198a2f7",
+      "file": "upstream/xnu/osfmk/mach/kmod.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/dyld_kernel.h": {
+      "sha256": "1fceeeca56348b1aad6e6c97d5b12c5616094459fad45676b0bd57cb603a9c83",
+      "file": "upstream/xnu/osfmk/mach/dyld_kernel.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsid_t.h": {
+      "sha256": "63908a097cb2628d6d652317974e416a0df39e46b1a9a0ab0a10b83ea8948a2f",
+      "file": "upstream/xnu/bsd/sys/_types/_fsid_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsobj_id_t.h": {
+      "sha256": "f411229eb775e55326d5f3e1e00c822c97fff57e474e5f66574aa1572d67259f",
+      "file": "upstream/xnu/bsd/sys/_types/_fsobj_id_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_interface.h": {
+      "sha256": "3ddea53fdf7d718f403f7821480507d857d0a3f54c58b249c08c87af100df25b",
+      "file": "upstream/xnu/libsyscall/mach/mach/mach_interface.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-ndr-consumer-dp058/include/mach/clock_priv.h": {
+      "sha256": "d2e85b2bf20ce521b45fa0a1412426cb15b01c03ce5e022eace1e72a5aaf0344",
+      "file": "include/d2e85b2bf20c/clock_priv.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/string.h": {
+      "sha256": "3e73dd3dd8ce8b1fd2043a580d7d3ba1807b328df12a47a22595047eeac559bc",
+      "file": "bootstrap/parent/ipc/export/string.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/_types.h": {
+      "sha256": "095b99208cc0d01305288840e0a46f633130e9ebe9beaf2ee212197170293689",
+      "file": "bootstrap/parent/ipc/export/_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_size_t.h": {
+      "sha256": "466586df6a9fa94dbd17fd65ec89aa8252f6784213508cffb8d5da18f5481842",
+      "file": "upstream/xnu/bsd/sys/_types/_size_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_null.h": {
+      "sha256": "cffc3b8490d81cca16d8c5ef697f440bc7146ea017e102665cdb099585db19d8",
+      "file": "upstream/xnu/bsd/sys/_types/_null.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_rsize_t.h": {
+      "sha256": "5756d7c08aed7b65fec529bc57eab103986e2340b77396d9db02c4fd89f4390a",
+      "file": "upstream/xnu/bsd/sys/_types/_rsize_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_errno_t.h": {
+      "sha256": "ca230b22b22becab1bb191bfe5a8dd4595ea0566f5c8cc9b299eca308ee5a271",
+      "file": "upstream/xnu/bsd/sys/_types/_errno_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ssize_t.h": {
+      "sha256": "58eb3bdea24b27e6b5fb45e203e476faf2510b5c0aa81a0b45c17b528aa9c192",
+      "file": "upstream/xnu/bsd/sys/_types/_ssize_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/strings.h": {
+      "sha256": "f774fe5d44f261c846bf597df2c5c55cf758c4666cc07b31d080fbc1d2dd6689",
+      "file": "bootstrap/parent/ipc/public/Libc/include/strings.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-ndr-consumer-dp058/include/mach/ndr.h": {
+      "sha256": "2fe22ecac00808ca9c927748c58f51844fdb3b70f4d0f95cebe1e7fe15ff400c",
+      "file": "upstream/xnu/osfmk/mach/ndr.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/OSByteOrder.h": {
+      "sha256": "d17d3304cb999d80a98165490aa38e0a550a8a3fa914b764e906dd68681bd3c9",
+      "file": "upstream/xnu/libkern/libkern/OSByteOrder.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/_OSByteOrder.h": {
+      "sha256": "17e0812916668d7179e319a0bc52fb4f2d51d737d06bba4a122bcc1d56f4f69c",
+      "file": "upstream/xnu/libkern/libkern/_OSByteOrder.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/i386/_OSByteOrder.h": {
+      "sha256": "ba73efa9978366809f73cfe9a6ded5ce363aba499a5b24d8a43b5c258f3cb9bd",
+      "file": "upstream/xnu/libkern/libkern/i386/_OSByteOrder.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/libkern/i386/OSByteOrder.h": {
+      "sha256": "9b92de53b00b766b6891c679bb74a18268e15b1dad1b299918357e5b6ae1a99d",
+      "file": "upstream/xnu/libkern/libkern/i386/OSByteOrder.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_os_inline.h": {
+      "sha256": "0b4aa055199f1aa01485a7951a191aed5e3c8377be334e9a9e928988d52d1409",
+      "file": "upstream/xnu/bsd/sys/_types/_os_inline.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/notify.h": {
+      "sha256": "27e62c4585f9b23413df9bf0ce50cf777d619e70d99a63f7132fedaed98b3343",
+      "file": "upstream/xnu/osfmk/mach/notify.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/mig_errors.h": {
+      "sha256": "5f9b82c31996cb2929d7bca5acb91ff5ffb1959e74da7e47deef1e25033a89c6",
+      "file": "upstream/xnu/osfmk/mach/mig_errors.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-notify-group-dp059/include/mach/mig.h": {
+      "sha256": "be9fc7155d6592fcdfea058eee1387bde75a12ad1b09ec4a74b97bf4992eedb0",
+      "file": "upstream/xnu/osfmk/mach/mig.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-userspace-tsd-dp069/export-group/include/mach/mig_strncpy_zerofill_support.h": {
+      "sha256": "20937df811221e2b01bed456cd369a326606ff6f020f9346941f4a688a77118e",
+      "file": "upstream/xnu/osfmk/mach/mig_strncpy_zerofill_support.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/host_priv.h": {
+      "sha256": "abe6c3cf44eba15a680200b57caee12a3a8f25a1206e87e81fb2eae806e73636",
+      "file": "include/abe6c3cf44eb/host_priv.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/mach_debug_types.h": {
+      "sha256": "f392aa0d2e716ff88732d099ca54eb3241ad495fbdb51a020fc8487c14b59ca5",
+      "file": "upstream/xnu/osfmk/mach_debug/mach_debug_types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/vm_info.h": {
+      "sha256": "6fff640b0422da5f051f6373c053a4bc56b800e79fd58baaab50ad3b76fb8892",
+      "file": "upstream/xnu/osfmk/mach_debug/vm_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/zone_info.h": {
+      "sha256": "1f919b1ca0f8b4f6ea4f767701d50965c2a6d2b3e8bafca8f5ddb05f60c93cb1",
+      "file": "upstream/xnu/osfmk/mach_debug/zone_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/page_info.h": {
+      "sha256": "9c7143b9e06a8b94cc27d98374275699f930ba286e6cbe7193f65d06930d08e6",
+      "file": "upstream/xnu/osfmk/mach_debug/page_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/hash_info.h": {
+      "sha256": "43856caea0a9d8c799083e6ff5f2f1806e18ea66fad8e657f83fa4df77e94078",
+      "file": "upstream/xnu/osfmk/mach_debug/hash_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach_debug/lockgroup_info.h": {
+      "sha256": "a009f5856efa59f9e6010447e4b9f38777ff2c624af23abb5dd028a35e99df2e",
+      "file": "upstream/xnu/osfmk/mach_debug/lockgroup_info.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/host_security.h": {
+      "sha256": "a036828ffae0b9e48c1d5cd1140260399edd2364e2bd1ed03f638e023d15cb09",
+      "file": "include/a036828ffae0/host_security.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/lock_set.h": {
+      "sha256": "bec06b53fc683cc998402eea082aeb2dffb1348911490fc77f3895ec90eb919b",
+      "file": "include/bec06b53fc68/lock_set.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/processor.h": {
+      "sha256": "b104b34bb68bdc8d312b6ed25d5f7cfb63495c0b1982b5747894b6892193ac93",
+      "file": "include/b104b34bb68b/processor.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/processor_set.h": {
+      "sha256": "375afff5a10b5bdb1ac8524e738f1ba6f11a34f8641660cdcb8c96b403e5064d",
+      "file": "include/375afff5a10b/processor_set.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/semaphore.h": {
+      "sha256": "7fed6106a3e3a677a617b1e2e35f083b97d3067b8c80146aa3e5d83bdc41190d",
+      "file": "upstream/xnu/osfmk/mach/semaphore.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/sync_policy.h": {
+      "sha256": "f6eefc41523b41dee1bac5023b5df3018174512fb265f7ce018ba9b3098bbcd2",
+      "file": "upstream/xnu/osfmk/mach/sync_policy.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/task.h": {
+      "sha256": "3dbd22897fe5a58691601ec198686f2a94f948f319470aa8abced8637e7050dd",
+      "file": "bootstrap/parent/ipc/mig/mach/task.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/thread_act.h": {
+      "sha256": "fc987b78cc5b6af050804846f65db411fee8da7f27b88321617a9e2974eb1648",
+      "file": "bootstrap/parent/ipc/mig/mach/thread_act.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp060/include/mach/vm_map.h": {
+      "sha256": "b85316fd8d1467ab9addd3c60c16ae9ce994fdeed31e0496046828154c197eb5",
+      "file": "bootstrap/parent/ipc/mig/mach/vm_map.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_port.h": {
+      "sha256": "726605d155d17270b9a7c6da8058f7c9bdd468e216e1cd0b63f59b037a3f5201",
+      "file": "bootstrap/parent/ipc/mig/mach/mach_port.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_init.h": {
+      "sha256": "e0c82ae992ec5f0425c641448caa8d50531dbbd0594756af19018c70fa1a63ab",
+      "file": "upstream/xnu/libsyscall/mach/mach/mach_init.h"
+    },
+    "@CLANG19@/stdarg.h": {
+      "sha256": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef",
+      "file": "include/ce6e43d79dc8/stdarg.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdarg.h": {
+      "sha256": "570766173e061aed683fd4e1d1583f8d81b1f9ef5b245d4ec602c578ee31a006",
+      "file": "upstream/xnu/EXTERNAL_HEADERS/stdarg.h"
+    },
+    "@CLANG19@/__stdarg_header_macro.h": {
+      "sha256": "7b3fbcc442af2508f36bb2dc98d9ad2b8a1f5c0f5333394fb2159c8bd5ecd5b8",
+      "file": "include/7b3fbcc442af/__stdarg_header_macro.h"
+    },
+    "@CLANG19@/__stdarg___gnuc_va_list.h": {
+      "sha256": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0",
+      "file": "include/feca975bfdfb/__stdarg___gnuc_va_list.h"
+    },
+    "@CLANG19@/__stdarg_va_list.h": {
+      "sha256": "81c3055f7033e26e7f53705653bc9d69b5202f25c2692e03b3a4f77ff44a7d76",
+      "file": "include/81c3055f7033/__stdarg_va_list.h"
+    },
+    "@CLANG19@/__stdarg_va_arg.h": {
+      "sha256": "db0cca3b7768cf07807553fb88ea74e00cba4503e08a5f5504989fb3cc3e4cf1",
+      "file": "bootstrap/parent/ipc/public/llvm-project/clang/lib/Headers/__stdarg_va_arg.h"
+    },
+    "@CLANG19@/__stdarg___va_copy.h": {
+      "sha256": "f0a8d3c963338173f2d57b2cbc209dde38c90536107b15eb0cf78166d4caee1f",
+      "file": "include/f0a8d3c96333/__stdarg___va_copy.h"
+    },
+    "@CLANG19@/__stdarg_va_copy.h": {
+      "sha256": "bb195f56cb08d4cee6a60bd9f62f34466e8ac4f89f6fed043b044cb2f7ead010",
+      "file": "include/bb195f56cb08/__stdarg_va_copy.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_traps.h": {
+      "sha256": "d2be0e3e7643e8657b7531b396993076d6503ef30a8d74d84302f24d4ac73bc4",
+      "file": "upstream/xnu/osfmk/mach/mach_traps.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/endian.h": {
+      "sha256": "37f9e1c8599a729e605477a5b6a77cea727fa66816e4585d0dd32e3ba377f450",
+      "file": "upstream/xnu/bsd/machine/endian.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/endian.h": {
+      "sha256": "6161a4866329ef94f4c4274f1c5d7b3e2673ecc7b8a396fb46c76d71f05cfa4d",
+      "file": "upstream/xnu/bsd/i386/endian.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_endian.h": {
+      "sha256": "c671de48521b687ae3f7c6279ee8585d54123a04afd7e7862df27377a9348bc2",
+      "file": "upstream/xnu/bsd/sys/_endian.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/mach_host.h": {
+      "sha256": "d958c5b39b85c6384fa6f56c47336f7c7bb1d4c90aa73ee8c41241f2598d4b20",
+      "file": "bootstrap/parent/ipc/mig/mach/mach_host.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/thread_switch.h": {
+      "sha256": "032428c0ae5b7db7781afd9808d888f8ef8e270750cef2c167c12aea9bd568e3",
+      "file": "upstream/xnu/osfmk/mach/thread_switch.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/rpc.h": {
+      "sha256": "7ef0e602958ad292eaf56cfeaa80f4487e049681c5eb3ca3e916ba212b94d1fd",
+      "file": "upstream/xnu/osfmk/mach/rpc.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/machine/rpc.h": {
+      "sha256": "e2151aabdb915592cfbd87754dea24e319c8fb60708826f12701b6930ecfa864",
+      "file": "upstream/xnu/osfmk/mach/i386/rpc.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/mach/mach_error.h": {
+      "sha256": "9a59bf63a1d9597cd3b9bf4ac66cb470b22503b4d3206b0e7c252df2b9df610d",
+      "file": "upstream/xnu/libsyscall/mach/mach/mach_error.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-mig-group-dp061/include/mach/error.h": {
+      "sha256": "dc2640f5c3a348c61c0a31644f9208fc3c05002e3659ed03461239c0f8e92728",
+      "file": "upstream/xnu/osfmk/mach/error.h"
+    },
+    "@ROOT@/research/m1/xnu/libsyscall/mach/mach_msg.c": {
+      "sha256": "9b50e291ef8c57490df393e453a52a390253136f1b0c3eeffd9737e32d4e0095",
+      "file": "upstream/xnu/libsyscall/mach/mach_msg.c"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/stdlib.h": {
+      "sha256": "67b8024e7987ccd4f673b49c446d664c0c71497ff37ec999b51d0026a542748a",
+      "file": "bootstrap/parent/ipc/export/stdlib.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/wait.h": {
+      "sha256": "3a5896c72f9b60736234a05016da01cbc9bd62ddf9f4d00bf9a39f988c57c228",
+      "file": "upstream/xnu/bsd/sys/wait.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_pid_t.h": {
+      "sha256": "052a6dbbec8e30623c2d33dd373992f6c5d0c57c57ed4949d2b48c4ab0976487",
+      "file": "upstream/xnu/bsd/sys/_types/_pid_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_id_t.h": {
+      "sha256": "fb7255c9872e2a805c206796326e21d47146e22c93c09752126d7166bdaba5e5",
+      "file": "upstream/xnu/bsd/sys/_types/_id_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/signal.h": {
+      "sha256": "756fed2cab1ebcff529a90b6216629a4b14ebc58fda84acc314ecad458cd17b8",
+      "file": "upstream/xnu/bsd/sys/signal.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/signal.h": {
+      "sha256": "09b1798034cf3b5217df3e415d6053df9c2e16b858036fc11888e63f4493f53f",
+      "file": "upstream/xnu/bsd/machine/signal.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/signal.h": {
+      "sha256": "e44703be27d4b669d69757b811cd54b908bd129449a52e254d19b3b2ba145a68",
+      "file": "upstream/xnu/bsd/i386/signal.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/machine/_mcontext.h": {
+      "sha256": "9d3425653d2a1623d785dee4601c3c00e05f4797d7e840b00f17d529f8c6c51e",
+      "file": "upstream/xnu/bsd/machine/_mcontext.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/i386/_mcontext.h": {
+      "sha256": "5b045b513673ffe42a8b3ec2c9c0a7e75ed107e48cbcc30e65724695d4ca744c",
+      "file": "upstream/xnu/bsd/i386/_mcontext.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-source/include/sys/_pthread/_pthread_attr_t.h": {
+      "sha256": "987973d4e4f0c84a929fb1288755637453d88bf1410b778f81b2550ea4ad211c",
+      "file": "include/987973d4e4f0/_pthread_attr_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_sigaltstack.h": {
+      "sha256": "2bc87d34186fe6524fe89fa1e2d878462c6688134d03880b8bfa1486db297687",
+      "file": "upstream/xnu/bsd/sys/_types/_sigaltstack.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ucontext.h": {
+      "sha256": "d67fecbd5fba1fc876b41b0a69ff080e3d47c9884f3ea4012f8a334ffda62681",
+      "file": "upstream/xnu/bsd/sys/_types/_ucontext.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_sigset_t.h": {
+      "sha256": "df99c73ecdbde1fcb3a4a22169871e036240452472b8ea70f287456d42593972",
+      "file": "upstream/xnu/bsd/sys/_types/_sigset_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_uid_t.h": {
+      "sha256": "d2140a65a17943a857381757c0b73a920f35ade41dc9809437c168be457c276a",
+      "file": "upstream/xnu/bsd/sys/_types/_uid_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/resource.h": {
+      "sha256": "b85a751b377d0345bf8a8c9b7b9b25422c1fcedff8e1d3cc37c9f701481c07d2",
+      "file": "upstream/xnu/bsd/sys/resource.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_timeval.h": {
+      "sha256": "f723018fec267200e915777897515b5d7ed20901bcb294873f94b1d835f9ae45",
+      "file": "upstream/xnu/bsd/sys/_types/_timeval.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/alloca.h": {
+      "sha256": "90abde5731f7ed5f731818de0ed9cab3e750b8ab7b86afeb46dbae4b9b6ad0a1",
+      "file": "bootstrap/parent/ipc/export/alloca.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ct_rune_t.h": {
+      "sha256": "17b8b91c92c4929111a4e854a38a04c3d07fe0da2a31f3692e1407db6a69de63",
+      "file": "upstream/xnu/bsd/sys/_types/_ct_rune_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_rune_t.h": {
+      "sha256": "36cd7e6c6ce34e125b4c52f005262d38eba8ef8486c7cac7adedcc5d37cc3b49",
+      "file": "upstream/xnu/bsd/sys/_types/_rune_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_wchar_t.h": {
+      "sha256": "f6568627dba9171c53baef6908f69aa626add348d70bd84f8831062584970e93",
+      "file": "upstream/xnu/bsd/sys/_types/_wchar_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/malloc/_malloc.h": {
+      "sha256": "4ab8a51491f5f5b23e76a7b4132fc1ea597112d32962c3038af9afc13384baea",
+      "file": "bootstrap/parent/ipc/public/libmalloc/include/malloc/_malloc.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_dev_t.h": {
+      "sha256": "4ba3d19759544b9f7bf424d2a16a518ff586e31ed968d525440e678cfbb07a5d",
+      "file": "upstream/xnu/bsd/sys/_types/_dev_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_mode_t.h": {
+      "sha256": "7c4261bde41387fc23aefe5dee1e6298ae6b6f5592bca51947fdd9736e0640a6",
+      "file": "upstream/xnu/bsd/sys/_types/_mode_t.h"
+    },
+    "@ROOT@/research/m1/xnu/libsyscall/mach/mach_traps.s": {
+      "sha256": "dd00b2988f6651e0d289621c1b49378954db9e10d43dbe4047b63b7d9a2fff4a",
+      "file": "upstream/xnu/libsyscall/mach/mach_traps.s"
+    },
+    "@ROOT@/research/m1/xnu/osfmk/mach/syscall_sw.h": {
+      "sha256": "8d8a8e37ee16d043d9d9d9de52a28fbfc38c99eb6b360ea0b003e20674cefbb0",
+      "file": "upstream/xnu/osfmk/mach/syscall_sw.h"
+    },
+    "@ROOT@/research/m1/xnu/osfmk/mach/machine/syscall_sw.h": {
+      "sha256": "0442fc6bedc5245fb3b1ba4cbd7082ac59ce3663fb0ebc23b8bd4bc33b73e30b",
+      "file": "upstream/xnu/osfmk/mach/machine/syscall_sw.h"
+    },
+    "@ROOT@/research/m1/xnu/osfmk/mach/i386/syscall_sw.h": {
+      "sha256": "a98f2fdcd3b5582054b8bc1ce0193be9e156b5811ca2c3e722f973a2a0549035",
+      "file": "upstream/xnu/osfmk/mach/i386/syscall_sw.h"
+    },
+    "@ROOT@/research/m1/xnu/EXTERNAL_HEADERS/architecture/i386/asm_help.h": {
+      "sha256": "64f75fe2d87bfb44cf9527f4f498af9cd35f7e3f57d15b00b60a5c9019af2f15",
+      "file": "upstream/xnu/EXTERNAL_HEADERS/architecture/i386/asm_help.h"
+    },
+    "@ROOT@/research/m1/xnu/EXTERNAL_HEADERS/architecture/i386/reg_help.h": {
+      "sha256": "239393a5b01375af92b4dcf2e94b687a7956d1ab4b1b5145455b5b9b0a460f02",
+      "file": "upstream/xnu/EXTERNAL_HEADERS/architecture/i386/reg_help.h"
+    },
+    "@ROOT@/research/m1/xnu/libsyscall/wrappers/mach_absolute_time.s": {
+      "sha256": "aef0f88abf3d8cb9986c9f0a7baabdd4225da370290200ccce4729ec9a385fcc",
+      "file": "upstream/xnu/libsyscall/wrappers/mach_absolute_time.s"
+    },
+    "@ROOT@/research/m1/xnu/osfmk/machine/cpu_capabilities.h": {
+      "sha256": "058bd63fd959c60242ee710f0e1a9d711de5ab4b90470153729e4c4b0c8b9e8a",
+      "file": "upstream/xnu/osfmk/machine/cpu_capabilities.h"
+    },
+    "@ROOT@/research/m1/xnu/osfmk/i386/cpu_capabilities.h": {
+      "sha256": "ae9462e83767d26ef7a66a2a16545baf71d731bade297b4186ab688ed67f0e0b",
+      "file": "upstream/xnu/osfmk/i386/cpu_capabilities.h"
+    },
+    "@ROOT@/research/m1/xnu/libsyscall/wrappers/__get_cpu_capabilities.s": {
+      "sha256": "68cae43a1555ed54bf55df05d63852cc59edcc3875d10e3e9d57e725396c3c1e",
+      "file": "upstream/xnu/libsyscall/wrappers/__get_cpu_capabilities.s"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/source/src/string/generic/memmove.c": {
+      "sha256": "fae5622bf8f81c26886d8a68d6b75d1a74948f96665d2df4b7eeee16c7b181da",
+      "file": "bootstrap/parent/ipc/libplatform/src/string/generic/memmove.c"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/source/private/platform/string.h": {
+      "sha256": "a6f01d381cd89629243d33176a26780a656e17aeb621903221efdd371c240572",
+      "file": "bootstrap/parent/ipc/libplatform/private/platform/string.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/types.h": {
+      "sha256": "912530419f5ac6a3299f63e1d71c0d565d2116da649b70e6b334b1fd1c53363c",
+      "file": "upstream/xnu/bsd/sys/types.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_char.h": {
+      "sha256": "50e11dbb6152079cdefd9eaf854e3182496130b651142e0fc08fcd1456802e81",
+      "file": "upstream/xnu/bsd/sys/_types/_u_char.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_short.h": {
+      "sha256": "f78b1ac66a04e293df9a08ce2466401f50075a773c5f64000864b9d59ec4edc9",
+      "file": "upstream/xnu/bsd/sys/_types/_u_short.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_u_int.h": {
+      "sha256": "85e9858c13fdc4fb614948fbcadec5f5973dbf6874b97464044a3b4e23486978",
+      "file": "upstream/xnu/bsd/sys/_types/_u_int.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_caddr_t.h": {
+      "sha256": "8f3cb6951661925334f0d2b306842b710ba352110234a9f2d688cd79a9848f02",
+      "file": "upstream/xnu/bsd/sys/_types/_caddr_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_blkcnt_t.h": {
+      "sha256": "3526cf25ca7734bf6bc945c9483727b8c1ab3fde5ad8fb23acad7489e231330d",
+      "file": "upstream/xnu/bsd/sys/_types/_blkcnt_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_blksize_t.h": {
+      "sha256": "4331ba446f9b5930e5da1dc065c97e258672ed0cbec5b3f0816c228fd0198955",
+      "file": "upstream/xnu/bsd/sys/_types/_blksize_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_gid_t.h": {
+      "sha256": "e687ad58c03701c132a02ebf20699c8cacfd34c3a67271bd2a415a5a8e4a9ea7",
+      "file": "upstream/xnu/bsd/sys/_types/_gid_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_in_addr_t.h": {
+      "sha256": "8da608117e441ff6e6b108d35334d7cf4b346b838522f97bcc621d925e0ba7fe",
+      "file": "upstream/xnu/bsd/sys/_types/_in_addr_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_in_port_t.h": {
+      "sha256": "cf4b90c7af861346ee46c6b9e5d57cfe20bd62a03b1533ee9a369480ace0bac9",
+      "file": "upstream/xnu/bsd/sys/_types/_in_port_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ino_t.h": {
+      "sha256": "1e067108b372f2c81cfcad28413d6c0d2b9ef21d34fab740c3c8af059deadfea",
+      "file": "upstream/xnu/bsd/sys/_types/_ino_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_ino64_t.h": {
+      "sha256": "f143d5c0bfea65489ef89a866e96c9065d7ac28d62c0cec36f79d4dd7269fd13",
+      "file": "upstream/xnu/bsd/sys/_types/_ino64_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_key_t.h": {
+      "sha256": "42e8a3f076c5892d7b8ca5594b15a989eb206df5834070bd2b89b1febb3e9913",
+      "file": "upstream/xnu/bsd/sys/_types/_key_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_nlink_t.h": {
+      "sha256": "7cc46bfc5d0f4238c735ff28bb1a8dcefc26d1f0e52b7098a5c89e68bf87288a",
+      "file": "upstream/xnu/bsd/sys/_types/_nlink_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_off_t.h": {
+      "sha256": "7b07626d71084f1b3220e045089f54fd30f4d736be9cd0449042c5fe411fc569",
+      "file": "upstream/xnu/bsd/sys/_types/_off_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_clock_t.h": {
+      "sha256": "e7be094e48f450875288ef68a59409e530dbe2d9449c78ff3d9ea9d654e0e857",
+      "file": "upstream/xnu/bsd/sys/_types/_clock_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_time_t.h": {
+      "sha256": "c0a28cdc5c9c8cf99abea53556895bd8001a6cb13ae6ca9f366955500678b35a",
+      "file": "upstream/xnu/bsd/sys/_types/_time_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_useconds_t.h": {
+      "sha256": "37c49808a92cc4417181adb1530cc24ca11cc89f064c6c0494a1aff981f92870",
+      "file": "upstream/xnu/bsd/sys/_types/_useconds_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_suseconds_t.h": {
+      "sha256": "d799ffc16cf29b6559b36d879fc7d5fec80ec3c39502eaef078ae9178eeaf275",
+      "file": "upstream/xnu/bsd/sys/_types/_suseconds_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_def.h": {
+      "sha256": "78f8810f1080b28e7857d2b068076ee00912b9a72dbecc470218049f39798579",
+      "file": "upstream/xnu/bsd/sys/_types/_fd_def.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_setsize.h": {
+      "sha256": "e3f939c5cb0ac33582de3266dc41e5064878d8151800900b9a91b152167ef6d9",
+      "file": "upstream/xnu/bsd/sys/_types/_fd_setsize.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_set.h": {
+      "sha256": "551f6071cb842a0988f529eb3e543abd36c15583ed6d5153b28556d8841b53b5",
+      "file": "upstream/xnu/bsd/sys/_types/_fd_set.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_clr.h": {
+      "sha256": "c6f6dbf7f22f218c13bf0714030e7455ac866ca35ad3fb8134c515c54acc0925",
+      "file": "upstream/xnu/bsd/sys/_types/_fd_clr.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_zero.h": {
+      "sha256": "cc50d427d02466ac54ea805ff363905d861f42a427e34aaffb140992b2d79adf",
+      "file": "upstream/xnu/bsd/sys/_types/_fd_zero.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_isset.h": {
+      "sha256": "ba75c556025875617bb0064f4e2164a5dae669c41c97801675eeb3e1c56db3e2",
+      "file": "upstream/xnu/bsd/sys/_types/_fd_isset.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fd_copy.h": {
+      "sha256": "52769f18d0c4077216f44d4a4fffc53d621296e62855adde5d79cd79b50f5fd7",
+      "file": "upstream/xnu/bsd/sys/_types/_fd_copy.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/syscall-pthread/pthread-source/include/sys/_pthread/_pthread_key_t.h": {
+      "sha256": "aa386e8d73d64c95432c42133e1ce1a0f4e6b5769a4720ad38c81c71355e12b9",
+      "file": "bootstrap/parent/ipc/libpthread/include/sys/_pthread/_pthread_key_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsblkcnt_t.h": {
+      "sha256": "f986ed21599c2e0e1fc2efb8e014aae5a99e9f40d374a3e1af9b7c98ac9815cf",
+      "file": "upstream/xnu/bsd/sys/_types/_fsblkcnt_t.h"
+    },
+    "@ROOT@/research/m2/desktop-runtime-dp361-libplatform/dp079-restore/research/m2/sdk-libsyscall-headers-763-v2/candidate-sdk/usr/include/sys/_types/_fsfilcnt_t.h": {
+      "sha256": "e56f6f9b9c48eb7c035d5241a611169cd130a6319a5d179522c818d9d3384cdb",
+      "file": "upstream/xnu/bsd/sys/_types/_fsfilcnt_t.h"
+    }
+  },
+  "commands": {
+    "link.command.json": "2a4fd17d3195ac96d1e175d23c13165121208185a552901f71805bb258030461",
+    "compile.command.json": "c76ef4952e920f7e917196a5c47189507d0bd2898a0ed26403460b5c40611de9",
+    "mach-msg.command.json": "9957655e862cbe051f02cdfa201f346b2aea58a046df5b87e29c0f1a3ab6a018",
+    "mach_traps.command.json": "1c81fd1f6a91c0b6f11926299baa5e31ec65885c62246a35c82fc404868fe444",
+    "mach_absolute_time.command.json": "aec7f37b3c63b9cc6dce7ddbb2db07d56c91ad7e11dcbc931b3bf9db582628a5",
+    "cpu-get.command.json": "c574d57ff65c579620a78e3746410b6424c821fb67288612961a12535d95418e",
+    "memmove-static.command.json": "d2b82a4d14d125318c95ce8792bdc908926da040e0befda822a5582b416d4db0"
+  }
+}

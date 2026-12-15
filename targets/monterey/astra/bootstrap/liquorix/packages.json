@@ -1,0 +1,24 @@
+{
+  "source_package": "linux-liquorix",
+  "version": "7.3-7mx25ahs",
+  "kernelrelease": "7.3.5-2-liquorix-amd64",
+  "packages": {
+    "linux-image-7.3.5-2-liquorix-amd64_7.3-7mx25ahs_amd64.deb": {
+      "url": "https://mxrepo.com/mx/repo/pool/ahs/l/linux-liquorix/linux-image-7.3.5-2-liquorix-amd64_7.3-7mx25ahs_amd64.deb",
+      "size_bytes": 146343192,
+      "sha256": "a1fa1ead5ef3290075c33200816b456e5f51f63ff5f59c17d81738e910befd47"
+    },
+    "linux-headers-7.3.5-2-liquorix-amd64_7.3-7mx25ahs_amd64.deb": {
+      "url": "https://mxrepo.com/mx/repo/pool/ahs/l/linux-liquorix/linux-headers-7.3.5-2-liquorix-amd64_7.3-7mx25ahs_amd64.deb",
+      "size_bytes": 20914424,
+      "sha256": "93ba67361303624a2b6073272f3ffe80e7740a1207fb2b6aeacd91c90c6e4b97"
+    }
+  },
+  "members": {
+    "boot/vmlinuz-7.3.5-2-liquorix-amd64": "5e5946ac155d35a2427b05be7f0a58e1e008b2c576e4e1b03d3ebe9076d20040",
+    "boot/config-7.3.5-2-liquorix-amd64": "d5980f0f9054a93fee90b946b699617fdb78eabe3eec662b8a4fbf78e07af5f9",
+    "boot/System.map-7.3.5-2-liquorix-amd64": "76f189ad42ebcf99000cd58c3f121c3a45758ff95674104c0c8d1e85ec8a7ef2",
+    "usr/src/linux-headers-7.3.5-2-liquorix-amd64/.config": "061df7419154d0efa2483f1c26b8b1dccf8420a64af4abba4d0039694b69c068",
+    "usr/src/linux-headers-7.3.5-2-liquorix-amd64/Module.symvers": "fc25d085694f444fe13a6ef055c6ef4ce79d550d0eea2d40786d2da44cd08e64"
+  }
+}

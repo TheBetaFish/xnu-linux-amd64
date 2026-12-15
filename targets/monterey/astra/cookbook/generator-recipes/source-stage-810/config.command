@@ -1,0 +1,1 @@
+/workspace/research/m1/xnu/SETUP/config/doconf -c -cpu x86_64 -soc none -platform MacOSX -d /workspace/research/m2/source-stage-810/generated-config -m /workspace/research/m1/xnu/config -s /workspace/research/m1/xnu/iokit/conf RELEASE

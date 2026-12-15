@@ -1,0 +1,153 @@
+{
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "rows": [
+    {
+      "indices": [
+        2997,
+        7148
+      ],
+      "source": "iokit/IOKit/IOService.h",
+      "source_sha256": "94d9ff74f85005628a5ca2a84fa4482ca31e0f76824d3ed7eb009e7f35421bc9",
+      "expected": "0851fa7117443580a0a9c6fb8e4c913a6b62644baf46e4cc7a14c647ff45ae1f",
+      "patch": "0.patch",
+      "patch_sha256": "2dec226de346954934968a8c42c18f04ad35db2ea0ebb7b3bffe60f47a3f8228",
+      "proof": "research/m2/iokit-header-prestage-896/RESULT.json",
+      "proof_sha256": "eecb119ef5de9ae6254894ebdd07ba9ab9532680adda0faf4a12cc9f64f3a25d"
+    },
+    {
+      "indices": [
+        2999,
+        7262
+      ],
+      "source": "bsd/sys/event.h",
+      "source_sha256": "92956946086ebb7be236b9445f8813e1aee215737b287b5d9cb01b4a9331bb49",
+      "expected": "cfbf14fc0e063201b965933cc041d096c44be690fa829b512b7aa7bbfc50b0e5",
+      "patch": "1.patch",
+      "patch_sha256": "1eea44099c128e0d97954af3027c4e2dcc877ccc70ff0c9596ed4e5fd7d33c95",
+      "proof": "research/m2/iokit-header-prestage-896/RESULT.json",
+      "proof_sha256": "eecb119ef5de9ae6254894ebdd07ba9ab9532680adda0faf4a12cc9f64f3a25d"
+    },
+    {
+      "indices": [
+        3019
+      ],
+      "source": "iokit/IOKit/IOKitDiagnosticsUserClient.h",
+      "source_sha256": "e01b21795f1bfcbc7f7b5eb294d1c619c30ce9541b462fc0ac8adc5b8ab3b15e",
+      "expected": "e01b21795f1bfcbc7f7b5eb294d1c619c30ce9541b462fc0ac8adc5b8ab3b15e",
+      "patch": null,
+      "patch_sha256": null,
+      "proof": "research/m2/iokit-header-prestage-896/RESULT.json",
+      "proof_sha256": "eecb119ef5de9ae6254894ebdd07ba9ab9532680adda0faf4a12cc9f64f3a25d"
+    },
+    {
+      "indices": [
+        3027
+      ],
+      "source": "bsd/sys/queue.h",
+      "source_sha256": "cc64e15ab2e5f2e0b70269305f3acf987c3f375f660af68d81cc012de2b7a2c6",
+      "expected": "ae790f775e6d5adcead96cbad274ebe9d16fe85c338b89c221c7ad23daadf57a",
+      "patch": "3.patch",
+      "patch_sha256": "d2494298a13eea562bf153f9fcb2f5b316761a831c0e098ce49d4be4e5094e9f",
+      "proof": "research/m2/iokit-header-prestage-896/RESULT.json",
+      "proof_sha256": "eecb119ef5de9ae6254894ebdd07ba9ab9532680adda0faf4a12cc9f64f3a25d"
+    },
+    {
+      "indices": [
+        3014
+      ],
+      "source": "iokit/IOKit/IOCommandPool.h",
+      "source_sha256": "14a523af0cda0cc2837a33a51be86f2e6bcf4f4623529bb6bfe85264a68c36ae",
+      "expected": "14a523af0cda0cc2837a33a51be86f2e6bcf4f4623529bb6bfe85264a68c36ae",
+      "patch": null,
+      "patch_sha256": null,
+      "proof": "research/m2/iokit-callback-prestage-898/RESULT.json",
+      "proof_sha256": "5463dbaa4f9368ebbca6dcfb9d8f9824209f10c79b0b7b365e400084ea6d85b4"
+    },
+    {
+      "indices": [
+        3010
+      ],
+      "source": "iokit/IOKit/IOCommandGate.h",
+      "source_sha256": "c5157bbcc68d92246f9b300ed6a4733f9db7180c54b05a9bd1c20081c42359c3",
+      "expected": "c5157bbcc68d92246f9b300ed6a4733f9db7180c54b05a9bd1c20081c42359c3",
+      "patch": null,
+      "patch_sha256": null,
+      "proof": "research/m2/iokit-callback-prestage-898/RESULT.json",
+      "proof_sha256": "5463dbaa4f9368ebbca6dcfb9d8f9824209f10c79b0b7b365e400084ea6d85b4"
+    },
+    {
+      "indices": [
+        3016
+      ],
+      "source": "iokit/IOKit/IOCPU.h",
+      "source_sha256": "8292b37feace49994f844eec9b9e3f46c7703391084f8430afa3a15f5bffc131",
+      "expected": "8292b37feace49994f844eec9b9e3f46c7703391084f8430afa3a15f5bffc131",
+      "patch": null,
+      "patch_sha256": null,
+      "proof": "research/m2/iokit-callback-prestage-898/RESULT.json",
+      "proof_sha256": "5463dbaa4f9368ebbca6dcfb9d8f9824209f10c79b0b7b365e400084ea6d85b4"
+    },
+    {
+      "indices": [
+        2995
+      ],
+      "source": "iokit/Kernel/RootDomainUserClient.cpp",
+      "source_sha256": "d30db0d6bd78f3aa8dab4db87e8082da5e1e7748d984841345ae95457349e991",
+      "expected": "d30db0d6bd78f3aa8dab4db87e8082da5e1e7748d984841345ae95457349e991",
+      "patch": null,
+      "patch_sha256": null,
+      "proof": "research/m2/iokit-bsd-prestage-904/RESULT.json",
+      "proof_sha256": "f7b7070e9fd92b03d87a06f6ae3ccde58d0fa21e780023afd7a112ba441c8b33"
+    },
+    {
+      "indices": [
+        3000
+      ],
+      "source": "iokit/Tests/TestIOMemoryDescriptor.cpp",
+      "source_sha256": "3769a07d2fe97ada8db1bc1c2c48d0b923177e7e4e6458d742ca924c3bf6984d",
+      "expected": "3769a07d2fe97ada8db1bc1c2c48d0b923177e7e4e6458d742ca924c3bf6984d",
+      "patch": null,
+      "patch_sha256": null,
+      "proof": "research/m2/iokit-catalog-prestage-905/RESULT.json",
+      "proof_sha256": "4f891891efce732e15239a32f65227db74385904d037e9122fc591b8b36ca6a8"
+    },
+    {
+      "indices": [
+        3032
+      ],
+      "source": "iokit/Kernel/IONVRAMCHRPHandler.cpp",
+      "source_sha256": "21dcf2047878d037e3d0a3ed41406f32e389e5947fde295c58403c28e434e833",
+      "expected": "0689402d3e9970f52fa8501d4d1a21d982b72d5590de153720abdd41a7618d3b",
+      "patch": "9.patch",
+      "patch_sha256": "8cd9f47555b520bce5b24e603c76fa254da3857b4c49f317c99fb026b935d0cf",
+      "proof": "research/m2/iokit-nvram-prestage-916/RESULT.json",
+      "proof_sha256": "7ee6ebbd7a7f86aeb2aa02984a32b348fb165d5a05b878ef5b217d0e6eca37b5"
+    },
+    {
+      "indices": [
+        3033
+      ],
+      "source": "iokit/Kernel/IONVRAMV3Handler.cpp",
+      "source_sha256": "f5675688d0b8e20607ca703ba4088545a41598e3bfc5a29ebf75642b7f385364",
+      "expected": "b4d2e33be4f1d8ee119431c3cd7aa36111cac3dc74f7ba96f873c53ea0e85b94",
+      "patch": "10.patch",
+      "patch_sha256": "42fb5f2a7c401a7c58d447df71ac6e1dde27c986e47cd04d282da506436b18ce",
+      "proof": "research/m2/iokit-nvram-prestage-916/RESULT.json",
+      "proof_sha256": "7ee6ebbd7a7f86aeb2aa02984a32b348fb165d5a05b878ef5b217d0e6eca37b5"
+    },
+    {
+      "indices": [
+        2741,
+        6787,
+        7109
+      ],
+      "source": "osfmk/kern/kalloc.h",
+      "source_sha256": "aa101100230a26fb290574d944fcdd76d09f1e40ccce9e9f30a6fbd95efd4d98",
+      "expected": "5500d85ad1f36091161b28435f44e97cd8d5ebcd5d4fecf412bd4ae3861bbd33",
+      "patch": "11.patch",
+      "patch_sha256": "01320810363a716d3661b37e9e65024218d5c75cd6cad77eb3310d399bc18f77",
+      "proof": "research/m2/kalloc-stage-842/RESULT.json",
+      "proof_sha256": "cb9406355f7861d3dfb6a4850a40b6b6dd795b05f4039b41c597052e5380f060"
+    }
+  ]
+}

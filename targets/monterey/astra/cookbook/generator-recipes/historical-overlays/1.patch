@@ -1,0 +1,19 @@
+--- sys/event.h
++++ sys/event.h
+@@ -733,6 +733,8 @@
+ 	SLIST_ENTRY(knote)       kn_link;           /* linkage for search list */
+ 	SLIST_ENTRY(knote)       kn_selnext;        /* klist element chain */
+ 
++#pragma clang diagnostic push
++#pragma clang diagnostic ignored "-Wms-bitfield-padding"
+ 	kn_status_t              kn_status : 12;
+ 	uintptr_t
+ 	    kn_qos_index:4,                         /* in-use qos index */
+@@ -740,6 +742,7 @@
+ 	    kn_is_fd:1,                             /* knote is an fd */
+ 	    kn_vnode_kqok:1,
+ 	    kn_vnode_use_ofst:1;
++#pragma clang diagnostic pop
+ #if __LP64__
+ 	uintptr_t                   kn_kq_packed : KNOTE_KQ_PACKED_BITS;
+ #else

@@ -1,0 +1,137 @@
+{
+  "corrected_result_sha256": "bbb349a5116c53f501381a065b1d441005ddb2ea59c3f7d8fb973b0ba3b0f4a7",
+  "historical_manifest_sha256": "0ba844774abb8b62660e599d473c550a777b54b4c6b4c4fae615ed4f1b1a2a97",
+  "raw_manifest_sha256": "06b48998dbec6285dba6c6ce18697f51233c35a364d8a26995fac7d3ef29a108",
+  "rows": [
+    {
+      "diff_sha256": "e0cd79cb5182e7d366673ccc69caa2f7bb25a61aaf32837a891c0abb5fb7680e",
+      "fresh_reference": "iig-headers-840/generated/IOBufferMemoryDescriptor.iig.cpp",
+      "intermediate_sha256": "d311e12a81cad621fdd6a9191e6b3cc84aa4d06ebb926f8390041edeaa4c4040",
+      "name": "IOBufferMemoryDescriptor",
+      "raw_sha256": "cdfbeab79f6afae20c489f274a9785b3482e8b35f99c76c53d6241b5a0ead78a",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "144f3b2ab3e411b425b930756f83e9bd764c0c38e40d64d6666537da7a4279c4",
+      "fresh_reference": "iig-headers-840/generated/IODMACommand.iig.cpp",
+      "intermediate_sha256": "df825289444c0e7e19af18ac27c205c4fca590140aa61d60447aa34563a1059f",
+      "name": "IODMACommand",
+      "raw_sha256": "c57d0834741bcceb11e8f59d185a8f45435a4463dbd137f2c16a96e99050bc32",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "a95099d75529c89a902b2f21b5cf8fbeca5f28ed5446ceb8d09f1516c5178860",
+      "fresh_reference": "iig-headers-840/generated/IODataQueueDispatchSource.iig.cpp",
+      "intermediate_sha256": "b0378dc0e3a0bb7ff324d5053df52454763f6450b162518fb8a6ac8604063911",
+      "name": "IODataQueueDispatchSource",
+      "raw_sha256": "29c884b5f7b953fc2403709228e720208a3d7087f5ad41fa7f6bfcd08bd095ff",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "80b41859d86c81f42a96365688bd9ca88667c64d335116a99030aeaab0719262",
+      "fresh_reference": "iig-corrected-940/IODispatchQueue.iig.cpp",
+      "intermediate_sha256": "b76a96c8718dc6c59a7b8db9b7863fcfd565af1869c252f16ed8e46a3fab17a5",
+      "name": "IODispatchQueue",
+      "raw_sha256": "b75d8edff92425986a677cea8d233fac3ca1444d88c3bae38c26071bbd52501c",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "name": "IODispatchSource",
+      "status": "DEFERRED_REPLY_REUSE"
+    },
+    {
+      "diff_sha256": "2e7b73f5ff06388a1a38e6328eb8610f583845464169f211babb43019354e752",
+      "fresh_reference": "iig-corrected-940/IOEventLink.iig.cpp",
+      "intermediate_sha256": "0f7f5afe9dd29c91a4438abd7dc354ef12421aa17449cbf7b20fb3c3a5d322a4",
+      "name": "IOEventLink",
+      "raw_sha256": "eaaaa535381cff839ce197c251a397faa03689c91f0949ca99755226eb127ad1",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "name": "IOInterruptDispatchSource",
+      "status": "DEFERRED_REPLY_REUSE"
+    },
+    {
+      "diff_sha256": "0850ffc04a99bf7ce5278fbe09196154dbbea28469d716a5f272deb2915f4ca0",
+      "fresh_reference": "iig-headers-840/generated/IOMemoryDescriptor.iig.cpp",
+      "intermediate_sha256": "b5f648823eac7e65c6a81da1488137916daf7262d20f8b2bf8be2942bd7396eb",
+      "name": "IOMemoryDescriptor",
+      "raw_sha256": "7e2ecdbc7275b649f4c523551ca9f1e1f2e44debaddbc203f1662cea26c24745",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "b31234f4e163d086cfca231a0e56021acfd9ef16766c4f99c7c6602eccbe8288",
+      "fresh_reference": "iig-headers-840/generated/IOMemoryMap.iig.cpp",
+      "intermediate_sha256": "8bcf605d5e6e2900789885874627e0aedbbf156c195fcadafc16130336c36d41",
+      "name": "IOMemoryMap",
+      "raw_sha256": "c36b6ddb22c24a61070bd81fd111485fc52d300ee7e087c272be7a69f8e3e317",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "c21ae89f9fab9814828788bbd81f2c481593f498a5613caa1e0356e6d5affa13",
+      "fresh_reference": "iig-headers-840/generated/IOService.iig.cpp",
+      "intermediate_sha256": "1e5ee756c25eb6cb2906b6f622272b8ab0b792346d233483f69f1a14a182248a",
+      "name": "IOService",
+      "raw_sha256": "cb6c3d0a559e79126f4e91f3a7724f5a1e2636351ef4ef3a213c47ba1939d8ed",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "13026ea3c4d2b44c60bf07cee83431cbe6a8634f3bf5dea37bb77c7a1b3c7672",
+      "fresh_reference": "iig-headers-840/generated/IOServiceNotificationDispatchSource.iig.cpp",
+      "intermediate_sha256": "eaa2eb82359cdd02e5a11e85eaf9be040d3a7bad37cfad72b36af4734e997166",
+      "name": "IOServiceNotificationDispatchSource",
+      "raw_sha256": "9172a28a8753521ae93333c001875084ade05e4a6125c1a32e74760dca104a2c",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "7f52bca62144d2a09cca941a9de512d2470321163094207bb3477d6dd4571ec4",
+      "fresh_reference": "iig-headers-840/generated/IOServiceStateNotificationDispatchSource.iig.cpp",
+      "intermediate_sha256": "958cb5a1e9a5bc2c0183609cdcc2850a819fa08024a2342dfae2cad2c45e83e7",
+      "name": "IOServiceStateNotificationDispatchSource",
+      "raw_sha256": "3d4d05b343ab76b9c1b273080507f5a242bd548fd595b33a45ee584873cf14ec",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "45bb08efc33eab4fed7648c53f2d4423f663bb0d3cc56a6856beef3b8b7e2db2",
+      "fresh_reference": "iig-headers-840/generated/IOUserClient.iig.cpp",
+      "intermediate_sha256": "6b71d503900dbe9ea152f4bb6cecf45d0d04491bd53d1151a29b282de369e1ec",
+      "name": "IOUserClient",
+      "raw_sha256": "a9a4c5765e678f8b7d8e897da31a55fa04dda8f00772209ccae92a0923111b62",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "3a3b62b9601d8eb1659cc364c4bf9451f2db32f7b46ae6a77bd76ff9be2d0a6a",
+      "fresh_reference": "iig-headers-840/generated/IOUserServer.iig.cpp",
+      "intermediate_sha256": "77623e87728509f7f6a24f64ac91484ad0fc6dd7aa8e031025e060a37ef94a05",
+      "name": "IOUserServer",
+      "raw_sha256": "7d1d4446baee75745a85817a399a5c44f4b1407951de7c06d84bea610d45f224",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "d7d565935266e45baa506b406fb81218790413ae8b813a2aeee7d1b391ea9f8b",
+      "fresh_reference": "iig-corrected-940/IOWorkGroup.iig.cpp",
+      "intermediate_sha256": "6b90eab0fad44d0af87e5eb53e277e234a865324c006b16fe7625aff530cd155",
+      "name": "IOWorkGroup",
+      "raw_sha256": "a2b5e4bd46dba5d8deffe7aec1adcaf68d954f671cf04cc78d9f0919937a37ba",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "26be77476a026d141cbcb65a02242ce8a626d82aed895c6f01f4c16f5053b3c2",
+      "fresh_reference": "iig-headers-840/generated/OSAction.iig.cpp",
+      "intermediate_sha256": "03f156453639306d367ebeb09b32d2f89fb3f2276a10fb249ae63e26aa26bba8",
+      "name": "OSAction",
+      "raw_sha256": "565f2f4a7fe337ef965ccbc343f8fe09506e9fc9cfdf0610c34dd7a71bb8c7ec",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    },
+    {
+      "diff_sha256": "195efb45098f1ccb72a760a3e3fa8fe685d98d3a7fa9f9e37647bdea73b1c2f2",
+      "fresh_reference": "iig-headers-840/generated/OSObject.iig.cpp",
+      "intermediate_sha256": "5068aef11463d36a97f8f4246e2ad087fb5cb8a502c8793ab2e05540ecbcdafa",
+      "name": "OSObject",
+      "raw_sha256": "c350382ca2fe08e881c0ddd0a8211e739414021994589835e716b0c8c5ffbde3",
+      "status": "ARCHIVAL_TRANSITION_MATCH"
+    }
+  ],
+  "scope": "Fifteen historical intermediate transitions verified byte-for-byte on the original host; raw independently generated inputs can be verified on peer. Intermediate adaptations not executed, accepted, or independently generated. Two deferred transitions, two project headers, and all final implementation semantic and ABI reviews remain HOLD.",
+  "status": "ARCHIVAL_TRANSITIONS_VERIFIED_LOCAL"
+}

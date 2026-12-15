@@ -1,0 +1,77 @@
+--- a/osfmk/i386/pcb_native.c
++++ b/osfmk/i386/pcb_native.c
+@@ -95,6 +95,7 @@
+ #include <i386/seg.h>
+ #include <i386/machine_routines.h>
+ #include <i386/lbr.h>
++#include "intel_perf_vendor.h"
+ 
+ #if HYPERVISOR
+ #include <kern/hv_support.h>
+@@ -195,6 +196,10 @@
+ void
+ i386_lbr_disable(void)
+ {
++	if (!xnul_intel_perf_vendor()) {
++		return;
++	}
++
+ 	/* Enable LBRs */
+ 	wrmsr64(MSR_IA32_DEBUGCTLMSR, rdmsr64(MSR_IA32_DEBUGCTLMSR) & ~DEBUGCTL_LBR_ENA);
+ }
+@@ -207,6 +212,10 @@
+ void __attribute__((no_sanitize("address")))
+ i386_lbr_enable(void)
+ {
++	if (!xnul_intel_perf_vendor()) {
++		return;
++	}
++
+ 	/* last_branch_kmode_only_enabled controls LBR data collection for core files and paniclogs */
+ 	switch (last_branch_enabled_modes) {
+ 	case LBR_ENABLED_USERMODE:
+@@ -224,6 +233,11 @@
+ void __attribute__((no_sanitize("address")))
+ i386_lbr_init(i386_cpu_info_t *info_p, bool is_master)
+ {
++	if (!xnul_intel_perf_vendor()) {
++		last_branch_enabled_modes = LBR_ENABLED_NONE;
++		return;
++	}
++
+ 	if (last_branch_enabled_modes == LBR_ENABLED_NONE) {
+ 		i386_lbr_disable();
+ 		return;
+@@ -425,6 +439,10 @@
+ int
+ i386_filtered_lbr_state_to_mach_thread_state(thread_t thr_act, last_branch_state_t *machlbrp, boolean_t from_userspace)
+ {
++	if (!xnul_intel_perf_vendor()) {
++		return -1;
++	}
++
+ 	boolean_t istate;
+ 
+ 	istate = ml_set_interrupts_enabled(FALSE);
+@@ -440,6 +458,10 @@
+ void
+ i386_lbr_synch(thread_t thr)
+ {
++	if (!xnul_intel_perf_vendor()) {
++		return;
++	}
++
+ 	pcb_t old_pcb = THREAD_TO_PCB(thr);
+ 	int i;
+ 
+@@ -464,6 +486,10 @@
+ void
+ i386_switch_lbrs(thread_t old, thread_t new)
+ {
++	if (!xnul_intel_perf_vendor()) {
++		return;
++	}
++
+ 	pcb_t   new_pcb;
+ 	int     i;
+ 	bool    save_old = (old != NULL && get_threadtask(old) != kernel_task);

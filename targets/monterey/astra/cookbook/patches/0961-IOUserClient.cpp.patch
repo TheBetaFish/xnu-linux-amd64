@@ -1,0 +1,29 @@
+--- a/iokit/Kernel/IOUserClient.cpp
++++ b/iokit/Kernel/IOUserClient.cpp
+@@ -989,7 +989,7 @@
+ 
+ 		if ((KERN_SUCCESS != kr) && !ipcLogged) {
+ 			ipcLogged = true;
+-			IOLog("%s: kernel_mach_msg_send (0x%x)\n", __PRETTY_FUNCTION__, kr );
++			IOLog("%s: kernel_mach_msg_send (0x%x)\n", __PRETTY_FUNCTION__, static_cast<unsigned int>(kr) );
+ 		}
+ 	}
+ 
+@@ -1190,7 +1190,7 @@
+ 
+ 	if ((KERN_SUCCESS != kr) && !ipcLogged) {
+ 		ipcLogged = true;
+-		IOLog("%s: kernel_mach_msg_send (0x%x)\n", __PRETTY_FUNCTION__, kr );
++		IOLog("%s: kernel_mach_msg_send (0x%x)\n", __PRETTY_FUNCTION__, static_cast<unsigned int>(kr) );
+ 	}
+ 
+ 	return kIOReturnSuccess;
+@@ -2250,7 +2250,7 @@
+ 	}
+ 	if ((KERN_SUCCESS != kr) && (MACH_SEND_TIMED_OUT != kr) && !(kIOUCAsyncErrorLoggedFlag & reference[0])) {
+ 		reference[0] |= kIOUCAsyncErrorLoggedFlag;
+-		IOLog("%s: mach_msg_send_from_kernel_proper(0x%x)\n", __PRETTY_FUNCTION__, kr );
++		IOLog("%s: mach_msg_send_from_kernel_proper(0x%x)\n", __PRETTY_FUNCTION__, static_cast<unsigned int>(kr) );
+ 	}
+ 	return kr;
+ }

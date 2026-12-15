@@ -1,0 +1,52 @@
+--- a/osfmk/i386/commpage/commpage.c
++++ b/osfmk/i386/commpage/commpage.c
+@@ -215,6 +215,10 @@
+ 	kr = vm_protect(kernel_map, kernel_addr, area_used, FALSE, VM_PROT_READ | VM_PROT_WRITE);
+ 	assert(kr == KERN_SUCCESS);
+ 
++	/* Complete initialization of the fresh allocation before publishing
++	 * its address to asynchronous commpage consumers. */
++	bzero((void *)(uintptr_t)kernel_addr, area_used);
++
+ 	return (void*)(intptr_t)kernel_addr;                     // return address in kernel map
+ }
+ 
+@@ -259,6 +263,26 @@
+ 	}
+ 
+ 	return cpus;
++}
++
++/* Vendor-specific qualification of the enhanced REP MOVSB/STOSB hint.
++ * This is a performance capability, not a security or idle policy. */
++boolean_t xnul_commpage_enfstrg(const i386_cpu_info_t *);
++boolean_t
++xnul_commpage_enfstrg(const i386_cpu_info_t *info)
++{
++ if (info == NULL) {
++  return FALSE;
++ }
++ if (strncmp(info->cpuid_vendor, "GenuineIntel", 13) == 0) {
++  uint64_t misc_enable = rdmsr64(MSR_IA32_MISC_ENABLE);
++  return (misc_enable & 1ULL) && (info->cpuid_leaf7_features & CPUID_LEAF7_FEATURE_ERMS);
++ }
++ if (strncmp(info->cpuid_vendor, "AuthenticAMD", 13) == 0) {
++  /* AMD advertises ERMS directly; the Intel enable MSR is not its ABI. */
++  return info->cpuid_max_basic >= 7 && (info->cpuid_leaf7_features & CPUID_LEAF7_FEATURE_ERMS);
++ }
++ return FALSE;
+ }
+ 
+ /* Initialize kernel version of _cpu_capabilities vector (used by KEXTs.) */
+@@ -388,10 +412,7 @@
+ 		    CPUID_LEAF7_FEATURE_AVX512VPCDQ);
+ 	}
+ 
+-	uint64_t misc_enable = rdmsr64(MSR_IA32_MISC_ENABLE);
+-	setif(bits, kHasENFSTRG, (misc_enable & 1ULL) &&
+-	    (cpuid_leaf7_features() &
+-	    CPUID_LEAF7_FEATURE_ERMS));
++	setif(bits, kHasENFSTRG, xnul_commpage_enfstrg(cpuid_info()));
+ 
+ 	_cpu_capabilities = bits;               // set kernel version for use by drivers etc
+ }

@@ -1,0 +1,46 @@
+--- a/console.py
++++ b/console.py
+@@ -5,12 +5,17 @@
+ 
+ def pump(fd, source, target):
+     send = bytearray()
+-    done = False
+-    while not done or send:
+-        read = [fd]
+-        if not done and len(send) < 65536:
+-            read.append(source)
+-        readable, writable, _ = select.select(read, [fd] if send else [], [])
++    # XNULINUX controller. Zero is reserved for a clean channel EOF.
++    # Never wait for the peer to open or drain after the user disconnects.
++    while True:
++        readable, writable, _ = select.select([fd, source], [fd] if send else [], [])
++        if source in readable:
++            b = os.read(source, min(4096, 65537 - len(send)))
++            if not b or b'\x1d' in b:
++                return 125
++            if len(send) + len(b) > 65536:
++                raise OSError("terminal input queue exhausted")
++            send.extend(b)
+         if fd in readable:
+             try:
+                 b = os.read(fd, 4096)
+@@ -24,11 +29,6 @@
+                     if not n:
+                         raise OSError("terminal unavailable")
+                     b = b[n:]
+-        if source in readable:
+-            b = os.read(source, min(4096, 65536 - len(send)))
+-            line, esc, _ = b.partition(b'\x1d')
+-            send.extend(line)
+-            done = not b or bool(esc)
+         if fd in writable:
+             try:
+                 n = os.write(fd, send)
+@@ -37,7 +37,6 @@
+                 del send[:n]
+             except BlockingIOError:
+                 pass
+-    return 0
+ 
+ 
+ def relay(fd, source, target):

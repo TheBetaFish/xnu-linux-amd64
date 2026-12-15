@@ -1,0 +1,72 @@
+{
+  "scope": "Eleven verified staged compile inputs; recorded aliases; not a generator or full build qualification.",
+  "compiler_sha256": "172fe7ae3a9a26c6a52adfc4b6f1f9c18e832c284d0ecf30f82d109bbabfcc0a",
+  "units": [
+    {
+      "index": 531,
+      "alias_groups": [],
+      "expected": "f9330e94d664a3d02ba1dea98532493c5697ef81c66fb729a39117a9fa2a16ca",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/obj/RELEASE_X86_64/osfmk/RELEASE"
+    },
+    {
+      "index": 946,
+      "alias_groups": [],
+      "expected": "1ca3f9e73307a06d6a8ea6f9fe6041eb054c4edac04ca79108b9f45ce5cd66ec",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/obj/RELEASE_X86_64/iokit/RELEASE"
+    },
+    {
+      "index": 947,
+      "alias_groups": [],
+      "expected": "2b751c1f5ea462bec2a3e537e4579effd59f0f5398229222d309ef2f2f09436a",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/obj/RELEASE_X86_64/iokit/RELEASE"
+    },
+    {
+      "index": 948,
+      "alias_groups": [],
+      "expected": "ac61297441c1300583e63cd3bbe1cd52c45c2fbe6031352449e64c7dd97d79d6",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/obj/RELEASE_X86_64/iokit/RELEASE"
+    },
+    {
+      "index": 978,
+      "alias_groups": [],
+      "expected": "70bd059fca2de8b5960a5fcbc9e810d6a7bb6346d6741043afce6ccedeeed0a7",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/obj/RELEASE_X86_64/iokit/RELEASE"
+    },
+    {
+      "index": 979,
+      "alias_groups": [],
+      "expected": "c31481937252021d3d1b8fdcee5c66fc40d2141377a50df91f410c53d1584040",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/obj/RELEASE_X86_64/iokit/RELEASE"
+    },
+    {
+      "index": 983,
+      "alias_groups": [],
+      "expected": "abcdf7f033284c27b363aadc5db6077147eff9b05f5812f6273dd9a65b42ced8",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/obj/RELEASE_X86_64/iokit/RELEASE"
+    },
+    {
+      "index": 998,
+      "alias_groups": [],
+      "expected": "c4ec7ce084a0038f1cce34ec8d99d2a75f7e94b36d0aada18643cdc2d02cba79",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25"
+    },
+    {
+      "index": 1084,
+      "alias_groups": [],
+      "expected": "1965709fc22fbad9182bed7d034588f9c6890f2e29211adf9d6447feb70e4cde",
+      "cwd": "/workspace"
+    },
+    {
+      "index": 1085,
+      "alias_groups": [],
+      "expected": "afeff279c85fc765d48aa4d6e0993bf63dde5a6133c5fa2e742fc92378a61dca",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/hfs-source-audit-01/compile-03"
+    },
+    {
+      "index": 1088,
+      "alias_groups": [],
+      "expected": "1a3b31769579197011b2a4d4e1044ebfa81e702d1e1e6f68dd21b1b6c7104b19",
+      "cwd": "/workspace/research/m1.5/full-kernel-build-2026-11-25/hfs-static-root-01"
+    }
+  ]
+}

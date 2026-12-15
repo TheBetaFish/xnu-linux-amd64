@@ -1,0 +1,58 @@
+--- a/bsd/dev/i386/kern_machdep.c
++++ b/bsd/dev/i386/kern_machdep.c
+@@ -44,6 +44,30 @@
+ extern int bootarg_no32exec;    /* bsd_init.c */
+ #endif
+ 
++/* Shared grading logic; accepts an explicit, unpublished CPU subtype. */
++int xnul_grade_binary64(cpu_subtype_t, cpu_subtype_t);
++int
++xnul_grade_binary64(cpu_subtype_t hostsubtype, cpu_subtype_t execsubtype)
++{
++	switch (hostsubtype) {
++	case CPU_SUBTYPE_X86_64_H:      /* x86_64h can execute anything */
++		switch (execsubtype) {
++		case CPU_SUBTYPE_X86_64_H:
++			return 3;
++		case CPU_SUBTYPE_X86_64_ALL:
++			return 2;
++		}
++		break;
++	case CPU_SUBTYPE_X86_ARCH1:     /* generic systems can only execute ALL subtype */
++		switch (execsubtype) {
++		case CPU_SUBTYPE_X86_64_ALL:
++			return 2;
++		}
++		break;
++	}
++	return 0;
++}
++
+ /**********************************************************************
+ * Routine:	grade_binary()
+ *
+@@ -58,23 +82,7 @@
+ 
+ 	switch (exectype) {
+ 	case CPU_TYPE_X86_64:           /* native 64-bit */
+-		switch (hostsubtype) {
+-		case CPU_SUBTYPE_X86_64_H:      /* x86_64h can execute anything */
+-			switch (execsubtype) {
+-			case CPU_SUBTYPE_X86_64_H:
+-				return 3;
+-			case CPU_SUBTYPE_X86_64_ALL:
+-				return 2;
+-			}
+-			break;
+-		case CPU_SUBTYPE_X86_ARCH1:     /* generic systems can only execute ALL subtype */
+-			switch (execsubtype) {
+-			case CPU_SUBTYPE_X86_64_ALL:
+-				return 2;
+-			}
+-			break;
+-		}
+-		break;
++		return xnul_grade_binary64(hostsubtype,execsubtype);
+ 	case CPU_TYPE_X86:              /* native */
+ #if __x86_64__
+ 		if (bootarg_no32exec && !allow_simulator_binary) {

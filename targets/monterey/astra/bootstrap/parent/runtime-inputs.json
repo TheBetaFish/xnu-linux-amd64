@@ -1,0 +1,722 @@
+{
+  "bin": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "dev": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/firmware": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/firmware/xnu": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/x86_64-linux-gnu": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib64": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "opt": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "opt/xnulinux": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "proc": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "run": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "sbin": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "sys": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "tmp": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/bin": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/collections": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/ctypes": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/encodings": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/importlib": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/lib-dynload": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/pathlib": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/re": {
+    "mode": 16877,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "dev/console": {
+    "mode": 8576,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      5,
+      1
+    ]
+  },
+  "dev/null": {
+    "mode": 8630,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev": [
+      1,
+      3
+    ]
+  },
+  "bin/busybox": {
+    "mode": 33088,
+    "sha256": "7ae95c260622412ceba6eb9f45d68f616cdc091a1d71d6c0a08b5875bb2c31dd",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/firmware/xnu/kernel-x86_64.macho": {
+    "mode": 33024,
+    "sha256": "950dcd930ab2bdf3f0128639bfda8d7bc61b4a51e9d65a4e457024ae5942adb7",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/x86_64-linux-gnu/libc.so.6": {
+    "mode": 33133,
+    "sha256": "c66a84daaeb6dc9e981282f22685037ba36914860f749c45dff6ab4273f4ffde",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/x86_64-linux-gnu/libcrypto.so.3": {
+    "mode": 33133,
+    "sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/x86_64-linux-gnu/libexpat.so.1": {
+    "mode": 33133,
+    "sha256": "36e7e50d21edcabed383bfddc594bb261c1c7cce456afdf23c5f53e849cda67c",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/x86_64-linux-gnu/libffi.so.8": {
+    "mode": 33133,
+    "sha256": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/x86_64-linux-gnu/libm.so.6": {
+    "mode": 33133,
+    "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/x86_64-linux-gnu/libz.so.1": {
+    "mode": 33133,
+    "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib/x86_64-linux-gnu/libzstd.so.1": {
+    "mode": 33133,
+    "sha256": "2b6086dc619ad12d716a5a6a6cec162b7ff9a71bd772b1d07b51751c503afefd",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "lib64/ld-linux-x86-64.so.2": {
+    "mode": 33133,
+    "sha256": "b2df024c2ba0a5885e975534a53531a4af5294a1427deb5518ceea2280e8fdd5",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "opt/xnulinux/console.py": {
+    "mode": 33024,
+    "sha256": "e65226ac1cd9d0714287bbea85c3bccea2f6209c782be27ad4fee6cb4e93c5c7",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "opt/xnulinux/md0.so": {
+    "mode": 33024,
+    "sha256": "8b3152b050df5db736e3a917c61fe1bbb41286ae8cefff7cfaf07d5233bf5304",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "opt/xnulinux/root.hfs": {
+    "mode": 33024,
+    "sha256": "0de76801b53ab815a9d381e6c9e2c7cfd8f1bb4f9a5b397808951237ac34a7c2",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "opt/xnulinux/rootd": {
+    "mode": 33088,
+    "sha256": "e7e6da84e2d45c3d392a4aa08cbec8a809425e3602558ef135a440ab3d901ef5",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "opt/xnulinux/terminal.py": {
+    "mode": 33024,
+    "sha256": "02596f6fcfd03b8ee78150131153bf750de1add32e8c712a421832a68ed07df5",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "sbin/insmod": {
+    "mode": 33088,
+    "sha256": "a775c12b9d71d9548654ff98ecc0e5e3378bdaccd52ccb62fa80a5f41e849caf",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/bin/python3": {
+    "mode": 33088,
+    "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/_collections_abc.py": {
+    "mode": 33060,
+    "sha256": "2cfe340c4cf54077f054cd366a2c7a515e9ee8da7d8b3fa071251f280034756d",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/abc.py": {
+    "mode": 33060,
+    "sha256": "e558702a95cdce3febd289da021715d2b92bc43995b8a1bc58dfa1c3d8010287",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/codecs.py": {
+    "mode": 33060,
+    "sha256": "514b00fe93120b4face4508351aa9f1246ecc808c4da3e599dfee7430fe459f9",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/collections/__init__.py": {
+    "mode": 33060,
+    "sha256": "2347f647577b6c11b82fc48fa4a1744f7af1af87f15942f92b7cc4410f0a817b",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/contextlib.py": {
+    "mode": 33060,
+    "sha256": "c1e0d67b2007de11ae93cd36cf6faf38d9ab32656a832d592a49325eec579f96",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/copyreg.py": {
+    "mode": 33060,
+    "sha256": "c8eda41f05c6bf95a4da4726a530409d2485ae060b8d019b3a8034389a15d3e9",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/ctypes/__init__.py": {
+    "mode": 33060,
+    "sha256": "f09e342b0b32f979275ca571578c8bae6776e5c4f7ea3eab0907bc59e81f55be",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/ctypes/_endian.py": {
+    "mode": 33060,
+    "sha256": "499773a028a41ee18153fedfe0a00a26efb2a650f568b9bc17e2f3a914a23468",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/encodings/__init__.py": {
+    "mode": 33060,
+    "sha256": "78c4744d407690f321565488710b5aaf6486b5afa8d185637aa1e7633ab59cd8",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/encodings/aliases.py": {
+    "mode": 33060,
+    "sha256": "cac92d68c7ea5bc0f05b448b9144e3bdf236d0b7d27ab66112e96d43aad15b3f",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/encodings/ascii.py": {
+    "mode": 33060,
+    "sha256": "578aa1173f7cc60dad2895071287fe6182bd14787b3fbf47a6c7983dfe3675e3",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/encodings/latin_1.py": {
+    "mode": 33060,
+    "sha256": "b75503e532a27c636477396c855209ff5f3036536d2a4bede0a576c89382b60c",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/encodings/utf_8.py": {
+    "mode": 33060,
+    "sha256": "ba0cac060269583523ca9506473a755203037c57d466a11aa89a30a5f6756f3d",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/enum.py": {
+    "mode": 33060,
+    "sha256": "419c011ac6db4efd60e737db7cbba83eb67110ed20d91781f7c60cdeed61e0b6",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/fnmatch.py": {
+    "mode": 33060,
+    "sha256": "95391dac2ce9f60084d65eba2f4b9d9735e28136d55b684e1fde7d6342555963",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/functools.py": {
+    "mode": 33060,
+    "sha256": "7aa8725afbe9b9fc47a825b4e7c0330fa374432f481d7be8202b96f56eeac9a0",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/genericpath.py": {
+    "mode": 33060,
+    "sha256": "cdac5a68dd738051e0d66fc81d5947d6a1776248fc6fe862253477608d870ec4",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/glob.py": {
+    "mode": 33060,
+    "sha256": "3399f242a9bfb4e0b2b8bbbcdc0231487e453a861f4a4ca109c2a560e05698e8",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/hashlib.py": {
+    "mode": 33060,
+    "sha256": "f129b330e6ab878a96085843b3606acd7d157b8fe6edfa15e37fa13988cef19c",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/importlib/_bootstrap_external.py": {
+    "mode": 33060,
+    "sha256": "6cfeeeb243d340a6fa551e73f1752e9d45155dfc529631ce485b9948def20e8e",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/io.py": {
+    "mode": 33060,
+    "sha256": "7cec3cb8ac004058dd0a5af246e6d950fb59c7ddd0058fda48bcb3fcb98d8822",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/keyword.py": {
+    "mode": 33060,
+    "sha256": "18c2be738c04ad20ad375f6a71db34b3823c7f40b0340f5294d0e89f3c9b093b",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/lib-dynload/_ctypes.cpython-313-x86_64-linux-gnu.so": {
+    "mode": 33060,
+    "sha256": "3e676dae0a658c6c94d82f4e49d2f4ed8a15687bb8806fcc6adfe70b2cd883e9",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/lib-dynload/_hashlib.cpython-313-x86_64-linux-gnu.so": {
+    "mode": 33060,
+    "sha256": "fe5ccb577d81444ca5f592e7484cd43088dcc7c555736a26c9aa9f95f8e052ed",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/lib-dynload/termios.cpython-313-x86_64-linux-gnu.so": {
+    "mode": 33060,
+    "sha256": "6fcdcd5917eae1eaf9595ab538d233672ddd74491a29a70cf90c3efc17d74bb5",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/linecache.py": {
+    "mode": 33060,
+    "sha256": "0939f472e54b4aadbf261d3c45a92d5aafe16e749c199917df9f4e47ce4cc4da",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/ntpath.py": {
+    "mode": 33060,
+    "sha256": "7c5c992b1b52f97d7dc73ad09ea8b97917475e7e4474563379e71b03015f04ca",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/operator.py": {
+    "mode": 33060,
+    "sha256": "c048f8a6852832d5fa750d6ae772d7658c52c3511d261cb902f7edfd262e9127",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/os.py": {
+    "mode": 33060,
+    "sha256": "b6b68783d438ff044c096fd0c3d1dfc9479a9b632e0a450a376be6c01655aafe",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/pathlib/__init__.py": {
+    "mode": 33060,
+    "sha256": "07921047886282e3d324acf95f7d9f840faa806664ee7007e7333a7df4cdcaf6",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/pathlib/_abc.py": {
+    "mode": 33060,
+    "sha256": "75e6bc728013d11446126d535f92b8907fb6dae7404df3d0268ac7b6865a2090",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/pathlib/_local.py": {
+    "mode": 33060,
+    "sha256": "d147f1b179b684138519b31cddebec8fe1d6e9e576d37bd672e9c1519591aeec",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/posixpath.py": {
+    "mode": 33060,
+    "sha256": "69acb9e294987cd6056a2237048373cf8d6201faf1e43a49c38889b47d2fb28e",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/re/__init__.py": {
+    "mode": 33060,
+    "sha256": "dbe158a677c6aaacf717ea2abc23c56233453d38024aef75b7c3d93612cabb93",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/re/_casefix.py": {
+    "mode": 33060,
+    "sha256": "1b12d9136f23db6c3f6f26053fefc15ca964b886838c7b9c1fabf8d2efc1e5c8",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/re/_compiler.py": {
+    "mode": 33060,
+    "sha256": "83537237a82294d084d40abaa42e86149be33eef338a5ef028a7fd2fad0dafd5",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/re/_constants.py": {
+    "mode": 33060,
+    "sha256": "1dbe236d34fa934e3e7172ba9d6b0dcfab338ecf7717f370f1fd4a9d24b2ecdb",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/re/_parser.py": {
+    "mode": 33060,
+    "sha256": "c7a6c80b3b448f50684c320265a7b5efb5d0b1daf0a36fb5dee8dd83628359d7",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/reprlib.py": {
+    "mode": 33060,
+    "sha256": "af33116cdd0d8baf2d5d41d9e6eafa9f5a0b7fb5af7e7343218877a04965f2f3",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/signal.py": {
+    "mode": 33060,
+    "sha256": "0363c964c90ac0b3e515de5749205e6e6454051a1211058375d84d91eab6071a",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/stat.py": {
+    "mode": 33060,
+    "sha256": "f76eaa7f02d6ef4a8c3c3e82cae34ed72870b643b8c94937a34c697d1e9d6ca2",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/struct.py": {
+    "mode": 33060,
+    "sha256": "9c231f9497caf513a22dee8f790b07f969b0e45854a0bdd6dd84b492e08c2856",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/tty.py": {
+    "mode": 33060,
+    "sha256": "1ab5e5e047130b310355e907a3306178299b9f2044fb526ac63bd116e9a16d2b",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/types.py": {
+    "mode": 33060,
+    "sha256": "74516af714d270b59d67e5ae5e60a02cb4ff32ecdd373e165ad1d780fbfd2c5d",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/warnings.py": {
+    "mode": 33060,
+    "sha256": "1fc53fd4ecec5e32214116b1fe02c3ef1509ab0e57661f79d98ef3a598ec87bd",
+    "dev": [
+      0,
+      0
+    ]
+  },
+  "usr/lib/python3.13/zipimport.py": {
+    "mode": 33060,
+    "sha256": "ec9f157ff6d4ebd26a6fd1715247578068b5af2799d07ecf06f2b531a5605e13",
+    "dev": [
+      0,
+      0
+    ]
+  }
+}

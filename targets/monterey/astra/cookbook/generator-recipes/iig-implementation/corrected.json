@@ -1,0 +1,32 @@
+{
+  "corrected_source_sha256": "f53f53f1cfba9cb555c6c225ac1cebf2b1f05730d235482fb9e58c70b79ac832",
+  "patch_sha256": "e0f06c9595a168de143b4ec6c48f3d15b093e7dd1738bef9a646d27e54fb617c",
+  "prior_result_sha256": "1fc25e4193d2f273ba5f813d83ad07f6ec404e6544d006db746d98d61d75b9c0",
+  "source_sha256": "716c229248505c5b76b8aa91554f29239c0e612a8ab3bf151279de7d3ea94300",
+  "units": [
+    {
+      "diff_hunks": 5,
+      "diff_sha256": "6d9809e677e6f69323e0f42cac4ede837674d9793c428b7c81d9bb968ebda88c",
+      "file": "IODispatchQueue.iig.cpp",
+      "name": "IODispatchQueue",
+      "post_variant_sha256": "b75d8edff92425986a677cea8d233fac3ca1444d88c3bae38c26071bbd52501c",
+      "pre_variant_sha256": "199a0d63ef9a862f181f1985b725e8c8b11acaffb8f4224a3185181d6d1e83c0"
+    },
+    {
+      "diff_hunks": 5,
+      "diff_sha256": "f9fad0505604ba53092f549c90dbd7570d239f044266249d63e4929cf07bbe23",
+      "file": "IOEventLink.iig.cpp",
+      "name": "IOEventLink",
+      "post_variant_sha256": "eaaaa535381cff839ce197c251a397faa03689c91f0949ca99755226eb127ad1",
+      "pre_variant_sha256": "34da5db6ded6e84895413be6406c365b474c3acd81d50e09e20d91d653589712"
+    },
+    {
+      "diff_hunks": 5,
+      "diff_sha256": "7fc0a95775f46e86f5d5bf073d486a438a717e31502bf9ac0da9cb90dfa5c2a2",
+      "file": "IOWorkGroup.iig.cpp",
+      "name": "IOWorkGroup",
+      "post_variant_sha256": "a2b5e4bd46dba5d8deffe7aec1adcaf68d954f671cf04cc78d9f0919937a37ba",
+      "pre_variant_sha256": "18218ba658b0bad233e82bafde45245637e17c14de70e440d82f748665c02ccf"
+    }
+  ]
+}

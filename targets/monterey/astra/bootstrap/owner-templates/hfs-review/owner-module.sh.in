@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+[[ $(hostname -s) == @OWNER_HOST@ && $(id -un) == @OWNER_USER@ && $# == 1 ]]
+exec 9<../../../.xnulinux-storage.lock
+flock -n 9 || { echo busy; exit 1; }
+sha256sum --strict --quiet -c - <<EOF
+48c0d5caeda8c13920bad83e0b3371a6582b2aa36e713e0440489ce75dce2f7f  hfs-review/module-candidate/SHA256SUMS
+037b3c1db22d5bc2a35dae86bbb4ad82a28d41cec412e1bc580b2d538dca2b44  hfs-review/components/HFS-1065.sha256
+EOF
+(cd hfs-review/components; sha256sum --strict --quiet -c HFS-1065.sha256)
+case $1 in
+--check) check=1; output=(--dir /work/out);;
+--module) check=0; dest=$(mktemp -d "$PWD/hfs-review/module-run.XXXXXXXX"); echo "$dest"; output=(--bind "$dest" /work/out);;
+*) exit 2;;
+esac
+bwrap --die-with-parent --unshare-net --unshare-pid --clearenv --setenv PATH /usr/sbin:/usr/bin:/sbin:/bin --setenv HOME /tmp --setenv ASTRA_CHECK_ONLY "$check" \
+ --ro-bind "$PWD/toolroot" / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /work \
+ --ro-bind "$PWD/owner-wsl/runs/@PARENT_BUILD@/build" /work/build \
+ --ro-bind "$PWD/run/source/src" /source --ro-bind "$PWD/inputs" /inputs \
+ --ro-bind "$PWD/hfs-review/module-candidate" /candidate --ro-bind "$PWD/hfs-review/components" /work/components \
+ "${output[@]}" --chdir /work /bin/bash /candidate/recipes/astra-xnu-module.sh /work/build /inputs/module/loader /work/components /inputs/parent/media/terminal.iso /work/out

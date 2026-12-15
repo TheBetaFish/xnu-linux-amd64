@@ -1,0 +1,27 @@
+--- a/iokit/Kernel/IORangeAllocator.cpp
++++ b/iokit/Kernel/IORangeAllocator.cpp
+@@ -54,8 +54,24 @@
+ 	IORangeScalar       end;
+ };
+ 
++// Match the startup dispatcher signature, then call the actual typed provider.
++__startup_func
++static void range_startup_lck_grp_startup_init(const void *arg)
++{
++	lck_grp_startup_init(static_cast<struct lck_grp_spec *>(const_cast<void *>(arg)));
++}
++__startup_func
++static void range_startup_lck_mtx_startup_init(const void *arg)
++{
++	lck_mtx_startup_init(static_cast<struct lck_mtx_startup_spec *>(const_cast<void *>(arg)));
++}
++
++#pragma push_macro("__STARTUP_FUNC_CAST")
++#undef __STARTUP_FUNC_CAST
++#define __STARTUP_FUNC_CAST(func, a) range_startup_ ## func
+ LCK_GRP_DECLARE(range_allocator_grp, "range_allocator_grp");
+ LCK_MTX_DECLARE(gIORangeAllocatorLock, &range_allocator_grp);
++#pragma pop_macro("__STARTUP_FUNC_CAST")
+ 
+ #define LOCK()          \
+ 	if( options & kLocking)	lck_mtx_lock( &gIORangeAllocatorLock )

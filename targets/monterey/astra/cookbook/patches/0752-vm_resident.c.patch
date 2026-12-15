@@ -1,0 +1,37 @@
+--- a/osfmk/vm/vm_resident.c
++++ b/osfmk/vm/vm_resident.c
+@@ -1054,6 +1054,7 @@
+ 	 */
+ 	kernel_startup_initialize_upto(STARTUP_SUB_PMAP_STEAL);
+ 
++
+ 	/*
+ 	 *	Allocate (and initialize) the virtual-to-physical
+ 	 *	table hash buckets.
+@@ -1130,6 +1131,7 @@
+ 	    pmap_steal_memory(vm_page_bucket_count *
+ 	    sizeof(vm_page_bucket_t));
+ 
++
+ 	kernel_debug_string_early("vm_page_bucket_locks");
+ 	vm_page_bucket_locks = (lck_spin_t *)
+ 	    pmap_steal_memory(vm_page_bucket_lock_count *
+@@ -1414,6 +1416,7 @@
+ 
+ 	vm_pages = (vm_page_t) pmap_steal_freeable_memory(npages * sizeof *vm_pages);
+ 
++
+ 	/*
+ 	 * Check if we want to initialize pages to a known value
+ 	 */
+@@ -1594,6 +1597,10 @@
+ 		if (vm_himemory_mode) {
+ 			vm_page_release_startup(&vm_pages[i]);
+ 		}
++#if defined(XNUL_STANDALONE_TCG_DIAGNOSTIC)
++		{ extern void xnul_native_early_clock_stop(void);
++		  if (i == 121186) xnul_native_early_clock_stop(); }
++#endif
+ 	}
+ 	vm_page_pages = vm_pages_count; /* used to report to user space */
+ 

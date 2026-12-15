@@ -1,0 +1,787 @@
+--- /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-port-direction-probe-01/monterey/generated/DriverKit/IOMemoryDescriptor.iig.cpp
++++ /workspace/research/m1.5/full-kernel-build-2026-11-25/iig-wire-array-families-01/IOMemoryDescriptor/IOMemoryDescriptor.iig.cpp
+@@ -17,36 +17,8 @@
+ 
+ 
+ 
+-/* XNU 8020 kernel-only compatibility probe. No IORPC ABI field additions. */
+ #if KERNEL
+-static IORPCMessage *xnulinux_checked_rpc_content(const IORPC rpc)
+-{
+-    IORPCMessageMach *mach = rpc.message;
+-    if (!mach || rpc.sendSize < sizeof(*mach) + sizeof(IORPCMessage))
+-        return NULL;
+-    const size_t n = mach->msgh.msgh_size;
+-    if (n > rpc.sendSize || n < sizeof(*mach) + sizeof(IORPCMessage) ||
+-        mach->msgh.msgh_id != kIORPCVersion190615)
+-        return NULL;
+-    size_t offset = sizeof(*mach);
+-    for (uint32_t i = 0; i < mach->msgh_body.msgh_descriptor_count; ++i) {
+-        /* Validate a descriptor before letting the pinned implementation walk it.
+-         * x86_64 kernel port and OOL descriptors have the same size. */
+-        static_assert(sizeof(mach_msg_port_descriptor_t) == sizeof(mach_msg_ool_descriptor_t), "descriptor width");
+-        if (n - offset < sizeof(mach_msg_port_descriptor_t) + sizeof(IORPCMessage))
+-            return NULL;
+-        const auto *desc = (const mach_msg_port_descriptor_t *)((const char *)mach + offset);
+-        if (desc->type != MACH_MSG_PORT_DESCRIPTOR && desc->type != MACH_MSG_OOL_DESCRIPTOR)
+-            return NULL;
+-        offset += sizeof(*desc);
+-    }
+-    if (n - offset < sizeof(IORPCMessage)) return NULL;
+-    auto *content = IORPCMessageFromMach(mach, false);
+-    if ((const char *)content != (const char *)mach + offset) return NULL;
+-    if (content->objectRefs > (n - offset - sizeof(IORPCMessage))/sizeof(OSObjectRef))
+-        return NULL;
+-    return content;
+-}
++#include "array-bounds.h"
+ #endif
+ 
+ #if __has_builtin(__builtin_load_member_function_pointer)
+@@ -71,7 +43,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+-    IOMemoryDescriptor__CopyState_Msg_Content content;
++    unsigned char content[sizeof(IOMemoryDescriptor__CopyState_Msg_Content)];
+ };
+ #pragma pack()
+ #define IOMemoryDescriptor__CopyState_Msg_ObjRefs (1)
+@@ -89,7 +61,7 @@
+ struct IOMemoryDescriptor__CopyState_Rpl_With_Content
+ {
+     IORPCMessageMach           mach;
+-    IOMemoryDescriptor__CopyState_Rpl_Content content;
++    unsigned char content[sizeof(IOMemoryDescriptor__CopyState_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IOMemoryDescriptor__CopyState_Rpl_ObjRefs (0)
+@@ -126,7 +98,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+-    IOMemoryDescriptor_CreateMapping_Msg_Content content;
++    unsigned char content[sizeof(IOMemoryDescriptor_CreateMapping_Msg_Content)];
+ };
+ #pragma pack()
+ #define IOMemoryDescriptor_CreateMapping_Msg_ObjRefs (1)
+@@ -146,7 +118,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t map__descriptor;
+-    IOMemoryDescriptor_CreateMapping_Rpl_Content content;
++    unsigned char content[sizeof(IOMemoryDescriptor_CreateMapping_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IOMemoryDescriptor_CreateMapping_Rpl_ObjRefs (1)
+@@ -184,7 +156,7 @@
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+     mach_msg_port_descriptor_t ofDescriptor__descriptor;
+-    IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_Content content;
++    unsigned char content[sizeof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_Content)];
+ };
+ #pragma pack()
+ #define IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_ObjRefs (2)
+@@ -204,7 +176,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t memory__descriptor;
+-    IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_Content content;
++    unsigned char content[sizeof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_ObjRefs (1)
+@@ -241,7 +213,7 @@
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t __object__descriptor;
+     mach_msg_port_descriptor_t withDescriptors__descriptor[32];
+-    IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_Content content;
++    unsigned char content[sizeof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_Content)];
+ };
+ #pragma pack()
+ #define IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_ObjRefs (33)
+@@ -261,7 +233,7 @@
+ {
+     IORPCMessageMach           mach;
+     mach_msg_port_descriptor_t memory__descriptor;
+-    IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_Content content;
++    unsigned char content[sizeof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_Content)];
+ };
+ #pragma pack()
+ #define IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_ObjRefs (1)
+@@ -386,7 +358,36 @@
+ 
+ #endif /* !KERNEL */
+ 
+-#define MESSAGE_CONTENT(__field) (message->content.__field)
++#if !KERNEL
++#error Kernel-only experimental implementation
++#endif
++static_assert(sizeof(IOMemoryDescriptor__CopyState_Msg_With_Content) == 84, "wire layout");
++static_assert(alignof(IOMemoryDescriptor__CopyState_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IOMemoryDescriptor__CopyState_Msg_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IOMemoryDescriptor__CopyState_Rpl_With_Content) == 76, "wire layout");
++static_assert(alignof(IOMemoryDescriptor__CopyState_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IOMemoryDescriptor__CopyState_Rpl_With_Content,content) == 36, "wire layout");
++static_assert(sizeof(IOMemoryDescriptor_CreateMapping_Msg_With_Content) == 124, "wire layout");
++static_assert(alignof(IOMemoryDescriptor_CreateMapping_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IOMemoryDescriptor_CreateMapping_Msg_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IOMemoryDescriptor_CreateMapping_Rpl_With_Content) == 84, "wire layout");
++static_assert(alignof(IOMemoryDescriptor_CreateMapping_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IOMemoryDescriptor_CreateMapping_Rpl_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content) == 132, "wire layout");
++static_assert(alignof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content,content) == 68, "wire layout");
++static_assert(sizeof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_With_Content) == 84, "wire layout");
++static_assert(alignof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content) == 868, "wire layout");
++static_assert(alignof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content,content) == 564, "wire layout");
++static_assert(sizeof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_With_Content) == 84, "wire layout");
++static_assert(alignof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_With_Content) == 4, "wire layout");
++static_assert(__builtin_offsetof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_With_Content,content) == 52, "wire layout");
++static_assert(sizeof(_IOMDPrivateState)==16 && alignof(_IOMDPrivateState)==8, "state ABI");
++static_assert(sizeof(((IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_Content*)nullptr)->__withDescriptors)==32*sizeof(OSObjectRef), "descriptor array");
++#define MESSAGE_CONTENT(__field) (requestContent.__field)
+ 
+ kern_return_t
+ IOMemoryDescriptor::Dispatch(const IORPC rpc)
+@@ -399,25 +400,26 @@
+ {
+     kern_return_t ret = kIOReturnUnsupported;
+ #if KERNEL
+-    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++    XnuWireView view = {};
++    if (!xnu_wire_read(rpc.message, rpc.sendSize, false, nullptr, 0, view)) return kIOReturnIPCError;
++    switch (view.header.msgid)
+ #else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
++    if (!msg) return kIOReturnIPCError;
++    switch (msg->msgid)
+ #endif
+-    if (!msg) return kIOReturnIPCError;
+-
+-    switch (msg->msgid)
+     {
+ #if KERNEL
+         case IOMemoryDescriptor__CopyState_ID:
+         {
+-            ret = IOMemoryDescriptor::_CopyState_Invoke(rpc, self, SimpleMemberFunctionCast(IOMemoryDescriptor::_CopyState_Handler, *self, &IOMemoryDescriptor::_CopyState_Impl));
++            ret = IOMemoryDescriptor::_CopyState_Invoke(rpc, self, +[](OSMetaClassBase *target, _IOMDPrivateState * state) -> kern_return_t { return static_cast<IOMemoryDescriptor *>(target)->_CopyState_Impl(state); });
+             break;
+         }
+ #endif /* !KERNEL */
+ #if KERNEL
+         case IOMemoryDescriptor_CreateMapping_ID:
+         {
+-            ret = IOMemoryDescriptor::CreateMapping_Invoke(rpc, self, SimpleMemberFunctionCast(IOMemoryDescriptor::CreateMapping_Handler, *self, &IOMemoryDescriptor::CreateMapping_Impl));
++            ret = IOMemoryDescriptor::CreateMapping_Invoke(rpc, self, +[](OSMetaClassBase *target, uint64_t options, uint64_t address, uint64_t offset, uint64_t length, uint64_t alignment, IOMemoryMap ** map) -> kern_return_t { return static_cast<IOMemoryDescriptor *>(target)->CreateMapping_Impl(options, address, offset, length, alignment, map); });
+             break;
+         }
+ #endif /* !KERNEL */
+@@ -442,13 +444,14 @@
+ 
+     kern_return_t ret = kIOReturnUnsupported;
+ #if KERNEL
+-    IORPCMessage * msg = xnulinux_checked_rpc_content(rpc);
++    XnuWireView view = {};
++    if (!xnu_wire_read(rpc.message, rpc.sendSize, false, nullptr, 0, view)) return kIOReturnIPCError;
++    switch (view.header.msgid)
+ #else
+     IORPCMessage * msg = IORPCMessageFromMach(rpc.message, false);
++    if (!msg) return kIOReturnIPCError;
++    switch (msg->msgid)
+ #endif
+-    if (!msg) return kIOReturnIPCError;
+-
+-    switch (msg->msgid)
+     {
+ #if KERNEL
+         case IOMemoryDescriptor_CreateSubMemoryDescriptor_ID:
+@@ -487,37 +490,48 @@
+     struct IOMemoryDescriptor__CopyState_Msg_With_Content * msg = &buf.msg;
+     struct IOMemoryDescriptor__CopyState_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IOMemoryDescriptor__CopyState_Msg_Content requestContent = {};
++    IOMemoryDescriptor__CopyState_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 1*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IOMemoryDescriptor__CopyState_ID;
+-    msg->content.__object = (OSObjectRef) this;
+-    msg->content.__hdr.objectRefs = IOMemoryDescriptor__CopyState_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IOMemoryDescriptor__CopyState_ID;
++    requestContent.__object = (OSObjectRef) this;
++    requestContent.__hdr.objectRefs = IOMemoryDescriptor__CopyState_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 1;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, nullptr, 0, view) ||
++            view.descriptorCount != 0 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IOMemoryDescriptor__CopyState_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IOMemoryDescriptor__CopyState_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IOMemoryDescriptor__CopyState_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 0) { ret = kIOReturnIPCError; break; };
+-            if (IOMemoryDescriptor__CopyState_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IOMemoryDescriptor__CopyState_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+     if (kIOReturnSuccess == ret)
+     {
+-        if (state) *state = rpl->content.state;
++        if (state) *state = replyContent.state;
+     }
+ 
+ 
+@@ -547,48 +561,60 @@
+     struct IOMemoryDescriptor_CreateMapping_Msg_With_Content * msg = &buf.msg;
+     struct IOMemoryDescriptor_CreateMapping_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IOMemoryDescriptor_CreateMapping_Msg_Content requestContent = {};
++    IOMemoryDescriptor_CreateMapping_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 0*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IOMemoryDescriptor_CreateMapping_ID;
+-    msg->content.__object = (OSObjectRef) this;
+-    msg->content.__hdr.objectRefs = IOMemoryDescriptor_CreateMapping_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IOMemoryDescriptor_CreateMapping_ID;
++    requestContent.__object = (OSObjectRef) this;
++    requestContent.__hdr.objectRefs = IOMemoryDescriptor_CreateMapping_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 1;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+-    msg->content.options = options;
+-
+-    msg->content.address = address;
+-
+-    msg->content.offset = offset;
+-
+-    msg->content.length = length;
+-
+-    msg->content.alignment = alignment;
+-
++    requestContent.options = options;
++
++    requestContent.address = address;
++
++    requestContent.offset = offset;
++
++    requestContent.length = length;
++
++    requestContent.alignment = alignment;
++
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     if (supermethod) ret = supermethod((OSObject *)this, rpc);
+     else             ret = ((OSObject *)this)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        const unsigned char replyTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, replyTypes, 1, view) ||
++            view.descriptorCount != 1 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IOMemoryDescriptor_CreateMapping_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IOMemoryDescriptor_CreateMapping_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IOMemoryDescriptor_CreateMapping_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 1) { ret = kIOReturnIPCError; break; };
+-            if (IOMemoryDescriptor_CreateMapping_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IOMemoryDescriptor_CreateMapping_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+     if (kIOReturnSuccess == ret)
+     {
+-        *map = OSDynamicCast(IOMemoryMap, (OSObject *) rpl->content.map);
+-        if (rpl->content.map && !*map) ret = kIOReturnBadArgument;
++        *map = OSDynamicCast(IOMemoryMap, (OSObject *) replyContent.map);
++        if (replyContent.map && !*map) ret = kIOReturnBadArgument;
+     }
+ 
+ 
+@@ -616,46 +642,58 @@
+     struct IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content * msg = &buf.msg;
+     struct IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_Content requestContent = {};
++    IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 0*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IOMemoryDescriptor_CreateSubMemoryDescriptor_ID;
+-    msg->content.__object = (OSObjectRef) OSTypeID(IOMemoryDescriptor);
+-    msg->content.__hdr.objectRefs = IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IOMemoryDescriptor_CreateSubMemoryDescriptor_ID;
++    requestContent.__object = (OSObjectRef) OSTypeID(IOMemoryDescriptor);
++    requestContent.__hdr.objectRefs = IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 2;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+-    msg->content.memoryDescriptorCreateOptions = memoryDescriptorCreateOptions;
+-
+-    msg->content.offset = offset;
+-
+-    msg->content.length = length;
++    requestContent.memoryDescriptorCreateOptions = memoryDescriptorCreateOptions;
++
++    requestContent.offset = offset;
++
++    requestContent.length = length;
+ 
+     msg->ofDescriptor__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+-    msg->content.ofDescriptor = (OSObjectRef) ofDescriptor;
+-
++    requestContent.ofDescriptor = (OSObjectRef) ofDescriptor;
++
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     ret = OSMTypeID(IOMemoryDescriptor)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        const unsigned char replyTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, replyTypes, 1, view) ||
++            view.descriptorCount != 1 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IOMemoryDescriptor_CreateSubMemoryDescriptor_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IOMemoryDescriptor_CreateSubMemoryDescriptor_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 1) { ret = kIOReturnIPCError; break; };
+-            if (IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+     if (kIOReturnSuccess == ret)
+     {
+-        *memory = OSDynamicCast(IOMemoryDescriptor, (OSObject *) rpl->content.memory);
+-        if (rpl->content.memory && !*memory) ret = kIOReturnBadArgument;
++        *memory = OSDynamicCast(IOMemoryDescriptor, (OSObject *) replyContent.memory);
++        if (replyContent.memory && !*memory) ret = kIOReturnBadArgument;
+     }
+ 
+ 
+@@ -682,45 +720,59 @@
+     struct IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content * msg = &buf.msg;
+     struct IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_With_Content * rpl = &buf.rpl.rpl;
+ 
++    IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_Content requestContent = {};
++    IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_Content replyContent = {};
+     memset(msg, 0, sizeof(*msg));
+     msg->mach.msgh.msgh_id   = kIORPCVersion190615;
+     msg->mach.msgh.msgh_size = sizeof(*msg);
+-    msg->content.__hdr.flags = 0*kIORPCMessageOneway
++    requestContent.__hdr.flags = 0*kIORPCMessageOneway
+                              | 0*kIORPCMessageSimpleReply
+                              | 0*kIORPCMessageLocalHost
+                              | 0*kIORPCMessageOnqueue;
+-    msg->content.__hdr.msgid = IOMemoryDescriptor_CreateWithMemoryDescriptors_ID;
+-    msg->content.__object = (OSObjectRef) OSTypeID(IOMemoryDescriptor);
+-    msg->content.__hdr.objectRefs = IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_ObjRefs;
++    requestContent.__hdr.msgid = IOMemoryDescriptor_CreateWithMemoryDescriptors_ID;
++    requestContent.__object = (OSObjectRef) OSTypeID(IOMemoryDescriptor);
++    requestContent.__hdr.objectRefs = IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_ObjRefs;
+     msg->mach.msgh_body.msgh_descriptor_count = 33;
+ 
+     msg->__object__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
+-    msg->content.memoryDescriptorCreateOptions = memoryDescriptorCreateOptions;
+-
+-    msg->content.withDescriptorsCount = withDescriptorsCount;
++    requestContent.memoryDescriptorCreateOptions = memoryDescriptorCreateOptions;
++
++    requestContent.withDescriptorsCount = withDescriptorsCount;
+ 
+     for (unsigned int idx = 0; idx < 32; idx++) msg->withDescriptors__descriptor[idx].type = MACH_MSG_PORT_DESCRIPTOR;
+-    if (withDescriptorsCount > (sizeof(msg->content.__withDescriptors) / sizeof(msg->content.__withDescriptors[0]))) return kIOReturnOverrun;
+-    bcopy(withDescriptors, &msg->content.__withDescriptors[0], withDescriptorsCount * sizeof(msg->content.__withDescriptors[0]));
+-
++    if (withDescriptorsCount > xnu_array_max) return kIOReturnOverrun;
++    if (!xnu_array_count(withDescriptorsCount) || !withDescriptors || !memory) return kIOReturnBadArgument;
++    for (uint32_t idx=0; idx<withDescriptorsCount; ++idx)
++        requestContent.__withDescriptors[idx] = (OSObjectRef) withDescriptors[idx];
++
++    __builtin_memcpy(msg->content, &requestContent, sizeof(requestContent));
+     IORPC rpc = { .message = &buf.msg.mach, .reply = &buf.rpl.rpl.mach, .sendSize = sizeof(buf.msg), .replySize = sizeof(buf.rpl) };
+     ret = OSMTypeID(IOMemoryDescriptor)->Invoke(rpc);
+ 
++    if (kIOReturnSuccess == ret) {
++        XnuWireView view = {};
++        const unsigned char replyTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++        if (!xnu_wire_read(rpl, sizeof(buf.rpl), true, replyTypes, 1, view) ||
++            view.descriptorCount != 1 || view.wireSize != sizeof(*rpl) ||
++            view.contentOffset != __builtin_offsetof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_With_Content, content))
++            return kIOReturnIPCError;
++        __builtin_memcpy(&replyContent, rpl->content, sizeof(replyContent));
++    }
+     if (kIOReturnSuccess == ret)
+     do {
+         {
+             if (rpl->mach.msgh.msgh_size                  != sizeof(*rpl)) { ret = kIOReturnIPCError; break; };
+-            if (rpl->content.__hdr.msgid                  != IOMemoryDescriptor_CreateWithMemoryDescriptors_ID) { ret = kIOReturnIPCError; break; };
++            if (replyContent.__hdr.msgid                  != IOMemoryDescriptor_CreateWithMemoryDescriptors_ID) { ret = kIOReturnIPCError; break; };
+             if (rpl->mach.msgh_body.msgh_descriptor_count != 1) { ret = kIOReturnIPCError; break; };
+-            if (IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_ObjRefs   != rpl->content.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
++            if (IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_ObjRefs   != replyContent.__hdr.objectRefs) { ret = kIOReturnIPCError; break; };
+         }
+     }
+     while (false);
+     if (kIOReturnSuccess == ret)
+     {
+-        *memory = OSDynamicCast(IOMemoryDescriptor, (OSObject *) rpl->content.memory);
+-        if (rpl->content.memory && !*memory) ret = kIOReturnBadArgument;
++        *memory = OSDynamicCast(IOMemoryDescriptor, (OSObject *) replyContent.memory);
++        if (replyContent.memory && !*memory) ret = kIOReturnBadArgument;
+     }
+ 
+ 
+@@ -732,39 +784,34 @@
+         OSMetaClassBase * target,
+         _CopyState_Handler func)
+ {
+-    IOMemoryDescriptor__CopyState_Invocation rpc = { _rpc };
+-    IOMemoryDescriptor__CopyState_Rpl_With_Content * reply = rpc.reply;
+-    const IOMemoryDescriptor__CopyState_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IOMemoryDescriptor__CopyState_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IOMemoryDescriptor__CopyState_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IOMemoryDescriptor__CopyState_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 1, view) ||
++        view.wireSize < sizeof(IOMemoryDescriptor__CopyState_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IOMemoryDescriptor__CopyState_Msg_With_Content, content) ||
++        view.header.objectRefs != IOMemoryDescriptor__CopyState_Msg_ObjRefs ||
++        view.header.msgid != IOMemoryDescriptor__CopyState_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    auto *reply = reinterpret_cast<IOMemoryDescriptor__CopyState_Rpl_With_Content *>(rpc.reply);
++    IOMemoryDescriptor__CopyState_Rpl_Content replyContent = {};
+     kern_return_t ret;
+-
+-    if (1 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IOMemoryDescriptor__CopyState_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IOMemoryDescriptor__CopyState_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+-
+     ret = (*func)(target,
+-        &reply->content.state);
++        &replyContent.state);
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IOMemoryDescriptor__CopyState_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.__hdr.msgid = IOMemoryDescriptor__CopyState_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 0;
+-    reply->content.__hdr.objectRefs = IOMemoryDescriptor__CopyState_Rpl_ObjRefs;
+-
++    replyContent.__hdr.objectRefs = IOMemoryDescriptor__CopyState_Rpl_ObjRefs;
++
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -773,45 +820,46 @@
+         OSMetaClassBase * target,
+         CreateMapping_Handler func)
+ {
+-    IOMemoryDescriptor_CreateMapping_Invocation rpc = { _rpc };
+-    IOMemoryDescriptor_CreateMapping_Rpl_With_Content * reply = rpc.reply;
+-    const IOMemoryDescriptor_CreateMapping_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IOMemoryDescriptor_CreateMapping_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IOMemoryDescriptor_CreateMapping_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!target || !func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IOMemoryDescriptor_CreateMapping_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 1, view) ||
++        view.wireSize < sizeof(IOMemoryDescriptor_CreateMapping_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IOMemoryDescriptor_CreateMapping_Msg_With_Content, content) ||
++        view.header.objectRefs != IOMemoryDescriptor_CreateMapping_Msg_ObjRefs ||
++        view.header.msgid != IOMemoryDescriptor_CreateMapping_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IOMemoryDescriptor_CreateMapping_Msg_With_Content *>(rpc.message);
++    IOMemoryDescriptor_CreateMapping_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IOMemoryDescriptor_CreateMapping_Rpl_With_Content *>(rpc.reply);
++    IOMemoryDescriptor_CreateMapping_Rpl_Content replyContent = {};
+     kern_return_t ret;
+-
+-    if (1 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IOMemoryDescriptor_CreateMapping_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IOMemoryDescriptor_CreateMapping_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+-
++    IOMemoryMap *resultObject = nullptr;
+     ret = (*func)(target,
+         MESSAGE_CONTENT(options),
+         MESSAGE_CONTENT(address),
+         MESSAGE_CONTENT(offset),
+         MESSAGE_CONTENT(length),
+         MESSAGE_CONTENT(alignment),
+-        (IOMemoryMap **)&reply->content.map);
++        &resultObject);
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IOMemoryDescriptor_CreateMapping_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.map = (OSObjectRef) resultObject;
++    replyContent.__hdr.msgid = IOMemoryDescriptor_CreateMapping_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 1;
+-    reply->content.__hdr.objectRefs = IOMemoryDescriptor_CreateMapping_Rpl_ObjRefs;
++    replyContent.__hdr.objectRefs = IOMemoryDescriptor_CreateMapping_Rpl_ObjRefs;
++    reply->map__descriptor = {};
+     reply->map__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -819,46 +867,48 @@
+ IOMemoryDescriptor::CreateSubMemoryDescriptor_Invoke(const IORPC _rpc,
+         CreateSubMemoryDescriptor_Handler func)
+ {
+-    IOMemoryDescriptor_CreateSubMemoryDescriptor_Invocation rpc = { _rpc };
+-    IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_With_Content * reply = rpc.reply;
+-    const IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 2, view) ||
++        view.wireSize < sizeof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content, content) ||
++        view.header.objectRefs != IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_ObjRefs ||
++        view.header.msgid != IOMemoryDescriptor_CreateSubMemoryDescriptor_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content *>(rpc.message);
++    IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_With_Content *>(rpc.reply);
++    IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_Content replyContent = {};
+     kern_return_t ret;
+     IOMemoryDescriptor * ofDescriptor;
+-
+-    if (2 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IOMemoryDescriptor_CreateSubMemoryDescriptor_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+     ofDescriptor = OSDynamicCast(IOMemoryDescriptor, (OSObject *) MESSAGE_CONTENT(ofDescriptor));
+     if (!ofDescriptor && MESSAGE_CONTENT(ofDescriptor)) return (kIOReturnBadArgument);
+ 
++    IOMemoryDescriptor *resultObject = nullptr;
+     ret = (*func)(        MESSAGE_CONTENT(memoryDescriptorCreateOptions),
+         MESSAGE_CONTENT(offset),
+         MESSAGE_CONTENT(length),
+         ofDescriptor,
+-        (IOMemoryDescriptor **)&reply->content.memory);
++        &resultObject);
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IOMemoryDescriptor_CreateSubMemoryDescriptor_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.memory = (OSObjectRef) resultObject;
++    replyContent.__hdr.msgid = IOMemoryDescriptor_CreateSubMemoryDescriptor_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 1;
+-    reply->content.__hdr.objectRefs = IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_ObjRefs;
++    replyContent.__hdr.objectRefs = IOMemoryDescriptor_CreateSubMemoryDescriptor_Rpl_ObjRefs;
++    reply->memory__descriptor = {};
+     reply->memory__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 
+@@ -866,64 +916,52 @@
+ IOMemoryDescriptor::CreateWithMemoryDescriptors_Invoke(const IORPC _rpc,
+         CreateWithMemoryDescriptors_Handler func)
+ {
+-    IOMemoryDescriptor_CreateWithMemoryDescriptors_Invocation rpc = { _rpc };
+-    IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_With_Content * reply = rpc.reply;
+-    const IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content * message = rpc.message;
+-#if KERNEL
+-    static_assert(sizeof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Invocation) == sizeof(IORPC), "old IORPC view");
+-    if (!message || rpc.sendSize < sizeof(*message)) return kIOReturnIPCError;
+-    if (message->mach.msgh.msgh_size < sizeof(*message)) return kIOReturnIPCError;
+-    if (xnulinux_checked_rpc_content(_rpc) != &message->content.__hdr) return kIOReturnIPCError;
+-    if (IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_ObjRefs != message->content.__hdr.objectRefs) return kIOReturnIPCError;
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return kIOReturnIPCError;
+-#endif
+-#if __has_builtin(__builtin_assume)
+-    if (reply == NULL) return kIOReturnIPCError;
+-#endif /* __has_builtin(__builtin_assume) */
++    const IORPC &rpc = _rpc;
++    const unsigned char requestTypes[] = {MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR, MACH_MSG_PORT_DESCRIPTOR};
++    XnuWireView view = {};
++    if (!func || !rpc.message || (reinterpret_cast<uintptr_t>(rpc.message) % 4) ||
++        !rpc.reply || (reinterpret_cast<uintptr_t>(rpc.reply) % 4) ||
++        rpc.replySize < sizeof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_With_Content) ||
++        !xnu_wire_read(rpc.message, rpc.sendSize, false, requestTypes, 33, view) ||
++        view.wireSize < sizeof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content) ||
++        view.contentOffset != __builtin_offsetof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content, content) ||
++        view.header.objectRefs != IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_ObjRefs ||
++        view.header.msgid != IOMemoryDescriptor_CreateWithMemoryDescriptors_ID || (view.header.flags & kIORPCMessageOneway))
++        return kIOReturnIPCError;
++    const auto *message = reinterpret_cast<const IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content *>(rpc.message);
++    IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_Content requestContent;
++    __builtin_memcpy(&requestContent, message->content, sizeof(requestContent));
++    auto *reply = reinterpret_cast<IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_With_Content *>(rpc.reply);
++    IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_Content replyContent = {};
+     kern_return_t ret;
+-    uint32_t withDescriptorsCount = (sizeof(MESSAGE_CONTENT(__withDescriptors)) / sizeof(MESSAGE_CONTENT(__withDescriptors[0])));
+-#pragma clang diagnostic push
+-#pragma clang diagnostic ignored "-Wtautological-unsigned-zero-compare"
+-    if (MESSAGE_CONTENT(withDescriptorsCount) >= 0 && withDescriptorsCount > MESSAGE_CONTENT(withDescriptorsCount)) withDescriptorsCount = MESSAGE_CONTENT(withDescriptorsCount);
+-#pragma clang diagnostic pop
+-#if !__LP64__
+-    IOMemoryDescriptor * withDescriptors[32] = {};
+-#else /* !__LP64__ */
+-    IOMemoryDescriptor ** withDescriptors;
+-#endif /* __LP64__ */
+-
+-    if (33 != message->mach.msgh_body.msgh_descriptor_count) return (kIOReturnIPCError);
+-    if (IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_ObjRefs != MESSAGE_CONTENT(__hdr.objectRefs)) return (kIOReturnIPCError);
+-    if (rpc.sendSize < sizeof(IOMemoryDescriptor_CreateWithMemoryDescriptors_Msg_With_Content)) return (kIOReturnIPCError);
+-    if (reply != NULL && rpc.replySize < sizeof(*reply)) return (kIOReturnIPCError);
+-#if !__LP64__
+-    for (unsigned int idx = 0; idx < withDescriptorsCount; idx++)
+-    {
+-        withDescriptors[idx] = (IOMemoryDescriptor *)(uintptr_t)MESSAGE_CONTENT(__withDescriptors[idx]);
+-    }
+-#else /* !__LP64__ */
+-    withDescriptors = (IOMemoryDescriptor **)(uintptr_t) &MESSAGE_CONTENT(__withDescriptors[0]);
+-#endif /* __LP64__ */
+-    for (unsigned int idx = 0; idx < withDescriptorsCount; idx++)
+-    {
+-        if (withDescriptors[idx] && !OSDynamicCast(IOMemoryDescriptor, withDescriptors[idx])) return (kIOReturnBadArgument);
+-    }
+-
++    const uint32_t withDescriptorsCount = requestContent.withDescriptorsCount;
++    if (!xnu_array_count(withDescriptorsCount)) return withDescriptorsCount>xnu_array_max?kIOReturnOverrun:kIOReturnBadArgument;
++    IOMemoryDescriptor *withDescriptors[32] = {};
++    for (uint32_t idx=0;idx<withDescriptorsCount;++idx) {
++        auto *object = (OSObject *)requestContent.__withDescriptors[idx];
++        if (!object) return kIOReturnBadArgument;
++        withDescriptors[idx] = OSDynamicCast(IOMemoryDescriptor,object);
++        if (!withDescriptors[idx]) return kIOReturnBadArgument;
++    }
++    IOMemoryDescriptor *resultObject = nullptr;
+     ret = (*func)(        MESSAGE_CONTENT(memoryDescriptorCreateOptions),
+         withDescriptorsCount,
+         withDescriptors,
+-        (IOMemoryDescriptor **)&reply->content.memory);
++        &resultObject);
+ 
+     if (kIOReturnSuccess != ret) return (ret);
+ 
+-    reply->content.__hdr.msgid = IOMemoryDescriptor_CreateWithMemoryDescriptors_ID;
+-    reply->content.__hdr.flags = kIORPCMessageOneway;
++    replyContent.memory = (OSObjectRef) resultObject;
++    replyContent.__hdr.msgid = IOMemoryDescriptor_CreateWithMemoryDescriptors_ID;
++    replyContent.__hdr.flags = kIORPCMessageOneway;
+     reply->mach.msgh.msgh_id   = kIORPCVersion190615Reply;
+     reply->mach.msgh.msgh_size = sizeof(*reply);
+     reply->mach.msgh_body.msgh_descriptor_count = 1;
+-    reply->content.__hdr.objectRefs = IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_ObjRefs;
++    replyContent.__hdr.objectRefs = IOMemoryDescriptor_CreateWithMemoryDescriptors_Rpl_ObjRefs;
++    reply->memory__descriptor = {};
+     reply->memory__descriptor.type = MACH_MSG_PORT_DESCRIPTOR;
+ 
++    __builtin_memcpy(reply->content, &replyContent, sizeof(replyContent));
+     return (ret);
+ }
+ 

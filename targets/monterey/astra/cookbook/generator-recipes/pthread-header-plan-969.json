@@ -1,0 +1,2118 @@
+{
+  "argv": [
+    "/workspace/research/toolchain/install-llvm-x86_64/bin/clang",
+    "-Dpthread_kern=xnul_pthread_kern",
+    "-Dcurrent_uthread=xnul_pthread_current_uthread",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-03/overlay",
+    "-c",
+    "-g",
+    "-nostdinc",
+    "-target",
+    "x86_64-apple-macos12.5",
+    "-mkernel",
+    "-msoft-float",
+    "-Os",
+    "-std=gnu11",
+    "-fno-builtin",
+    "-fno-common",
+    "-DKERNEL",
+    "-DKERNEL_PRIVATE",
+    "-DPRIVATE",
+    "-DXNU_KERNEL_PRIVATE",
+    "-DMACH_KERNEL_PRIVATE",
+    "-DABSOLUTETIME_SCALAR_TYPE",
+    "-DNEEDS_SCHED_CALL_T",
+    "-D__PTHREAD_EXPOSE_INTERNALS__",
+    "-Werror=implicit-function-declaration",
+    "-Werror=incompatible-pointer-types",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/private",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/include",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-04/port",
+    "-I/workspace/research/toolchain/unixnu-reference/scripts/linux",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/iokit",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/pexpert",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libsa",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/security",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/san",
+    "-I/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS",
+    "/workspace/research/m2/pthread-registration-candidate-968-v2/registration_candidate.c",
+    "-o",
+    "/workspace/research/m2/pthread-registration-candidate-968-v2/registration_candidate.o",
+    "-MD",
+    "-MF",
+    "/workspace/research/m2/pthread-registration-candidate-968-v2/registration_candidate.d",
+    "-Werror=incompatible-function-pointer-types",
+    "-Werror=incompatible-pointer-types",
+    "-Werror=implicit-function-declaration"
+  ],
+  "compiler_sha256": "172fe7ae3a9a26c6a52adfc4b6f1f9c18e832c284d0ecf30f82d109bbabfcc0a",
+  "flags": [
+    "-DPLATFORM_MacOSX",
+    "-UPLATFORM_iPhoneOS",
+    "-UPLATFORM_AppleTVOS",
+    "-UPLATFORM_WatchOS",
+    "-UPLATFORM_BridgeOS",
+    "-UMACH_KERNEL_PRIVATE",
+    "-UBSD_KERNEL_PRIVATE",
+    "-UIOKIT_KERNEL_PRIVATE",
+    "-ULIBKERN_KERNEL_PRIVATE",
+    "-ULIBSA_KERNEL_PRIVATE",
+    "-UPEXPERT_KERNEL_PRIVATE",
+    "-UXNU_KERNEL_PRIVATE",
+    "-URC_ENABLE_XNU_PRODUCT_INFO_FILTER",
+    "-DKERNEL_PRIVATE",
+    "-DKERNEL",
+    "-DPRIVATE",
+    "-UDRIVERKIT",
+    "-U_OPEN_SOURCE_",
+    "-U__OPEN_SOURCE__"
+  ],
+  "pins": {
+    "pthread": "cf9e1c7e611440e511af230905be2cfefc5c6121",
+    "unixnu": "8542980d02b4d2cc5c32ee3542de1760b2562aac",
+    "xnu": "27b03b360a988dfd3dfdf34262bb0042026747cc"
+  },
+  "rows": [
+    {
+      "kind": "candidate",
+      "path": "/workspace/research/m2/pthread-registration-candidate-968-v2/registration_candidate.c",
+      "sha256": "6d8c09ce60b533296694aa0ff2c9bd4b784de33555a29b7ccb3f2c331f4c6cd8"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/types.h",
+      "repo": "xnu",
+      "sha256": "42439743eb629564fa4411ec958f1236333a8d70ba5d6199f62b936b422a3d59",
+      "source": "bsd/sys/types.h",
+      "source_sha256": "912530419f5ac6a3299f63e1d71c0d565d2116da649b70e6b334b1fd1c53363c"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/appleapiopts.h",
+      "repo": "xnu",
+      "sha256": "efd9793f56c08917cf1ddf5108b78240ede88a5bbc8977d6fdaf1684b6b01c1c",
+      "source": "bsd/sys/appleapiopts.h",
+      "source_sha256": "efd9793f56c08917cf1ddf5108b78240ede88a5bbc8977d6fdaf1684b6b01c1c"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/cdefs.h",
+      "repo": "xnu",
+      "sha256": "eaadd7cf34254c0ee926473c6dd4dcb38530bfff2ad267ae1d2647c318792e8c",
+      "source": "bsd/sys/cdefs.h",
+      "source_sha256": "097527c9458ef1fd4d0681d9186e25c8ee11b0fd6549dd9e5c51bebc347ccc8e"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS/ptrcheck.h",
+      "repo": "xnu",
+      "sha256": "cbd5872879c7913a1788b18a0a510eb59f9a7f9082894d37df3d85faffe68ced",
+      "source": "EXTERNAL_HEADERS/ptrcheck.h",
+      "source_sha256": "cbd5872879c7913a1788b18a0a510eb59f9a7f9082894d37df3d85faffe68ced"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/machine/types.h",
+      "repo": "xnu",
+      "sha256": "76e7c59451d996fe674a6fc7e518366609a95875c9b9aec9fd590a3ac138dddd",
+      "source": "bsd/machine/types.h",
+      "source_sha256": "76e7c59451d996fe674a6fc7e518366609a95875c9b9aec9fd590a3ac138dddd"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/types.h",
+      "repo": "xnu",
+      "sha256": "77dda12976c09321a32ddfba6f09af85bd4b755137ca764a2ca38c4aeb1e888f",
+      "source": "bsd/i386/types.h",
+      "source_sha256": "0e044799e0942372540686938544f1a1b3c3d35e1e83e4a28cd52fd4fad8b071"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/_types.h",
+      "repo": "xnu",
+      "sha256": "c789dc19fe2fa181a66bae5a2bebb2a094bd78ca9f5d04ece2d89be5747edc7d",
+      "source": "bsd/i386/_types.h",
+      "source_sha256": "c789dc19fe2fa181a66bae5a2bebb2a094bd78ca9f5d04ece2d89be5747edc7d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_int8_t.h",
+      "repo": "xnu",
+      "sha256": "607f6beede0251eb801e763493df26fd45d46eb951e4ff9cac17f1ac951b8cc0",
+      "source": "bsd/sys/_types/_int8_t.h",
+      "source_sha256": "607f6beede0251eb801e763493df26fd45d46eb951e4ff9cac17f1ac951b8cc0"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_int16_t.h",
+      "repo": "xnu",
+      "sha256": "e40d40ad59c6dc98577b2c7cfdba1121ebfee17b29e093cbd10b7936df496d8e",
+      "source": "bsd/sys/_types/_int16_t.h",
+      "source_sha256": "e40d40ad59c6dc98577b2c7cfdba1121ebfee17b29e093cbd10b7936df496d8e"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_int32_t.h",
+      "repo": "xnu",
+      "sha256": "77127195e57f1690402377ddd72e3dcda684ddf591346f08ef4772dddcbbc281",
+      "source": "bsd/sys/_types/_int32_t.h",
+      "source_sha256": "77127195e57f1690402377ddd72e3dcda684ddf591346f08ef4772dddcbbc281"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_int64_t.h",
+      "repo": "xnu",
+      "sha256": "a2427b34e5e83996bd28d83cec920cf3b82a366af90e767234557bd11fa33a18",
+      "source": "bsd/sys/_types/_int64_t.h",
+      "source_sha256": "a2427b34e5e83996bd28d83cec920cf3b82a366af90e767234557bd11fa33a18"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_u_int8_t.h",
+      "repo": "xnu",
+      "sha256": "7505dbbdf3ecca2b8e585871ad81c0e67a3cb63c97c47abe73fe262e071a3ebb",
+      "source": "bsd/sys/_types/_u_int8_t.h",
+      "source_sha256": "7505dbbdf3ecca2b8e585871ad81c0e67a3cb63c97c47abe73fe262e071a3ebb"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_u_int16_t.h",
+      "repo": "xnu",
+      "sha256": "9dabbd8280c28416a5ba115355678d2540588df1a7251bd9b4a13e30c309a71b",
+      "source": "bsd/sys/_types/_u_int16_t.h",
+      "source_sha256": "9dabbd8280c28416a5ba115355678d2540588df1a7251bd9b4a13e30c309a71b"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_u_int32_t.h",
+      "repo": "xnu",
+      "sha256": "196cba7a865c086bba457758d3b2605a4c1299c54a758366b7d420a585895f1d",
+      "source": "bsd/sys/_types/_u_int32_t.h",
+      "source_sha256": "196cba7a865c086bba457758d3b2605a4c1299c54a758366b7d420a585895f1d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_u_int64_t.h",
+      "repo": "xnu",
+      "sha256": "d096eee54a5acc2c3cd5cf71256d69198ada8f8d82cdb0a717bc8ed65650ad93",
+      "source": "bsd/sys/_types/_u_int64_t.h",
+      "source_sha256": "d096eee54a5acc2c3cd5cf71256d69198ada8f8d82cdb0a717bc8ed65650ad93"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_intptr_t.h",
+      "repo": "xnu",
+      "sha256": "7b45af46d5dc1c1790e726c0eb7c56be27e1245ee027521520a1fdc9ce300448",
+      "source": "bsd/sys/_types/_intptr_t.h",
+      "source_sha256": "7b45af46d5dc1c1790e726c0eb7c56be27e1245ee027521520a1fdc9ce300448"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_uintptr_t.h",
+      "repo": "xnu",
+      "sha256": "e435f739013a22883da08b7d8b8819d6fd421756d025b369fecdee90ff40eb39",
+      "source": "bsd/sys/_types/_uintptr_t.h",
+      "source_sha256": "e435f739013a22883da08b7d8b8819d6fd421756d025b369fecdee90ff40eb39"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types.h",
+      "repo": "xnu",
+      "sha256": "43d31bade38ef9470d8f62398edaec9030857052d47d5e5541a29926cbc5aa88",
+      "source": "bsd/sys/_types.h",
+      "source_sha256": "05c2492e48ffb3929b077b1d191b25495361c87773a761951f9b61b4602b2f3d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/machine/_types.h",
+      "repo": "xnu",
+      "sha256": "f27264f8fdec9f164b4fc2b556f666ed7c5c0e5b88fd9f23db0b731ffa6cf864",
+      "source": "bsd/machine/_types.h",
+      "source_sha256": "f27264f8fdec9f164b4fc2b556f666ed7c5c0e5b88fd9f23db0b731ffa6cf864"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_offsetof.h",
+      "repo": "xnu",
+      "sha256": "54838992f46ae7c3376ccd32b1a30fc8cd40418a1b0ace6bd220b9fffa128320",
+      "source": "bsd/sys/_types/_offsetof.h",
+      "source_sha256": "54838992f46ae7c3376ccd32b1a30fc8cd40418a1b0ace6bd220b9fffa128320"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/machine/endian.h",
+      "repo": "xnu",
+      "sha256": "37f9e1c8599a729e605477a5b6a77cea727fa66816e4585d0dd32e3ba377f450",
+      "source": "bsd/machine/endian.h",
+      "source_sha256": "37f9e1c8599a729e605477a5b6a77cea727fa66816e4585d0dd32e3ba377f450"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/endian.h",
+      "repo": "xnu",
+      "sha256": "6bec69f3330cc4536184b0b4f50493d48e57863de86b31d2d2059d91b3c42db8",
+      "source": "bsd/i386/endian.h",
+      "source_sha256": "6161a4866329ef94f4c4274f1c5d7b3e2673ecc7b8a396fb46c76d71f05cfa4d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_endian.h",
+      "repo": "xnu",
+      "sha256": "3d816215eb4df10c8940c13c9243b74464ede44ebe16c306f385856973117492",
+      "source": "bsd/sys/_endian.h",
+      "source_sha256": "c671de48521b687ae3f7c6279ee8585d54123a04afd7e7862df27377a9348bc2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern/libkern/_OSByteOrder.h",
+      "repo": "xnu",
+      "sha256": "17e0812916668d7179e319a0bc52fb4f2d51d737d06bba4a122bcc1d56f4f69c",
+      "source": "libkern/libkern/_OSByteOrder.h",
+      "source_sha256": "17e0812916668d7179e319a0bc52fb4f2d51d737d06bba4a122bcc1d56f4f69c"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern/libkern/i386/_OSByteOrder.h",
+      "repo": "xnu",
+      "sha256": "ba73efa9978366809f73cfe9a6ded5ce363aba499a5b24d8a43b5c258f3cb9bd",
+      "source": "libkern/libkern/i386/_OSByteOrder.h",
+      "source_sha256": "ba73efa9978366809f73cfe9a6ded5ce363aba499a5b24d8a43b5c258f3cb9bd"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_u_char.h",
+      "repo": "xnu",
+      "sha256": "50e11dbb6152079cdefd9eaf854e3182496130b651142e0fc08fcd1456802e81",
+      "source": "bsd/sys/_types/_u_char.h",
+      "source_sha256": "50e11dbb6152079cdefd9eaf854e3182496130b651142e0fc08fcd1456802e81"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_u_short.h",
+      "repo": "xnu",
+      "sha256": "f78b1ac66a04e293df9a08ce2466401f50075a773c5f64000864b9d59ec4edc9",
+      "source": "bsd/sys/_types/_u_short.h",
+      "source_sha256": "f78b1ac66a04e293df9a08ce2466401f50075a773c5f64000864b9d59ec4edc9"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_u_int.h",
+      "repo": "xnu",
+      "sha256": "85e9858c13fdc4fb614948fbcadec5f5973dbf6874b97464044a3b4e23486978",
+      "source": "bsd/sys/_types/_u_int.h",
+      "source_sha256": "85e9858c13fdc4fb614948fbcadec5f5973dbf6874b97464044a3b4e23486978"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_caddr_t.h",
+      "repo": "xnu",
+      "sha256": "8f3cb6951661925334f0d2b306842b710ba352110234a9f2d688cd79a9848f02",
+      "source": "bsd/sys/_types/_caddr_t.h",
+      "source_sha256": "8f3cb6951661925334f0d2b306842b710ba352110234a9f2d688cd79a9848f02"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_dev_t.h",
+      "repo": "xnu",
+      "sha256": "4ba3d19759544b9f7bf424d2a16a518ff586e31ed968d525440e678cfbb07a5d",
+      "source": "bsd/sys/_types/_dev_t.h",
+      "source_sha256": "4ba3d19759544b9f7bf424d2a16a518ff586e31ed968d525440e678cfbb07a5d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_blkcnt_t.h",
+      "repo": "xnu",
+      "sha256": "3526cf25ca7734bf6bc945c9483727b8c1ab3fde5ad8fb23acad7489e231330d",
+      "source": "bsd/sys/_types/_blkcnt_t.h",
+      "source_sha256": "3526cf25ca7734bf6bc945c9483727b8c1ab3fde5ad8fb23acad7489e231330d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_blksize_t.h",
+      "repo": "xnu",
+      "sha256": "4331ba446f9b5930e5da1dc065c97e258672ed0cbec5b3f0816c228fd0198955",
+      "source": "bsd/sys/_types/_blksize_t.h",
+      "source_sha256": "4331ba446f9b5930e5da1dc065c97e258672ed0cbec5b3f0816c228fd0198955"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_gid_t.h",
+      "repo": "xnu",
+      "sha256": "e687ad58c03701c132a02ebf20699c8cacfd34c3a67271bd2a415a5a8e4a9ea7",
+      "source": "bsd/sys/_types/_gid_t.h",
+      "source_sha256": "e687ad58c03701c132a02ebf20699c8cacfd34c3a67271bd2a415a5a8e4a9ea7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_in_addr_t.h",
+      "repo": "xnu",
+      "sha256": "8da608117e441ff6e6b108d35334d7cf4b346b838522f97bcc621d925e0ba7fe",
+      "source": "bsd/sys/_types/_in_addr_t.h",
+      "source_sha256": "8da608117e441ff6e6b108d35334d7cf4b346b838522f97bcc621d925e0ba7fe"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_in_port_t.h",
+      "repo": "xnu",
+      "sha256": "cf4b90c7af861346ee46c6b9e5d57cfe20bd62a03b1533ee9a369480ace0bac9",
+      "source": "bsd/sys/_types/_in_port_t.h",
+      "source_sha256": "cf4b90c7af861346ee46c6b9e5d57cfe20bd62a03b1533ee9a369480ace0bac9"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_ino_t.h",
+      "repo": "xnu",
+      "sha256": "1e067108b372f2c81cfcad28413d6c0d2b9ef21d34fab740c3c8af059deadfea",
+      "source": "bsd/sys/_types/_ino_t.h",
+      "source_sha256": "1e067108b372f2c81cfcad28413d6c0d2b9ef21d34fab740c3c8af059deadfea"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_ino64_t.h",
+      "repo": "xnu",
+      "sha256": "f143d5c0bfea65489ef89a866e96c9065d7ac28d62c0cec36f79d4dd7269fd13",
+      "source": "bsd/sys/_types/_ino64_t.h",
+      "source_sha256": "f143d5c0bfea65489ef89a866e96c9065d7ac28d62c0cec36f79d4dd7269fd13"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_key_t.h",
+      "repo": "xnu",
+      "sha256": "42e8a3f076c5892d7b8ca5594b15a989eb206df5834070bd2b89b1febb3e9913",
+      "source": "bsd/sys/_types/_key_t.h",
+      "source_sha256": "42e8a3f076c5892d7b8ca5594b15a989eb206df5834070bd2b89b1febb3e9913"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_mode_t.h",
+      "repo": "xnu",
+      "sha256": "7c4261bde41387fc23aefe5dee1e6298ae6b6f5592bca51947fdd9736e0640a6",
+      "source": "bsd/sys/_types/_mode_t.h",
+      "source_sha256": "7c4261bde41387fc23aefe5dee1e6298ae6b6f5592bca51947fdd9736e0640a6"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_nlink_t.h",
+      "repo": "xnu",
+      "sha256": "7cc46bfc5d0f4238c735ff28bb1a8dcefc26d1f0e52b7098a5c89e68bf87288a",
+      "source": "bsd/sys/_types/_nlink_t.h",
+      "source_sha256": "7cc46bfc5d0f4238c735ff28bb1a8dcefc26d1f0e52b7098a5c89e68bf87288a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_id_t.h",
+      "repo": "xnu",
+      "sha256": "fb7255c9872e2a805c206796326e21d47146e22c93c09752126d7166bdaba5e5",
+      "source": "bsd/sys/_types/_id_t.h",
+      "source_sha256": "fb7255c9872e2a805c206796326e21d47146e22c93c09752126d7166bdaba5e5"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_pid_t.h",
+      "repo": "xnu",
+      "sha256": "052a6dbbec8e30623c2d33dd373992f6c5d0c57c57ed4949d2b48c4ab0976487",
+      "source": "bsd/sys/_types/_pid_t.h",
+      "source_sha256": "052a6dbbec8e30623c2d33dd373992f6c5d0c57c57ed4949d2b48c4ab0976487"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_off_t.h",
+      "repo": "xnu",
+      "sha256": "7b07626d71084f1b3220e045089f54fd30f4d736be9cd0449042c5fe411fc569",
+      "source": "bsd/sys/_types/_off_t.h",
+      "source_sha256": "7b07626d71084f1b3220e045089f54fd30f4d736be9cd0449042c5fe411fc569"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_uid_t.h",
+      "repo": "xnu",
+      "sha256": "d2140a65a17943a857381757c0b73a920f35ade41dc9809437c168be457c276a",
+      "source": "bsd/sys/_types/_uid_t.h",
+      "source_sha256": "d2140a65a17943a857381757c0b73a920f35ade41dc9809437c168be457c276a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_clock_t.h",
+      "repo": "xnu",
+      "sha256": "e7be094e48f450875288ef68a59409e530dbe2d9449c78ff3d9ea9d654e0e857",
+      "source": "bsd/sys/_types/_clock_t.h",
+      "source_sha256": "e7be094e48f450875288ef68a59409e530dbe2d9449c78ff3d9ea9d654e0e857"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_size_t.h",
+      "repo": "xnu",
+      "sha256": "466586df6a9fa94dbd17fd65ec89aa8252f6784213508cffb8d5da18f5481842",
+      "source": "bsd/sys/_types/_size_t.h",
+      "source_sha256": "466586df6a9fa94dbd17fd65ec89aa8252f6784213508cffb8d5da18f5481842"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_ssize_t.h",
+      "repo": "xnu",
+      "sha256": "58eb3bdea24b27e6b5fb45e203e476faf2510b5c0aa81a0b45c17b528aa9c192",
+      "source": "bsd/sys/_types/_ssize_t.h",
+      "source_sha256": "58eb3bdea24b27e6b5fb45e203e476faf2510b5c0aa81a0b45c17b528aa9c192"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_time_t.h",
+      "repo": "xnu",
+      "sha256": "c0a28cdc5c9c8cf99abea53556895bd8001a6cb13ae6ca9f366955500678b35a",
+      "source": "bsd/sys/_types/_time_t.h",
+      "source_sha256": "c0a28cdc5c9c8cf99abea53556895bd8001a6cb13ae6ca9f366955500678b35a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_useconds_t.h",
+      "repo": "xnu",
+      "sha256": "37c49808a92cc4417181adb1530cc24ca11cc89f064c6c0494a1aff981f92870",
+      "source": "bsd/sys/_types/_useconds_t.h",
+      "source_sha256": "37c49808a92cc4417181adb1530cc24ca11cc89f064c6c0494a1aff981f92870"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_suseconds_t.h",
+      "repo": "xnu",
+      "sha256": "d799ffc16cf29b6559b36d879fc7d5fec80ec3c39502eaef078ae9178eeaf275",
+      "source": "bsd/sys/_types/_suseconds_t.h",
+      "source_sha256": "d799ffc16cf29b6559b36d879fc7d5fec80ec3c39502eaef078ae9178eeaf275"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_rsize_t.h",
+      "repo": "xnu",
+      "sha256": "5756d7c08aed7b65fec529bc57eab103986e2340b77396d9db02c4fd89f4390a",
+      "source": "bsd/sys/_types/_rsize_t.h",
+      "source_sha256": "5756d7c08aed7b65fec529bc57eab103986e2340b77396d9db02c4fd89f4390a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_errno_t.h",
+      "repo": "xnu",
+      "sha256": "ca230b22b22becab1bb191bfe5a8dd4595ea0566f5c8cc9b299eca308ee5a271",
+      "source": "bsd/sys/_types/_errno_t.h",
+      "source_sha256": "ca230b22b22becab1bb191bfe5a8dd4595ea0566f5c8cc9b299eca308ee5a271"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fd_def.h",
+      "repo": "xnu",
+      "sha256": "189baf8c0c449fc2e4ef347f33260c77c047e7f9c3a20d0e45b2706e2e20c6ed",
+      "source": "bsd/sys/_types/_fd_def.h",
+      "source_sha256": "78f8810f1080b28e7857d2b068076ee00912b9a72dbecc470218049f39798579"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fd_setsize.h",
+      "repo": "xnu",
+      "sha256": "e3f939c5cb0ac33582de3266dc41e5064878d8151800900b9a91b152167ef6d9",
+      "source": "bsd/sys/_types/_fd_setsize.h",
+      "source_sha256": "e3f939c5cb0ac33582de3266dc41e5064878d8151800900b9a91b152167ef6d9"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fd_set.h",
+      "repo": "xnu",
+      "sha256": "551f6071cb842a0988f529eb3e543abd36c15583ed6d5153b28556d8841b53b5",
+      "source": "bsd/sys/_types/_fd_set.h",
+      "source_sha256": "551f6071cb842a0988f529eb3e543abd36c15583ed6d5153b28556d8841b53b5"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fd_clr.h",
+      "repo": "xnu",
+      "sha256": "c6f6dbf7f22f218c13bf0714030e7455ac866ca35ad3fb8134c515c54acc0925",
+      "source": "bsd/sys/_types/_fd_clr.h",
+      "source_sha256": "c6f6dbf7f22f218c13bf0714030e7455ac866ca35ad3fb8134c515c54acc0925"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fd_zero.h",
+      "repo": "xnu",
+      "sha256": "cc50d427d02466ac54ea805ff363905d861f42a427e34aaffb140992b2d79adf",
+      "source": "bsd/sys/_types/_fd_zero.h",
+      "source_sha256": "cc50d427d02466ac54ea805ff363905d861f42a427e34aaffb140992b2d79adf"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fd_isset.h",
+      "repo": "xnu",
+      "sha256": "ba75c556025875617bb0064f4e2164a5dae669c41c97801675eeb3e1c56db3e2",
+      "source": "bsd/sys/_types/_fd_isset.h",
+      "source_sha256": "ba75c556025875617bb0064f4e2164a5dae669c41c97801675eeb3e1c56db3e2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fd_copy.h",
+      "repo": "xnu",
+      "sha256": "52769f18d0c4077216f44d4a4fffc53d621296e62855adde5d79cd79b50f5fd7",
+      "source": "bsd/sys/_types/_fd_copy.h",
+      "source_sha256": "52769f18d0c4077216f44d4a4fffc53d621296e62855adde5d79cd79b50f5fd7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fsblkcnt_t.h",
+      "repo": "xnu",
+      "sha256": "f986ed21599c2e0e1fc2efb8e014aae5a99e9f40d374a3e1af9b7c98ac9815cf",
+      "source": "bsd/sys/_types/_fsblkcnt_t.h",
+      "source_sha256": "f986ed21599c2e0e1fc2efb8e014aae5a99e9f40d374a3e1af9b7c98ac9815cf"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fsfilcnt_t.h",
+      "repo": "xnu",
+      "sha256": "e56f6f9b9c48eb7c035d5241a611169cd130a6319a5d179522c818d9d3384cdb",
+      "source": "bsd/sys/_types/_fsfilcnt_t.h",
+      "source_sha256": "e56f6f9b9c48eb7c035d5241a611169cd130a6319a5d179522c818d9d3384cdb"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/thread.h",
+      "repo": "xnu",
+      "sha256": "1c25b49ada75ed848ffd37936de1ebddf61275ce2661c22ad15c6f18eea5735e",
+      "source": "osfmk/kern/thread.h",
+      "source_sha256": "ca5b59fd9dffcdb36fa8182caa799ce13cc3d7c2b1b82de61f7105c47d03d27b"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/kern_return.h",
+      "repo": "xnu",
+      "sha256": "4577d58f74dfbb8ef07ce460f82cb7a45999ad2a0479486df8d22658d4847f50",
+      "source": "osfmk/mach/kern_return.h",
+      "source_sha256": "4577d58f74dfbb8ef07ce460f82cb7a45999ad2a0479486df8d22658d4847f50"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/kern_return.h",
+      "repo": "xnu",
+      "sha256": "160d3b4460244b7f469a34f3030071bd717d2918cb748527c1207ca78310d51d",
+      "source": "osfmk/mach/machine/kern_return.h",
+      "source_sha256": "160d3b4460244b7f469a34f3030071bd717d2918cb748527c1207ca78310d51d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/kern_return.h",
+      "repo": "xnu",
+      "sha256": "3c806753bb3af781d46d45fef3321928691e2e1b4ec86c4d89d163c3f399ad17",
+      "source": "osfmk/mach/i386/kern_return.h",
+      "source_sha256": "3c806753bb3af781d46d45fef3321928691e2e1b4ec86c4d89d163c3f399ad17"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/mach_types.h",
+      "repo": "xnu",
+      "sha256": "161a75ba28ccfa162f992499cfe62122e51b92a6391094625f15e0a01060d0c9",
+      "source": "osfmk/mach/mach_types.h",
+      "source_sha256": "ee50c7e94fb16a7c57152a0b32e488dd572d4df7c4ca2bfa1118018d3caebff2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS/stdint.h",
+      "repo": "xnu",
+      "sha256": "3a864084358d6061fcb5796291f8bac2237147bc07014b0eb93344c03408d3d3",
+      "source": "EXTERNAL_HEADERS/stdint.h",
+      "source_sha256": "4e2a54baec4860212bfc76553598cff70e5f1e87483f97e2221c733c82ecf9d0"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/host_info.h",
+      "repo": "xnu",
+      "sha256": "9fbc6fba3bb3b24698fe777d74d78aeb6c9b74c082b9400cb5a08b072852f8a3",
+      "source": "osfmk/mach/host_info.h",
+      "source_sha256": "45903a1cb2b253134ae0482299955aeeab76d4bc3ad066c3e0a50e2c2f1eaf42"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/message.h",
+      "repo": "xnu",
+      "sha256": "88641d72e8281e6d41d401680cee836a7ccc12b12e41e0081df7a6cfc528cbb2",
+      "source": "osfmk/mach/message.h",
+      "source_sha256": "5bf2cb4a26867e171d91affca0cde68bbcaf33b491fb1ab3a6b722ece8c0059f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/port.h",
+      "repo": "xnu",
+      "sha256": "d98650e5b61b3a0649c5995faaa99c1269b8f5635f4b3348af120dfa42bff7e8",
+      "source": "osfmk/mach/port.h",
+      "source_sha256": "04f3aac22d1fb03f489d7a3fd4a2753db874f409d993158a2f2fadb60f165bf7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/boolean.h",
+      "repo": "xnu",
+      "sha256": "c050da6ed29d186ac403c0ba187031aca3ac32da2b4e618e0d0c8ba1b7665523",
+      "source": "osfmk/mach/boolean.h",
+      "source_sha256": "c050da6ed29d186ac403c0ba187031aca3ac32da2b4e618e0d0c8ba1b7665523"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/boolean.h",
+      "repo": "xnu",
+      "sha256": "a22e0c8c541b9117a86d85ab4a977eda49917a9867b24576f5972b6fa6554f23",
+      "source": "osfmk/mach/machine/boolean.h",
+      "source_sha256": "a22e0c8c541b9117a86d85ab4a977eda49917a9867b24576f5972b6fa6554f23"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/boolean.h",
+      "repo": "xnu",
+      "sha256": "e3d090a9d12970eaa17fb235849f8d078036ad6c49cf18deb0433cfa30d50c63",
+      "source": "osfmk/mach/i386/boolean.h",
+      "source_sha256": "ee266280e9982d6efa1decf132c079769e17f66b9ea1908b838c78a8bbbebebb"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/vm_types.h",
+      "repo": "xnu",
+      "sha256": "1c2a4ff4b5843ded602775a447494f353a295015ca8d913a0a13439f4ee28654",
+      "source": "osfmk/mach/machine/vm_types.h",
+      "source_sha256": "1c2a4ff4b5843ded602775a447494f353a295015ca8d913a0a13439f4ee28654"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/vm_types.h",
+      "repo": "xnu",
+      "sha256": "fd3d802e5d8b64c405e1fd797c5546ce4aa36f7f44510c04ef2750c50d12668d",
+      "source": "osfmk/mach/i386/vm_types.h",
+      "source_sha256": "ddbe43c3bfa2a4ea319f87429f1d6fabb83317516b155ab2bceb68f557cfa85a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS/Availability.h",
+      "repo": "xnu",
+      "sha256": "9f2368b50f303c6f8313010e33323c52f385fe1a8f281746329f7f736a41f1ae",
+      "source": "EXTERNAL_HEADERS/Availability.h",
+      "source_sha256": "9f2368b50f303c6f8313010e33323c52f385fe1a8f281746329f7f736a41f1ae"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS/AvailabilityInternal.h",
+      "repo": "xnu",
+      "sha256": "b9a1e937266c181b8c61c6da7853303d811f3eeb2f65f9ea9fa1e97db0626aa3",
+      "source": "EXTERNAL_HEADERS/AvailabilityInternal.h",
+      "source_sha256": "b9a1e937266c181b8c61c6da7853303d811f3eeb2f65f9ea9fa1e97db0626aa3"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_statistics.h",
+      "repo": "xnu",
+      "sha256": "2b0f5111b1621d8306b2fe3d1c08fc83bbdc303e1d804ed43f6c71382f72eaeb",
+      "source": "osfmk/mach/vm_statistics.h",
+      "source_sha256": "8dfa6ae73424ae5d68c83682f60c088150984ed01963785a1e61acea54aaf640"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine.h",
+      "repo": "xnu",
+      "sha256": "e31f676853f281434d6da76e9d6d823b73234dad463e4d44c3154a041bfa9b42",
+      "source": "osfmk/mach/machine.h",
+      "source_sha256": "2c46b5dcef91a5948f7e398dd1dec48d59f28a1172c53356763627013a751dfa"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/time_value.h",
+      "repo": "xnu",
+      "sha256": "b11b0606d2f5f44bd0fa1728928ff6dd301b42d67d5ab2c035a84be85f1f7b21",
+      "source": "osfmk/mach/time_value.h",
+      "source_sha256": "b11b0606d2f5f44bd0fa1728928ff6dd301b42d67d5ab2c035a84be85f1f7b21"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/host_notify.h",
+      "repo": "xnu",
+      "sha256": "31b3050a653a792d3f40294224d5edd5d0257611b48c34e123ee3296b7bf181a",
+      "source": "osfmk/mach/host_notify.h",
+      "source_sha256": "31b3050a653a792d3f40294224d5edd5d0257611b48c34e123ee3296b7bf181a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/host_special_ports.h",
+      "repo": "xnu",
+      "sha256": "c7736fa1cce18b6e1816f43310d886f88ad90ba3ba64c67a8be2b1342b079ef7",
+      "source": "osfmk/mach/host_special_ports.h",
+      "source_sha256": "c7736fa1cce18b6e1816f43310d886f88ad90ba3ba64c67a8be2b1342b079ef7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/memory_object_types.h",
+      "repo": "xnu",
+      "sha256": "b0b5ac9cf356f921de0992856943d21c770a363fc9c97e20cd78088073f3c720",
+      "source": "osfmk/mach/memory_object_types.h",
+      "source_sha256": "27a12dae555b88165c64a7d2df04ecafb8c779d1ddcdec704c77c035861d4ed1"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_prot.h",
+      "repo": "xnu",
+      "sha256": "5d6ad2db10f042882816cca795f1fc1d584bd8631185920327e36c6fb1e60505",
+      "source": "osfmk/mach/vm_prot.h",
+      "source_sha256": "e81afa2e581e83f376b28dde34928cee71cd12a126333239aa4e5557829e0b81"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_sync.h",
+      "repo": "xnu",
+      "sha256": "666d92238e97817a42ff7c2aeca7ec701eef133bf895661399dcaac266bd63d2",
+      "source": "osfmk/mach/vm_sync.h",
+      "source_sha256": "666d92238e97817a42ff7c2aeca7ec701eef133bf895661399dcaac266bd63d2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_types.h",
+      "repo": "xnu",
+      "sha256": "8a60d04e110037f4febcf2e460e26ce999a8adb5717ff5d53e06438a37427ede",
+      "source": "osfmk/mach/vm_types.h",
+      "source_sha256": "7fbeaf25e38506d563eb385159ec1b0dd1847b72b7dd16e698f5742f0ecf5aff"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/exception_types.h",
+      "repo": "xnu",
+      "sha256": "d1b794b2ee34964000d296c3e4c1b1f4e53aa09ef85fa10aa372fa45f79ceb29",
+      "source": "osfmk/mach/exception_types.h",
+      "source_sha256": "b55fb5d9ee06472c58ea002c6f66095ea8f3306dc96d31c9ee59a264e95859bc"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/exception.h",
+      "repo": "xnu",
+      "sha256": "50a572de0f7b9ddd7925debb3de372a1535baa0a6955c53e5709cbbf3947be94",
+      "source": "osfmk/mach/machine/exception.h",
+      "source_sha256": "50a572de0f7b9ddd7925debb3de372a1535baa0a6955c53e5709cbbf3947be94"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/exception.h",
+      "repo": "xnu",
+      "sha256": "9c157794ed9eca912c4ef683b0dbb4b446654628159dca81ab38338b0593e584",
+      "source": "osfmk/mach/i386/exception.h",
+      "source_sha256": "9c157794ed9eca912c4ef683b0dbb4b446654628159dca81ab38338b0593e584"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/thread_status.h",
+      "repo": "xnu",
+      "sha256": "ebffe87f2b535072fb6d6da945fbcdd6da7e6eab26bcb5383807d34e0299162b",
+      "source": "osfmk/mach/thread_status.h",
+      "source_sha256": "ebffe87f2b535072fb6d6da945fbcdd6da7e6eab26bcb5383807d34e0299162b"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/thread_status.h",
+      "repo": "xnu",
+      "sha256": "756a3db7289b7cea839f9bd9e9556427ab3c9effa77e552bdc9b2e6e096d2f7c",
+      "source": "osfmk/mach/machine/thread_status.h",
+      "source_sha256": "756a3db7289b7cea839f9bd9e9556427ab3c9effa77e552bdc9b2e6e096d2f7c"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/thread_status.h",
+      "repo": "xnu",
+      "sha256": "874943d53c8e4d415768ef15fdea228201e59e93ad79d1e497f4bc7fb2428782",
+      "source": "osfmk/mach/i386/thread_status.h",
+      "source_sha256": "ab392bdbc970dcc1f294fafae65166517d4427d2f2fab48af249ce3c9ebf1358"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/_structs.h",
+      "repo": "xnu",
+      "sha256": "410350f04225bf139bd89f1a99418a55734e4ab2101bb93dc301f790a130f59c",
+      "source": "osfmk/mach/machine/_structs.h",
+      "source_sha256": "410350f04225bf139bd89f1a99418a55734e4ab2101bb93dc301f790a130f59c"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/_structs.h",
+      "repo": "xnu",
+      "sha256": "6003cc7f64c45d144be10f5ddb270e0133e0e94f852a98be9a78771dd442ab03",
+      "source": "osfmk/mach/i386/_structs.h",
+      "source_sha256": "6003cc7f64c45d144be10f5ddb270e0133e0e94f852a98be9a78771dd442ab03"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/thread_state.h",
+      "repo": "xnu",
+      "sha256": "c8b6a465623bee017fbaecb5fffbe86d96b34bc657f026950389e0f760ad02f3",
+      "source": "osfmk/mach/machine/thread_state.h",
+      "source_sha256": "c3f5251c26e2bd1eaad3d57df544254e8ce4ffadde120c5394badcf24f9d6086"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/thread_state.h",
+      "repo": "xnu",
+      "sha256": "ec167951a952a94045359aff7d34153d32fb52af0f65f75576656d69898e0564",
+      "source": "osfmk/mach/i386/thread_state.h",
+      "source_sha256": "ec167951a952a94045359aff7d34153d32fb52af0f65f75576656d69898e0564"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/fp_reg.h",
+      "repo": "xnu",
+      "sha256": "6476d6a3532d0618a55c68cc8a5201fe3f1e19acc220ed76868b521b790ef965",
+      "source": "osfmk/mach/i386/fp_reg.h",
+      "source_sha256": "371f5a74e412acb627b0b9b319c682f43a9d2f57b34415a6e21ab9bedd546292"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/i386/eflags.h",
+      "repo": "xnu",
+      "sha256": "443b68f584255f7f9942bd3f7579375e734e43a71351791fdde2d1e7255b6d73",
+      "source": "osfmk/i386/eflags.h",
+      "source_sha256": "443b68f584255f7f9942bd3f7579375e734e43a71351791fdde2d1e7255b6d73"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/i386/proc_reg.h",
+      "repo": "xnu",
+      "sha256": "1412320908da96d1fd8c73c356efb99bfa1f502ed006341d24dd7a35e747363f",
+      "source": "osfmk/i386/proc_reg.h",
+      "source_sha256": "ab147b80a93ebabfda641bca20f16c00a21df8a551d4f83aefa81102c7725ff7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach_debug/ipc_info.h",
+      "repo": "xnu",
+      "sha256": "c0b057f67512ee0e87c3b93a8e2a1ba62a8cdcbba124622388dda53595aa2b09",
+      "source": "osfmk/mach_debug/ipc_info.h",
+      "source_sha256": "c0b057f67512ee0e87c3b93a8e2a1ba62a8cdcbba124622388dda53595aa2b09"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/mach_voucher_types.h",
+      "repo": "xnu",
+      "sha256": "6b9dc23544c8b23486a7cfcaae832a96178c6413c66ff84aa418ab43f1ded8e0",
+      "source": "osfmk/mach/mach_voucher_types.h",
+      "source_sha256": "a989eeef31b437ed4d3d2757696bf582208146a3a0db142aee06c2c0628255e9"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/std_types.h",
+      "repo": "xnu",
+      "sha256": "839d581eb7f1b8ac5d74ed9506fd11f49e287e0c2fb39ffc62f9139dffcdf3fb",
+      "source": "osfmk/mach/std_types.h",
+      "source_sha256": "839d581eb7f1b8ac5d74ed9506fd11f49e287e0c2fb39ffc62f9139dffcdf3fb"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_uuid_t.h",
+      "repo": "xnu",
+      "sha256": "ba8364ff4aed847f5ca3259e27fc2d1920432d02e8e79c7ac57ec043f1dc2842",
+      "source": "bsd/sys/_types/_uuid_t.h",
+      "source_sha256": "ba8364ff4aed847f5ca3259e27fc2d1920432d02e8e79c7ac57ec043f1dc2842"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/processor_info.h",
+      "repo": "xnu",
+      "sha256": "850bf86a22fcb0d4ad02bba4cd32f5c686b743c2a00a374b987382b073169916",
+      "source": "osfmk/mach/processor_info.h",
+      "source_sha256": "0434221df293bdca71ca1c0c6caa7a1874e2379b5d89e99661274689d111b81a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/processor_info.h",
+      "repo": "xnu",
+      "sha256": "806acb7cca13b111b07ca0aee27c12e72ea264d7e9220ceaeb2c24889129fd1b",
+      "source": "osfmk/mach/machine/processor_info.h",
+      "source_sha256": "806acb7cca13b111b07ca0aee27c12e72ea264d7e9220ceaeb2c24889129fd1b"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/processor_info.h",
+      "repo": "xnu",
+      "sha256": "4b77588c7403625db62340637fd479d5e2029321247704996c14bd287012bb29",
+      "source": "osfmk/mach/i386/processor_info.h",
+      "source_sha256": "4b77588c7403625db62340637fd479d5e2029321247704996c14bd287012bb29"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/task_info.h",
+      "repo": "xnu",
+      "sha256": "0886ecfb14b41d9a82456fc3a765c6f73f0ad5bf66d6c884e84a63730b87a451",
+      "source": "osfmk/mach/task_info.h",
+      "source_sha256": "54f5264ac024346649c1b2617f83736ee60c7e3e67b96e9bce69e0a601371dfb"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/policy.h",
+      "repo": "xnu",
+      "sha256": "a457c6acb170fab0e17c517959c01098c9625960e1d077d232a89a5b288595b8",
+      "source": "osfmk/mach/policy.h",
+      "source_sha256": "a457c6acb170fab0e17c517959c01098c9625960e1d077d232a89a5b288595b8"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/task_inspect.h",
+      "repo": "xnu",
+      "sha256": "686e81a4c1c01904b6ce238d98341bc9652dffe7df3e78c2814f12957de04471",
+      "source": "osfmk/mach/task_inspect.h",
+      "source_sha256": "686e81a4c1c01904b6ce238d98341bc9652dffe7df3e78c2814f12957de04471"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/task_policy.h",
+      "repo": "xnu",
+      "sha256": "84f22d27613e19c5a9abd0b6c29a2adf814c9cd856c712e3390707797436b9fa",
+      "source": "osfmk/mach/task_policy.h",
+      "source_sha256": "c7eecf0838fdd5cd0f9c004e686cedbe4f242e21f550ddf104215cc693dc7529"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/task_special_ports.h",
+      "repo": "xnu",
+      "sha256": "981483377dd187dc3f992dd9da0ff6a18a38abdacdc8631ce5c45b2532334898",
+      "source": "osfmk/mach/task_special_ports.h",
+      "source_sha256": "1229346aa214a879cc8661c1e97752a2a8722b1734add4b43089c834731c088a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/thread_info.h",
+      "repo": "xnu",
+      "sha256": "8e76e4ba952210daa0001cb8d973e203863d1acf3b14e7b622e711b3d0a34fd2",
+      "source": "osfmk/mach/thread_info.h",
+      "source_sha256": "0248ce5526e6239e2e6ee824b358a60f74dff68d81a5ff912aea72e15d54440b"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/thread_policy.h",
+      "repo": "xnu",
+      "sha256": "a526333c86d5c8290a2972fcca1f8710d0dbaf95401a58df0588b557e25fa8e2",
+      "source": "osfmk/mach/thread_policy.h",
+      "source_sha256": "18adc111337072135cf7d17044304940ac92a19d317f978bd04c584854dd4427"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/thread_special_ports.h",
+      "repo": "xnu",
+      "sha256": "e1bede553979e7d79b9035c351d303a68f1d0384de5e8098929f07d04f34beb1",
+      "source": "osfmk/mach/thread_special_ports.h",
+      "source_sha256": "e1bede553979e7d79b9035c351d303a68f1d0384de5e8098929f07d04f34beb1"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/clock_types.h",
+      "repo": "xnu",
+      "sha256": "eadbcec07f37d0f7c07dc4c2f7c3a4c5c6949bcdd54c440b484e69dee55f25f0",
+      "source": "osfmk/mach/clock_types.h",
+      "source_sha256": "eadbcec07f37d0f7c07dc4c2f7c3a4c5c6949bcdd54c440b484e69dee55f25f0"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_attributes.h",
+      "repo": "xnu",
+      "sha256": "b00af7534a5025e955c6dec28e8ab2085f652fc59d000f45cf1f9fbe39579222",
+      "source": "osfmk/mach/vm_attributes.h",
+      "source_sha256": "b00af7534a5025e955c6dec28e8ab2085f652fc59d000f45cf1f9fbe39579222"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_inherit.h",
+      "repo": "xnu",
+      "sha256": "e17decc7bed87d828afbf77199b6263d12c1d5219f0f9c5b6600d81d6463d266",
+      "source": "osfmk/mach/vm_inherit.h",
+      "source_sha256": "e17decc7bed87d828afbf77199b6263d12c1d5219f0f9c5b6600d81d6463d266"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_purgable.h",
+      "repo": "xnu",
+      "sha256": "d63a19a52f2e9cd3c0b7528111f3ee52609ea52b72f28158c92cddff79826c26",
+      "source": "osfmk/mach/vm_purgable.h",
+      "source_sha256": "d63a19a52f2e9cd3c0b7528111f3ee52609ea52b72f28158c92cddff79826c26"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_behavior.h",
+      "repo": "xnu",
+      "sha256": "19f9046991bafec8af9f23d4b3e850ff16e40e291bf1e3ac2f7b33e9e8105cc0",
+      "source": "osfmk/mach/vm_behavior.h",
+      "source_sha256": "19f9046991bafec8af9f23d4b3e850ff16e40e291bf1e3ac2f7b33e9e8105cc0"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_region.h",
+      "repo": "xnu",
+      "sha256": "7a052d23d5da32513eeaf6ad85b63783081b3b28242c85d3e482a62372b571ac",
+      "source": "osfmk/mach/vm_region.h",
+      "source_sha256": "e137d05cf33d62a7303fd5a3f62c6963546fcffbc8fa4aeca65a4d06fa58667d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/machine/vm_param.h",
+      "repo": "xnu",
+      "sha256": "574cf089b3d18d6334da1339692ffff16d15d5064692af27fc0a94042603a2d8",
+      "source": "osfmk/mach/machine/vm_param.h",
+      "source_sha256": "574cf089b3d18d6334da1339692ffff16d15d5064692af27fc0a94042603a2d8"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/i386/vm_param.h",
+      "repo": "xnu",
+      "sha256": "b80ca0b65eeec307088625b1473c11c4d70f6917e241b54a39ceede5ffe69d46",
+      "source": "osfmk/mach/i386/vm_param.h",
+      "source_sha256": "3f1e6ff4a48a981a8fac23cf99d4fb21c461d1d77c5a814c89bf4f4b43719457"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/kmod.h",
+      "repo": "xnu",
+      "sha256": "889af0c9762872eac0b3b23f855c09c10afbecac71b9da109a78110a6e387ff5",
+      "source": "osfmk/mach/kmod.h",
+      "source_sha256": "a8fcc1de6620c9484ff96f699d20d37e2b1504615f2acfc547e8f0d14198a2f7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/dyld_kernel.h",
+      "repo": "xnu",
+      "sha256": "1fceeeca56348b1aad6e6c97d5b12c5616094459fad45676b0bd57cb603a9c83",
+      "source": "osfmk/mach/dyld_kernel.h",
+      "source_sha256": "1fceeeca56348b1aad6e6c97d5b12c5616094459fad45676b0bd57cb603a9c83"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fsid_t.h",
+      "repo": "xnu",
+      "sha256": "63908a097cb2628d6d652317974e416a0df39e46b1a9a0ab0a10b83ea8948a2f",
+      "source": "bsd/sys/_types/_fsid_t.h",
+      "source_sha256": "63908a097cb2628d6d652317974e416a0df39e46b1a9a0ab0a10b83ea8948a2f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_fsobj_id_t.h",
+      "repo": "xnu",
+      "sha256": "f411229eb775e55326d5f3e1e00c822c97fff57e474e5f66574aa1572d67259f",
+      "source": "bsd/sys/_types/_fsobj_id_t.h",
+      "source_sha256": "f411229eb775e55326d5f3e1e00c822c97fff57e474e5f66574aa1572d67259f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/vm_param.h",
+      "repo": "xnu",
+      "sha256": "849326c07bb1814c1c0498c94f532deb35b4a53b9b35964ac224bbbdac09f281",
+      "source": "osfmk/mach/vm_param.h",
+      "source_sha256": "99e775fc77c3e2e776f6de9bfadf53f68aec3f8fc8623c7f030d0535e0977dc5"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern/os/base.h",
+      "repo": "xnu",
+      "sha256": "14b993472842f99a5ce7f017d3130691a491ef22794051dc9a53ec0262cca5a1",
+      "source": "libkern/os/base.h",
+      "source_sha256": "4a2ef852131878ae18cd047b9407ced11594a46f15faccb94a148a8fcd1d3c21"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern/os/overflow.h",
+      "repo": "xnu",
+      "sha256": "81280b4d4b846aec803c00a569127e0de22acd88039edbe9d677cc781ee92f8d",
+      "source": "libkern/os/overflow.h",
+      "source_sha256": "81280b4d4b846aec803c00a569127e0de22acd88039edbe9d677cc781ee92f8d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS/stdbool.h",
+      "repo": "xnu",
+      "sha256": "4078dbe551efe321270e0649c8809d7d6cf85b58824b2d8e904710738642252f",
+      "source": "EXTERNAL_HEADERS/stdbool.h",
+      "source_sha256": "4078dbe551efe321270e0649c8809d7d6cf85b58824b2d8e904710738642252f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/mach_param.h",
+      "repo": "xnu",
+      "sha256": "eab7cbc3713351e426e18a6691119bde459e27fa935feeb3aac5a2d24a4dbb33",
+      "source": "osfmk/mach/mach_param.h",
+      "source_sha256": "eab7cbc3713351e426e18a6691119bde459e27fa935feeb3aac5a2d24a4dbb33"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/kern_types.h",
+      "repo": "xnu",
+      "sha256": "8bc1a72dd9beb60842b524cf801781152884f988db5b3ded5e5bd4a5d3170050",
+      "source": "osfmk/kern/kern_types.h",
+      "source_sha256": "29fa49e06f9ea596d9df2b6bc9b40094df6808278da89e3f39a638d618c65351"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/vm/vm_kern.h",
+      "repo": "xnu",
+      "sha256": "926a984752c346c30a6a2e9f3d20eae6397cc78dd7ee75aaed0f0016a4c7adca",
+      "source": "osfmk/vm/vm_kern.h",
+      "source_sha256": "2c538e7dd5217bbdeecdab156f48c7dfa7f49fc1ee972a4b022a790cb131db0a"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-04/port/kern/kern_internal.h",
+      "repo": "pthread",
+      "sha256": "0373827c118bb0d45390d03d58b0e02bd8253b6a4132318bf293c109245d2045",
+      "source": "kern/kern_internal.h",
+      "source_sha256": "0373827c118bb0d45390d03d58b0e02bd8253b6a4132318bf293c109245d2045"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/toolchain/unixnu-reference/scripts/linux/TargetConditionals.h",
+      "repo": "unixnu",
+      "sha256": "2dbd9a6885bd6ece5195c2f67c75e29c63bd7519cbbe8b6bcc6ebd279de118b2",
+      "source": "scripts/linux/TargetConditionals.h",
+      "source_sha256": "2dbd9a6885bd6ece5195c2f67c75e29c63bd7519cbbe8b6bcc6ebd279de118b2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/pthread/bsdthread_private.h",
+      "repo": "xnu",
+      "sha256": "954f54e3a4cb0457d1fc9cb53b88d44f2e4fcdfd03c7df73e85deb14c6060080",
+      "source": "bsd/pthread/bsdthread_private.h",
+      "source_sha256": "fc7409b289f0f51946dc1648b82645673e9205fc8ea87a1f19df1a4f536d1ec8"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/pthread/priority_private.h",
+      "repo": "xnu",
+      "sha256": "6ab4f1108a43ec431825cba790f90071a84a21e28048c179b7d48b4d5aecae1e",
+      "source": "bsd/pthread/priority_private.h",
+      "source_sha256": "a69a4b2c900e1acaba48aee61f8dd3528d265232c79c09c4499e28c9e7865aea"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/pthread/workqueue_syscalls.h",
+      "repo": "xnu",
+      "sha256": "3760039fd08f4899c7986035633d702b47bf6a1e4ce6851b043644635041ea30",
+      "source": "bsd/pthread/workqueue_syscalls.h",
+      "source_sha256": "8b6090435ade3275b4237e391b436fb63fb075d854b2584310431f622968def4"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS/stdatomic.h",
+      "repo": "xnu",
+      "sha256": "a81c1f29dc06590ec238a0860433fa0df56449f0619a5ff1374583e708c65c33",
+      "source": "EXTERNAL_HEADERS/stdatomic.h",
+      "source_sha256": "abd6465a972192f3158f1ba9650304ad4210a134322ca4dc3e0179e91b5d26e0"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS/stddef.h",
+      "repo": "xnu",
+      "sha256": "5af32e824f6818f1ea748591d65c4c5c50b099f8f7467db3cf9cd8e17ead23c3",
+      "source": "EXTERNAL_HEADERS/stddef.h",
+      "source_sha256": "5af32e824f6818f1ea748591d65c4c5c50b099f8f7467db3cf9cd8e17ead23c3"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/thread_call.h",
+      "repo": "xnu",
+      "sha256": "b6be04127b0d39b73c2bd741c185b3f5f20633b6eb0493b1e1e4c605a7908b59",
+      "source": "osfmk/kern/thread_call.h",
+      "source_sha256": "210f01dac70495f8aa0e2b94e56326aaec1d3661fe8ab8e152fc98dadd559f13"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/clock.h",
+      "repo": "xnu",
+      "sha256": "4a84d7e630f9303d93391d3c810d8f14e1cb7309b6d805b1ff810160f215133c",
+      "source": "osfmk/kern/clock.h",
+      "source_sha256": "24679c16191b3d3f9f4b8c35733572c05767afa79a5d88f8cdf696f2db789bfc"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/mach_time.h",
+      "repo": "xnu",
+      "sha256": "fe1c6a06a360b465735b365949b3a0b01ce7b91731aa20ecce52975c95a546a6",
+      "source": "osfmk/mach/mach_time.h",
+      "source_sha256": "707178ae40a1273c9fa7813f89008d0a34c19a7cc7ef11fc9b5fde7a57b3385d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/kcdata.h",
+      "repo": "xnu",
+      "sha256": "41a5273b9b7326831edfc6a650faa66eea19c74cbb362a35c639a79ee6d70abb",
+      "source": "osfmk/kern/kcdata.h",
+      "source_sha256": "41a5273b9b7326831edfc6a650faa66eea19c74cbb362a35c639a79ee6d70abb"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-03/overlay/string.h",
+      "repo": "xnu",
+      "sha256": "2f7ec2ac3b5a53f021867cfb492cf4cf675255c25b25fb2d96746055eab7660d",
+      "source": "osfmk/libsa/string.h",
+      "source_sha256": "123669c36320bb46e9acacfbb37b3ec3d2a8594db062744725812f79facfc628"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-03/overlay/san/memintrinsics.h",
+      "repo": "xnu",
+      "sha256": "d9c37b3ea93ada74032c6ef8e24e663533fa7f2fef14baceb6f683eda81b49f0",
+      "source": "san/memory/memintrinsics.h",
+      "source_sha256": "d9c37b3ea93ada74032c6ef8e24e663533fa7f2fef14baceb6f683eda81b49f0"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/uuid/uuid.h",
+      "repo": "xnu",
+      "sha256": "44b15054890b872fdd904b05f00119c4817126edeec1f560f15b94b073a77f82",
+      "source": "bsd/uuid/uuid.h",
+      "source_sha256": "50ce8ec9cee87771ff8d7dc668954ff059c3fe4e960d857b5e7c69de5a81acb2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/pthread_shims.h",
+      "repo": "xnu",
+      "sha256": "7b9222ce998292a687b1b50a6475fa786db26d3f6d0932a5d912e4bbff6dd13b",
+      "source": "bsd/sys/pthread_shims.h",
+      "source_sha256": "4e0557ca0a1b94f6557ac8c4d1874669eed1a9c106179369135c013d801001fc"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/block_hint.h",
+      "repo": "xnu",
+      "sha256": "171330b20bfc6db825809363a83214728eade9383df34fe2eb2a0ed11e6764ee",
+      "source": "osfmk/kern/block_hint.h",
+      "source_sha256": "432fa16a0149dcb3136c7bcf48d5c0e180b94abae34c19d94257d93dd63e7d31"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/locks.h",
+      "repo": "xnu",
+      "sha256": "24c7ee052b06869eb72f609d3e56bf7d191bcfa9c337b65e18f5567bf1476e4d",
+      "source": "osfmk/kern/locks.h",
+      "source_sha256": "1f674ed497f607ae68384ab72c898ac5c8cf8c7b17dc156f214b79c920b97d6f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/lock_group.h",
+      "repo": "xnu",
+      "sha256": "1cd54ffebbf95187c2c910881d84e67ab9412092e17208a470d4ec8c60d40d6c",
+      "source": "osfmk/kern/lock_group.h",
+      "source_sha256": "e9475b1d91f17503770a5939e60894afb76147a5a53349990c4ff71440631023"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/queue.h",
+      "repo": "xnu",
+      "sha256": "e86cc2c6134f94ee0dc98bf44f692b714fc27cc51cbdc67b3efeef422cf34edd",
+      "source": "osfmk/kern/queue.h",
+      "source_sha256": "8f6b94cbb0159715b36517bf8966c57a8211fe3f1b72783e4d25439bd30fbdee"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/macro_help.h",
+      "repo": "xnu",
+      "sha256": "6bf35433d7fab3ea45dd0e19dd0998f59974bf87b2cf2b661be9d45ab3789d24",
+      "source": "osfmk/kern/macro_help.h",
+      "source_sha256": "6bf35433d7fab3ea45dd0e19dd0998f59974bf87b2cf2b661be9d45ab3789d24"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/debug.h",
+      "repo": "xnu",
+      "sha256": "2e5f6fb90f64c11c9f9ffb5bc9900e99f73e91de0ce12c7fd57ba0b9773d83c2",
+      "source": "osfmk/kern/debug.h",
+      "source_sha256": "672ec9bee94195f107857fb506379a3436789aada44e978146fc97ff1e5f4f10"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/EXTERNAL_HEADERS/stdarg.h",
+      "repo": "xnu",
+      "sha256": "570766173e061aed683fd4e1d1583f8d81b1f9ef5b245d4ec602c578ee31a006",
+      "source": "EXTERNAL_HEADERS/stdarg.h",
+      "source_sha256": "570766173e061aed683fd4e1d1583f8d81b1f9ef5b245d4ec602c578ee31a006"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/lock_types.h",
+      "repo": "xnu",
+      "sha256": "5155c90bc1207bf1656f9ad1c99cbf77e89e3a38edc3201d52b2abe4cbaaa9bc",
+      "source": "osfmk/kern/lock_types.h",
+      "source_sha256": "0d8c2e83ae7c052341c066fb19e9f06ca2d1bc98fb2ec341d80511bf21659368"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/machine/locks.h",
+      "repo": "xnu",
+      "sha256": "0650343b50c27f44e5a3f68ab742e2acdd3aaddfae50a107c4f554832120d08d",
+      "source": "osfmk/machine/locks.h",
+      "source_sha256": "0650343b50c27f44e5a3f68ab742e2acdd3aaddfae50a107c4f554832120d08d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/i386/locks.h",
+      "repo": "xnu",
+      "sha256": "66002ff60026a8a9e0aaba36e54b58bdabfd52cac67b9d867307e8e190cdd7b3",
+      "source": "osfmk/i386/locks.h",
+      "source_sha256": "bfa123faa89c45c45c6cf1966ac33b099c91c2ad7f40caaf2a707a1588d1f210"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/assert.h",
+      "repo": "xnu",
+      "sha256": "d3ef30636d6cc16faf0cff7a3987d51054313493ef843dc3580ebdb48a9364ae",
+      "source": "osfmk/kern/assert.h",
+      "source_sha256": "80a2de626d3cee3bfe08d2b2d705002c5be59ffa338dee2f1185b8ab4c34a576"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/ticket_lock.h",
+      "repo": "xnu",
+      "sha256": "db3b56b7c260d1156e22df98550f8eec49810c93dca64315d6b7561b426027e8",
+      "source": "osfmk/kern/ticket_lock.h",
+      "source_sha256": "15a204bd75c49e74dd87d6b9f82c2f41af6bac6394df63205eb2529ebfb8262d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/lock_attr.h",
+      "repo": "xnu",
+      "sha256": "3034199bd3a9716d24ac6ad82e4bb16c4f10c00595379227ea3c9e9d52e91cae",
+      "source": "osfmk/kern/lock_attr.h",
+      "source_sha256": "bb9f842c4e1ebb2dab8e7de7e70dfa7adeb76fa63217c959dbd7f65a74c46535"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/lock_rw.h",
+      "repo": "xnu",
+      "sha256": "5cc216a650595c96de3d6fd5b34aa6e9a6c68ed81faa84f3da4ca8fb4d0b2d97",
+      "source": "osfmk/kern/lock_rw.h",
+      "source_sha256": "a7e85fa695d968e61cd57bd24b5666914bc6b2d5b0b6780d17f879b8ef47748a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/turnstile.h",
+      "repo": "xnu",
+      "sha256": "745c494e0fac66c4e38323da4cfc00246c35c9996e3bb4dbc76ac40028eef84a",
+      "source": "osfmk/kern/turnstile.h",
+      "source_sha256": "ccfc5c10e06431d76d01d153937569f08dbab9ca46e463faf30fe0df7097672a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/queue.h",
+      "repo": "xnu",
+      "sha256": "fe1fd6c7b9396ca8a0e53e3e79ca12a008660df22eebd792c83bc87316718730",
+      "source": "bsd/sys/queue.h",
+      "source_sha256": "cc64e15ab2e5f2e0b70269305f3acf987c3f375f660af68d81cc012de2b7a2c6"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/waitq.h",
+      "repo": "xnu",
+      "sha256": "4e3be2abf2fde7b86f60ca38c774cece0e5408aba25710aa8e08ef68be3473d5",
+      "source": "osfmk/kern/waitq.h",
+      "source_sha256": "f61bb27937d8ab670ff2f034d3d21e8eabf9a95ccb3b057aef925bab36d367b2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/sync_policy.h",
+      "repo": "xnu",
+      "sha256": "0b921a4f6a756bb4a35e95289b83520c06b27cab6c4e496b6de3f2b58acda730",
+      "source": "osfmk/mach/sync_policy.h",
+      "source_sha256": "f6eefc41523b41dee1bac5023b5df3018174512fb265f7ce018ba9b3098bbcd2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/priority_queue.h",
+      "repo": "xnu",
+      "sha256": "fcf0d21c875d15c4a6af51870e3c55e5062fcf65a90b4120cbee7df1cf867157",
+      "source": "osfmk/kern/priority_queue.h",
+      "source_sha256": "92414caae241216cac971c4f8b4d9f016c64205b9f3bfe978847a17bf12dbc67"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern/os/refcnt.h",
+      "repo": "xnu",
+      "sha256": "619693aee47f1d0c311529f58166f07fcb889f961082b838e829947db652b700",
+      "source": "libkern/os/refcnt.h",
+      "source_sha256": "c1841db3343cb6acc4cb986220aac1a8cb81d3731ea202068fb667d0ecab6932"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern/os/refcnt_internal.h",
+      "repo": "xnu",
+      "sha256": "8d8d716f448600915489fec8d810e990a30dc025c1b18ec2d8f6c37966c8a38a",
+      "source": "libkern/os/refcnt_internal.h",
+      "source_sha256": "59fb2be86f3c619f0a2f2ca759b82515949673d840b2423b4a03f3ea8bd08970"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/kern/mpsc_queue.h",
+      "repo": "xnu",
+      "sha256": "e87525868d43ac464e44c456f73512e4bbf83a12f1e7f717b90efacb04fc9a34",
+      "source": "osfmk/kern/mpsc_queue.h",
+      "source_sha256": "7e32a476e2ca044dd19ce19f7c4b24bb918fa93f21a5a65ed3d91ea576940e8e"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/user.h",
+      "repo": "xnu",
+      "sha256": "fbf6a3050f9461ff5280e68c7430b0cc110142582fc3a40199d2ba1ad66aaa83",
+      "source": "bsd/sys/user.h",
+      "source_sha256": "591cf44c8b0b747a09b50202d8eca25092d2f3d6f8f3c6fdfd5ea004dc5f6d15"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/vm.h",
+      "repo": "xnu",
+      "sha256": "0f85ef7783da1e560926ba618e555a1d0041126faad2202c62d30326ebc56478",
+      "source": "bsd/sys/vm.h",
+      "source_sha256": "cdf9b052c7d82ccea3118fa36b1e9b6f9b131ef081392c177cdb66eb9ea35279"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/sysctl.h",
+      "repo": "xnu",
+      "sha256": "66860958397b200b79d10875e38275cc704e11387b059bacac822c5fbcb7954e",
+      "source": "bsd/sys/sysctl.h",
+      "source_sha256": "6464abef860886170ac3acbba04ed5f8880e9761946f9499b5833d9b329b0538"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern/libkern/sysctl.h",
+      "repo": "xnu",
+      "sha256": "f8b13052a7f4d626485cfc0a343282e07ad0d953489545613dc5fbfeafb4a89b",
+      "source": "libkern/libkern/sysctl.h",
+      "source_sha256": "d27328acc88ae9af67cefef247ad567ee0bb9fc6ce28002e86b480c9013dbef7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/proc.h",
+      "repo": "xnu",
+      "sha256": "3c205651e76a192a56302164c3fabec6b408e1b38028e46309c7934182c32f1c",
+      "source": "bsd/sys/proc.h",
+      "source_sha256": "cf5ae031e087571fa955bf4a32792e2a90c98abc57fc585df3b32b38f8d53cd7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/select.h",
+      "repo": "xnu",
+      "sha256": "fec8fc088aaa52f59b4d71c3eb23fd31328d0da53f61c0a13cc2bffbe351fd04",
+      "source": "bsd/sys/select.h",
+      "source_sha256": "967cf02c2ac2fba821488b55f7b340eb351a87ec4f81211512748c5b06f6fe1e"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_timespec.h",
+      "repo": "xnu",
+      "sha256": "3314f260a6b3ce09c02df185ba2253577b2a268dac05d3cad55f76bb3e8019e8",
+      "source": "bsd/sys/_types/_timespec.h",
+      "source_sha256": "3314f260a6b3ce09c02df185ba2253577b2a268dac05d3cad55f76bb3e8019e8"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_timeval.h",
+      "repo": "xnu",
+      "sha256": "f723018fec267200e915777897515b5d7ed20901bcb294873f94b1d835f9ae45",
+      "source": "bsd/sys/_types/_timeval.h",
+      "source_sha256": "f723018fec267200e915777897515b5d7ed20901bcb294873f94b1d835f9ae45"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_sigset_t.h",
+      "repo": "xnu",
+      "sha256": "df99c73ecdbde1fcb3a4a22169871e036240452472b8ea70f287456d42593972",
+      "source": "bsd/sys/_types/_sigset_t.h",
+      "source_sha256": "df99c73ecdbde1fcb3a4a22169871e036240452472b8ea70f287456d42593972"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/kernel_types.h",
+      "repo": "xnu",
+      "sha256": "5c0c5d8a6b4b92900316d8da4aaab45c7c694430d9a7e2e4f4afe72804cc3786",
+      "source": "bsd/sys/kernel_types.h",
+      "source_sha256": "0f991e64f1d9d6b75edc967ebf84882596966b87d971594912b724929332225d"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_guid_t.h",
+      "repo": "xnu",
+      "sha256": "7fa1d7251dbc7160b64401e61ec841c0f70414976c8d65b9204887fc65e2c618",
+      "source": "bsd/sys/_types/_guid_t.h",
+      "source_sha256": "7fa1d7251dbc7160b64401e61ec841c0f70414976c8d65b9204887fc65e2c618"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/event.h",
+      "repo": "xnu",
+      "sha256": "581d3424732ccbec6e460c38a8a4982959e1e7e1249cc521d52161963eca1611",
+      "source": "bsd/sys/event.h",
+      "source_sha256": "92956946086ebb7be236b9445f8813e1aee215737b287b5d9cb01b4a9331bb49"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/lock.h",
+      "repo": "xnu",
+      "sha256": "d03afcaaab915a6335c7118ea39152d64fb3444dfc70f001fb9fa7bb0cb15912",
+      "source": "bsd/sys/lock.h",
+      "source_sha256": "4eb2746b76aa7872a31915b3e0abcda7ab5676dda8f68b20a3ebf6bc9bceab92"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/param.h",
+      "repo": "xnu",
+      "sha256": "30c0eb0be4ccf0bd7809942fcfdf56ce5dc52e677417a39e3016af234e2fb901",
+      "source": "bsd/sys/param.h",
+      "source_sha256": "054975412e6c24bd225c9ae7b3f5599bbed98a06b36e6be3c350ab00b0c9d412"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_null.h",
+      "repo": "xnu",
+      "sha256": "cffc3b8490d81cca16d8c5ef697f440bc7146ea017e102665cdb099585db19d8",
+      "source": "bsd/sys/_types/_null.h",
+      "source_sha256": "cffc3b8490d81cca16d8c5ef697f440bc7146ea017e102665cdb099585db19d8"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/syslimits.h",
+      "repo": "xnu",
+      "sha256": "2640b0fc114f255524b33c91b235fdecbfee18916bfeeed64ee400aa8a18d919",
+      "source": "bsd/sys/syslimits.h",
+      "source_sha256": "6cebe82961b51188ff024eabc7c1ea25ca2cd06529bbedc31141ed1c4bcfb178"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/machine/param.h",
+      "repo": "xnu",
+      "sha256": "9a03a8edbbe2c4718553013b97dbac07113610350f983994aa53db0db07e0bb5",
+      "source": "bsd/machine/param.h",
+      "source_sha256": "9a03a8edbbe2c4718553013b97dbac07113610350f983994aa53db0db07e0bb5"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/param.h",
+      "repo": "xnu",
+      "sha256": "40d69a5c12bf38598716fcb237287c68d2f5e323a90d8ff588d28f67c8d83581",
+      "source": "bsd/i386/param.h",
+      "source_sha256": "49edf6d88ea95bc1e8bd3a193bec9a2e73e3a543ea9c8c7c7927238c68147c63"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/_param.h",
+      "repo": "xnu",
+      "sha256": "d262293a288476b48fc7ed4db8dc090918fa5433dbd8f35f36a84c021ed75389",
+      "source": "bsd/i386/_param.h",
+      "source_sha256": "d262293a288476b48fc7ed4db8dc090918fa5433dbd8f35f36a84c021ed75389"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/machine/limits.h",
+      "repo": "xnu",
+      "sha256": "50345f1ab843fca787a38c552a84177e678d79dab86e714434f94f2546839357",
+      "source": "bsd/machine/limits.h",
+      "source_sha256": "50345f1ab843fca787a38c552a84177e678d79dab86e714434f94f2546839357"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/limits.h",
+      "repo": "xnu",
+      "sha256": "a9d7d97dc519fe1e1c8ce794f40f32f30d3d1b396e11aacc64cc318399c25b37",
+      "source": "bsd/i386/limits.h",
+      "source_sha256": "5770fa29dfe6fac48215578ddf750b91dc8d57cccf07c150127c8566527d74fa"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/_limits.h",
+      "repo": "xnu",
+      "sha256": "cf2c6461281daf4ac20b06459e7b70bc405fec5ce95b9c748475a1f87c302de4",
+      "source": "bsd/i386/_limits.h",
+      "source_sha256": "cf2c6461281daf4ac20b06459e7b70bc405fec5ce95b9c748475a1f87c302de4"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/errno.h",
+      "repo": "xnu",
+      "sha256": "c0b6c18ad3245e3b6d1877a871105ceeecf9d08e94f294955805f1dd4d480f54",
+      "source": "bsd/sys/errno.h",
+      "source_sha256": "c8a527ee020cee45bf69cd150b0c5743c148863d54bfa29e1193caa6af274f36"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/time.h",
+      "repo": "xnu",
+      "sha256": "1dbf17dd1ec067d10b9c29b53b756c167f4c0c08f00843e03b7ecc9e94e637fe",
+      "source": "bsd/sys/time.h",
+      "source_sha256": "fddf8bfae64c35c2779802d2f1d9f62722bc5477e9ee99abc697c2e2a7d3fea0"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_timeval64.h",
+      "repo": "xnu",
+      "sha256": "76ac085edf939eac51da6b4a605f42ac3b97e9ea69c6f4935a7c5b3c70721226",
+      "source": "bsd/sys/_types/_timeval64.h",
+      "source_sha256": "76ac085edf939eac51da6b4a605f42ac3b97e9ea69c6f4935a7c5b3c70721226"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_user_timespec.h",
+      "repo": "xnu",
+      "sha256": "2f4271c9404cf0c8d510ead07c27483856f18e6c34c89bc9519534a9432c34a7",
+      "source": "bsd/sys/_types/_user_timespec.h",
+      "source_sha256": "392963851d053be2bae79c3d610c2a24e4013e1efdc896f378aa87ca5d32a94c"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_user32_timespec.h",
+      "repo": "xnu",
+      "sha256": "90727af0930039d876f20ad210ac925a2abf8636df13bf256ab044e61d82d362",
+      "source": "bsd/sys/_types/_user32_timespec.h",
+      "source_sha256": "9089400131e084c3358cab7743cf2d61a54714b5020a9ff0f4767feafee2d0b5"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_user64_timespec.h",
+      "repo": "xnu",
+      "sha256": "e4319055bb4c81394cfc7c2718c77cfba039b1b0b4c23c86cd58bc5d199d6cc2",
+      "source": "bsd/sys/_types/_user64_timespec.h",
+      "source_sha256": "2f1a4255b0d6ff44065e01129e55bb48ce1945a2cea163ef3e81fee3787ffa37"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_user_timeval.h",
+      "repo": "xnu",
+      "sha256": "189626de56c7f25e8176aed9f741f89d29e125d4cdcee756c8639bd4dd147a6e",
+      "source": "bsd/sys/_types/_user_timeval.h",
+      "source_sha256": "db2121c91df95b1fbcc42c54c3baaadc2d5086c57405d1e2fc0373c42188cb3e"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_user32_timeval.h",
+      "repo": "xnu",
+      "sha256": "79d26b93b028036f04a581f8a9cbf3f10ede5ee1f4160ba8f76ce13464ce145b",
+      "source": "bsd/sys/_types/_user32_timeval.h",
+      "source_sha256": "f46070705759135cc992a6d2e5fb5b326b405a15ad1836c3428d8f54694c899f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_user64_timeval.h",
+      "repo": "xnu",
+      "sha256": "d7ccc1fb077ce1eafa8813cc4f75b5d9ea571b85f65fd244bb8bcc27401c185d",
+      "source": "bsd/sys/_types/_user64_timeval.h",
+      "source_sha256": "813d879dcad2b7b4ef9b8e550144e10556ddc003e34f768d1594ae653653e64e"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_user32_itimerval.h",
+      "repo": "xnu",
+      "sha256": "fc689880cbe9fe7dd72ea9f06dff03a6d130024ec6a99726e20cbf817723b8b5",
+      "source": "bsd/sys/_types/_user32_itimerval.h",
+      "source_sha256": "1f9cd4ad1c7cae980669256bee8dd57b832ea1805586e8adc6c7e0a54a933a57"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_user64_itimerval.h",
+      "repo": "xnu",
+      "sha256": "2973b3865a3b8b5fec17b4b2dfaa9a0d7696cd8950734eb40a1be378c616c530",
+      "source": "bsd/sys/_types/_user64_itimerval.h",
+      "source_sha256": "faf2f8eed84f9f66372ebbea22a6905ca24ae3dbe864ae55deae914a3ac4c668"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/resource.h",
+      "repo": "xnu",
+      "sha256": "4d2ebb86cce5d8b1b03a30e1c6dc3a271aee679de776a2daa78765e94a69ed45",
+      "source": "bsd/sys/resource.h",
+      "source_sha256": "b85a751b377d0345bf8a8c9b7b9b25422c1fcedff8e1d3cc37c9f701481c07d2"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/ucred.h",
+      "repo": "xnu",
+      "sha256": "55140f093a8b0131469c231e18cfe33e22bf43d5dbe180c42e67eed352f1ac20",
+      "source": "bsd/sys/ucred.h",
+      "source_sha256": "07656fff3ef26e31b5125e9e96a47a787c1a1659c6f0a04c036f735b993eb4db"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/bsm/audit.h",
+      "repo": "xnu",
+      "sha256": "196cb47bc04f9e9f5ffb51f4f5031e601325df7a6fd263edd921e67dca0ae175",
+      "source": "bsd/bsm/audit.h",
+      "source_sha256": "27305a37bf8bf11c382391f776406078deef800e236625ba9ac3187d13933f79"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/uio.h",
+      "repo": "xnu",
+      "sha256": "1b964b61d59d48b1a16c9ec2831ff9ce61eeb77dd95a94e1ab2df42252596d8e",
+      "source": "bsd/sys/uio.h",
+      "source_sha256": "b35dfa5abdad82d757d82045f869c2e6d3b861004e6929f1727d1fe16c6508b3"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_iovec_t.h",
+      "repo": "xnu",
+      "sha256": "f60cfdd101322d759ce291978284113a4e5a3f867cabecdcc66318a59c0f3884",
+      "source": "bsd/sys/_types/_iovec_t.h",
+      "source_sha256": "f60cfdd101322d759ce291978284113a4e5a3f867cabecdcc66318a59c0f3884"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/signal.h",
+      "repo": "xnu",
+      "sha256": "3111973cfb85b719066c14bdc5fc81bbe31a3515e68fa8440a7630af6392a1d4",
+      "source": "bsd/sys/signal.h",
+      "source_sha256": "756fed2cab1ebcff529a90b6216629a4b14ebc58fda84acc314ecad458cd17b8"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/machine/signal.h",
+      "repo": "xnu",
+      "sha256": "09b1798034cf3b5217df3e415d6053df9c2e16b858036fc11888e63f4493f53f",
+      "source": "bsd/machine/signal.h",
+      "source_sha256": "09b1798034cf3b5217df3e415d6053df9c2e16b858036fc11888e63f4493f53f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/signal.h",
+      "repo": "xnu",
+      "sha256": "e44703be27d4b669d69757b811cd54b908bd129449a52e254d19b3b2ba145a68",
+      "source": "bsd/i386/signal.h",
+      "source_sha256": "e44703be27d4b669d69757b811cd54b908bd129449a52e254d19b3b2ba145a68"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/machine/_mcontext.h",
+      "repo": "xnu",
+      "sha256": "9d3425653d2a1623d785dee4601c3c00e05f4797d7e840b00f17d529f8c6c51e",
+      "source": "bsd/machine/_mcontext.h",
+      "source_sha256": "9d3425653d2a1623d785dee4601c3c00e05f4797d7e840b00f17d529f8c6c51e"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/i386/_mcontext.h",
+      "repo": "xnu",
+      "sha256": "5b045b513673ffe42a8b3ec2c9c0a7e75ed107e48cbcc30e65724695d4ca744c",
+      "source": "bsd/i386/_mcontext.h",
+      "source_sha256": "5b045b513673ffe42a8b3ec2c9c0a7e75ed107e48cbcc30e65724695d4ca744c"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_sigaltstack.h",
+      "repo": "xnu",
+      "sha256": "2bc87d34186fe6524fe89fa1e2d878462c6688134d03880b8bfa1486db297687",
+      "source": "bsd/sys/_types/_sigaltstack.h",
+      "source_sha256": "2bc87d34186fe6524fe89fa1e2d878462c6688134d03880b8bfa1486db297687"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_ucontext.h",
+      "repo": "xnu",
+      "sha256": "d67fecbd5fba1fc876b41b0a69ff080e3d47c9884f3ea4012f8a334ffda62681",
+      "source": "bsd/sys/_types/_ucontext.h",
+      "source_sha256": "d67fecbd5fba1fc876b41b0a69ff080e3d47c9884f3ea4012f8a334ffda62681"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/eventvar.h",
+      "repo": "xnu",
+      "sha256": "515ca4c3d2e345066d726bde72c927f4bc37b80280da1312efcc04dbbfe8d75a",
+      "source": "bsd/sys/eventvar.h",
+      "source_sha256": "8fa7388d096b52e659f25f8744fd93c1fcedb7e955155de41fda977d28f1aa7f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/proc_info.h",
+      "repo": "xnu",
+      "sha256": "e3719581d08be4923d7a65cca07dae99fba6a3dad3a8da70a70fbbc3186b1e67",
+      "source": "bsd/sys/proc_info.h",
+      "source_sha256": "d87f1a9dee8ad3312706b3e3e58aeb3e113e9a68ce4e45065b9fa0862eaf71dc"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/stat.h",
+      "repo": "xnu",
+      "sha256": "9670386d6abd53f09deb4a6f8c72e96f6cf1c1de2fdd0093078c4089c0355f14",
+      "source": "bsd/sys/stat.h",
+      "source_sha256": "afbb76885d19b10c17fa9d12d154dba96dcfeea6092e4aeb0f0ed4245f0c4095"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_s_ifmt.h",
+      "repo": "xnu",
+      "sha256": "95154f4d16869867b303c173ed569ab17957fedb98ce7140583df75bcca2bd9e",
+      "source": "bsd/sys/_types/_s_ifmt.h",
+      "source_sha256": "95154f4d16869867b303c173ed569ab17957fedb98ce7140583df75bcca2bd9e"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/mount.h",
+      "repo": "xnu",
+      "sha256": "64dbcdda4d2433b25d8d8f25d427641f548e4675ece4d290b10591670a4957e5",
+      "source": "bsd/sys/mount.h",
+      "source_sha256": "021a91017197efa501256d821b8ab03b89f7e99902b91c534726d9c57fc80eb9"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/attr.h",
+      "repo": "xnu",
+      "sha256": "2f81498547006ec907da2a7e2936de74155ca47637fe406c2d11773c368e6769",
+      "source": "bsd/sys/attr.h",
+      "source_sha256": "0c73c0335e48fb31c4d494972eb3d6e100559a42c54a370408082a3669c36f3f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/socket.h",
+      "repo": "xnu",
+      "sha256": "42bb1a2270814dff007cb3f5fb4a8a2f1eace657c03ae382aad0d50cefbf5ec1",
+      "source": "bsd/sys/socket.h",
+      "source_sha256": "32095bf503b2a5e88cb89f3fc9633d1fda3d0ae39c16361e6bade24755a1854f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/machine/_param.h",
+      "repo": "xnu",
+      "sha256": "a439dd9d92d11570d734c87c634f32f85dc8f98624c72acc70e2f0bfbcd73e1a",
+      "source": "bsd/machine/_param.h",
+      "source_sha256": "a439dd9d92d11570d734c87c634f32f85dc8f98624c72acc70e2f0bfbcd73e1a"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/net/net_kev.h",
+      "repo": "xnu",
+      "sha256": "71e3da64736a5304db92a38784e61f6c720b3dfbd7809c24823f8869366eeda8",
+      "source": "bsd/net/net_kev.h",
+      "source_sha256": "f9eb5bc17ea1457a3b86e945809c0486adc5f745abd0548bebe73ffaa63fc788"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_sa_family_t.h",
+      "repo": "xnu",
+      "sha256": "04be200df47f1cc3e10ec0a57ac563b8ecbd80c3d29e10e8ea5875145c4d53b7",
+      "source": "bsd/sys/_types/_sa_family_t.h",
+      "source_sha256": "04be200df47f1cc3e10ec0a57ac563b8ecbd80c3d29e10e8ea5875145c4d53b7"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_socklen_t.h",
+      "repo": "xnu",
+      "sha256": "a747e7fd8c243c7bbbd2f2cfa4b05f56f905e1f013fb2ff230f07a1954fdbf07",
+      "source": "bsd/sys/_types/_socklen_t.h",
+      "source_sha256": "a747e7fd8c243c7bbbd2f2cfa4b05f56f905e1f013fb2ff230f07a1954fdbf07"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/kpi_socket.h",
+      "repo": "xnu",
+      "sha256": "797430edee0d7874f10ccb2767f0debe7fb7338bb4900bfbf9f431cf77827005",
+      "source": "bsd/sys/kpi_socket.h",
+      "source_sha256": "5f199b53749357fe20f1c95edaca0d1bf3dfabd7bdd5b30b9324e3e09ccceae5"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/un.h",
+      "repo": "xnu",
+      "sha256": "46edba5320917000d04bb07e4ea50e3ac57875baa83f507ab7f6d9edd76d1e3a",
+      "source": "bsd/sys/un.h",
+      "source_sha256": "473980ac87f28a1ca263f3fc12c3fd45257fcb3674cd113a905fc824e0854d86"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/kern_control.h",
+      "repo": "xnu",
+      "sha256": "4c10c58aac7e451ee5a5c02127d12bc93fabdbdc397382b2adf5dddb0193c096",
+      "source": "bsd/sys/kern_control.h",
+      "source_sha256": "a6dafa808253f6b59c7b2bf30a393f4a4ccf9d9eb323b870214bdc647fd3b6d6"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/kpi_mbuf.h",
+      "repo": "xnu",
+      "sha256": "92040531881cabc16814ab958f5b69bc052461b12cb2b818a5408e5d27692c49",
+      "source": "bsd/sys/kpi_mbuf.h",
+      "source_sha256": "db0e42d8b61d4671e06144996e30d760edb19f3c8951f45eb41eb5fcd488f1e8"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/libkern/libkern/locks.h",
+      "repo": "xnu",
+      "sha256": "1e0d33b32c1bf246b882c9ecbaa1d7b930e844413b4bfe721fdd8059cd9875d4",
+      "source": "libkern/libkern/locks.h",
+      "source_sha256": "1e0d33b32c1bf246b882c9ecbaa1d7b930e844413b4bfe721fdd8059cd9875d4"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/net/if.h",
+      "repo": "xnu",
+      "sha256": "1c662fa49310eaaca5020caa4d0c8e4d2d85f5d85c748238a08f075d308d301d",
+      "source": "bsd/net/if.h",
+      "source_sha256": "ebf74af7edf9a536914bfc4e128e88e5ee9eadfa9f30ec141756c20570d75bc0"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/net/if_var.h",
+      "repo": "xnu",
+      "sha256": "5daba00c47758251281a2903cfb4cfda4540eaffca9699ceea24dcf710b7adcf",
+      "source": "bsd/net/if_var.h",
+      "source_sha256": "81248d5d61f7e04fd515db784f8a69b62d673a4ba0b4b523592dac90c13a18a5"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/net/route.h",
+      "repo": "xnu",
+      "sha256": "61e1fb350a9578cd1402966712c0a31674d81b3a5adad210f08d636f719bc448",
+      "source": "bsd/net/route.h",
+      "source_sha256": "8f0829f52ace6e0f409b9b0eee394dbeacd5435c2446c3863b0e7536fa12bce4"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/net/kpi_interface.h",
+      "repo": "xnu",
+      "sha256": "c30315bf472ca0374d064ba9c5de6015eb8c149a98d2b3e0c6846c27730d6554",
+      "source": "bsd/net/kpi_interface.h",
+      "source_sha256": "54a683c86c05c14e23d22477ca87cdecf1261f754f8226aca34e4f6f22f23aab"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/_types/_timeval32.h",
+      "repo": "xnu",
+      "sha256": "5d80e8bf5f32db57d31158140f8bfe6b57f2720c89591d1bee3e0bb789a75026",
+      "source": "bsd/sys/_types/_timeval32.h",
+      "source_sha256": "5d80e8bf5f32db57d31158140f8bfe6b57f2720c89591d1bee3e0bb789a75026"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/net/if_dl.h",
+      "repo": "xnu",
+      "sha256": "11c3a5e8766ae91cfc8b4e09faf7e50f91c9e15a193d23939bc67c728a11a1d0",
+      "source": "bsd/net/if_dl.h",
+      "source_sha256": "838e3398fe03841d37b8ca1a04df2fe40170a2684908d9ff51ffbd5bbfbbb420"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/netinet/in.h",
+      "repo": "xnu",
+      "sha256": "4f23e8dac87d2ccd5b36aecff1c4431a5a9bca79f1d4fb8784ac8fc6d5084c20",
+      "source": "bsd/netinet/in.h",
+      "source_sha256": "79f56960f6a34dbe0decce12abaa85ebfe445d87b156b72ef6ba1d2c42d67627"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/netinet6/in6.h",
+      "repo": "xnu",
+      "sha256": "0cd0e6a077bb8dbcf83cee1b98b3fbf23fbf8ae81dde46d6242b4c62f4053da8",
+      "source": "bsd/netinet6/in6.h",
+      "source_sha256": "b3acd09a934e7d11843e6111b2c3df245c6e55103c93b21b40ba1e13c54ced1f"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/netinet/tcp.h",
+      "repo": "xnu",
+      "sha256": "bfc7805a53a136290cf40cdd2a962a42b0ecd6730266ad21a5cad6179731a5f3",
+      "source": "bsd/netinet/tcp.h",
+      "source_sha256": "523722fa0582c46c3ab8e6771f59d9b7b87f8697308ba6d48c1ce0a9c44ddd16"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/osfmk/mach/coalition.h",
+      "repo": "xnu",
+      "sha256": "2c66e96454973eff2517e487215e805886733a72b2df9d8d0939b69ccb4b7b22",
+      "source": "osfmk/mach/coalition.h",
+      "source_sha256": "c731546cda47d60dd1fab4cc8a3f4a8dad959b4fa4c468e1d61e4b079ff38a33"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-04/port/kern/synch_internal.h",
+      "repo": "pthread",
+      "sha256": "0ef6d51c695deb9adccc65c6b13277d722a3739124caae32354d262b73b23564",
+      "source": "kern/synch_internal.h",
+      "source_sha256": "0ef6d51c695deb9adccc65c6b13277d722a3739124caae32354d262b73b23564"
+    },
+    {
+      "kind": "trace_cast",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-04/port/kern/kern_trace.h",
+      "repo": "pthread",
+      "sha256": "7bd90948a45f19e74b6ef8733273c4cefc9103d20b1764b7d41b0feaabd2840c",
+      "source": "kern/kern_trace.h",
+      "source_sha256": "3fca52f179ffb66a11cae7216d2fbe170732fc0c5093d8046c79ef895fa99de1"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/kdebug.h",
+      "repo": "xnu",
+      "sha256": "8c91c189f8484dec1bb243bd7667a37e053858de75913ce2b80408aab8684b10",
+      "source": "bsd/sys/kdebug.h",
+      "source_sha256": "c2818be328c77abed3e04cb533c5c0cd5ad627c4bd0b8e14147d3af45cb02362"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/kdebug_private.h",
+      "repo": "xnu",
+      "sha256": "0e35949191689d5b3a156587063640b0f78a7185af6f01bf446f4b1fc6b81cd4",
+      "source": "bsd/sys/kdebug_private.h",
+      "source_sha256": "8d26ca92e2213d9d7f3621daa88654efee74ca5ee735c184e9454722f74f302c"
+    },
+    {
+      "kind": "filter",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/compile-02/headers/bsd/sys/kdebug_kernel.h",
+      "repo": "xnu",
+      "sha256": "daa37db9010c0509f1424529a99332fddfe3871c8754f7bd77e77e018ecad78c",
+      "source": "bsd/sys/kdebug_kernel.h",
+      "source_sha256": "e50ce40b18ecc47b485e3eeacb365e86a8cda335d130b0f6b42b6feae63c7d60"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/private/pthread/qos.h",
+      "repo": "pthread",
+      "sha256": "aa2e44fe4dbe1c5b46cb8e2471ab2e2b155ec68f84af96d0f3534ad2d65faa08",
+      "source": "private/pthread/qos.h",
+      "source_sha256": "aa2e44fe4dbe1c5b46cb8e2471ab2e2b155ec68f84af96d0f3534ad2d65faa08"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/include/pthread/qos.h",
+      "repo": "pthread",
+      "sha256": "bfcfcf23501c328f5aa7f3bb39c0c8167730ab111393063c5b5fb4bd72d074f2",
+      "source": "include/pthread/qos.h",
+      "source_sha256": "bfcfcf23501c328f5aa7f3bb39c0c8167730ab111393063c5b5fb4bd72d074f2"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/include/sys/_pthread/_pthread_attr_t.h",
+      "repo": "pthread",
+      "sha256": "987973d4e4f0c84a929fb1288755637453d88bf1410b778f81b2550ea4ad211c",
+      "source": "include/sys/_pthread/_pthread_attr_t.h",
+      "source_sha256": "987973d4e4f0c84a929fb1288755637453d88bf1410b778f81b2550ea4ad211c"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/include/sys/_pthread/_pthread_types.h",
+      "repo": "pthread",
+      "sha256": "741433612525badf767d48b1924d4c7ba564ccc5c1bab5cb7045c238850fa86b",
+      "source": "include/sys/_pthread/_pthread_types.h",
+      "source_sha256": "741433612525badf767d48b1924d4c7ba564ccc5c1bab5cb7045c238850fa86b"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/include/sys/_pthread/_pthread_t.h",
+      "repo": "pthread",
+      "sha256": "7bcef3e2436e7a96bf0201e99bad5a11e6d495dbac85b10207441c05d7fb461e",
+      "source": "include/sys/_pthread/_pthread_t.h",
+      "source_sha256": "7bcef3e2436e7a96bf0201e99bad5a11e6d495dbac85b10207441c05d7fb461e"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/include/sys/qos.h",
+      "repo": "pthread",
+      "sha256": "3f1e1e9a2b707f22407df44ee8a8b270348d3b4b53313ec52d06a6198716e273",
+      "source": "include/sys/qos.h",
+      "source_sha256": "3f1e1e9a2b707f22407df44ee8a8b270348d3b4b53313ec52d06a6198716e273"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/private/pthread/qos_private.h",
+      "repo": "pthread",
+      "sha256": "549f9df160e09bbfd94a473dcac74be00ab560b5886b3ac244fca362423f3853",
+      "source": "private/pthread/qos_private.h",
+      "source_sha256": "549f9df160e09bbfd94a473dcac74be00ab560b5886b3ac244fca362423f3853"
+    },
+    {
+      "kind": "copy",
+      "path": "/workspace/research/m1.5/full-kernel-build-2026-11-25/pthread-source-audit-01/source-486/private/sys/qos_private.h",
+      "repo": "pthread",
+      "sha256": "7901abe0601b12570c510cbb0c36a41f74e44bef960f1bb0233310584a9829ab",
+      "source": "private/sys/qos_private.h",
+      "source_sha256": "7901abe0601b12570c510cbb0c36a41f74e44bef960f1bb0233310584a9829ab"
+    }
+  ],
+  "scope": "Independent regeneration of exact archived research header view; not distribution clearance."
+}

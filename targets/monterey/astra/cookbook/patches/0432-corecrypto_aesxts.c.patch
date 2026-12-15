@@ -1,0 +1,22 @@
+--- a/libkern/crypto/corecrypto_aesxts.c
++++ b/libkern/crypto/corecrypto_aesxts.c
+@@ -88,8 +88,7 @@
+ 		return rc;
+ 	}
+ 
+-	xtsenc->xts(xts->enc, tweak, ptlen / 16, pt, ct);
+-	return 0;
++	return xtsenc->xts(xts->enc, tweak, ptlen / 16, pt, ct) ? 0 : -1;
+ }
+ 
+ int
+@@ -110,8 +109,7 @@
+ 		return rc;
+ 	}
+ 
+-	xtsdec->xts(xts->dec, tweak, ptlen / 16, ct, pt);
+-	return 0;
++	return xtsdec->xts(xts->dec, tweak, ptlen / 16, ct, pt) ? 0 : -1;
+ }
+ 
+ void

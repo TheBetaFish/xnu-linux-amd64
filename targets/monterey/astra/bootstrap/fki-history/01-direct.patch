@@ -1,0 +1,346 @@
+--- a/binding/bsp_identity.h.in
++++ b/binding/bsp_identity.h.in
+@@ -7,6 +7,12 @@
+ #define FKI_BSP_VECTOR_DATA
+ #include "xnu_vector_input.h"
+ #undef FKI_BSP_VECTOR_DATA
++/* Private d5 metadata from the same verified Mach-O as xnu_vector_input.h.
++ * Saved RIP is the instruction after the actual INT, never a host address. */
++#define BH_D5_STACK_BEGIN @STACK_BEGIN@ULL
++#define BH_D5_STACK_END @STACK_END@ULL
++#define BH_D5_IDLE_RETURN @IDLE_RETURN@ULL
++#define BH_D5_HALT_RETURN @HALT_RETURN@ULL
+ 
+ static int bh_bsp_bind_vectors(struct bh_loan_work *run)
+ {
+@@ -23,7 +29,8 @@
+ 		return -ESTALE;
+ 	if (s->grant_pa >= BIT_ULL(32) || s->grant_bytes > BIT_ULL(32) - s->grant_pa ||
+ 	    s->args_offset > s->grant_bytes || s->args_offset != XNU_VECTOR_LIMIT ||
+-	    s->entry_offset != XNU_VECTOR_DIRECT)
++	    s->entry_offset != XNU_VECTOR_DIRECT ||
++	    s->stack_begin != BH_D5_STACK_BEGIN || s->stack_end != BH_D5_STACK_END)
+ 		return -ENOEXEC;
+ 	loan = run->ram0->va;
+ 	/* Header slides and local fixups are disjoint in the selected link.
+--- a/linux-overlay/drivers/fki/x86_64/exec/cpu.c
++++ b/linux-overlay/drivers/fki/x86_64/exec/cpu.c
+@@ -166,6 +166,9 @@
+ 	struct fki_region *ram0;
+ 	struct fki_first_start start;
+ 	u64 entry_kind;
++	/* The controller owns its reservation until after the worker flush. */
++	u64 control_epoch;
++	unsigned int control_cpu, recall_limit;
+ 	unsigned int cpu;
+ 	u64 generation;
+ 	int result;
+@@ -634,15 +637,24 @@
+ 	 * later kernel pmap sync republishes this pair, never Idle alone. */
+ 	unsigned long task_root = 0, task_user = 0;
+ 	bool idle = false, sealed = false;
++	u64 opcode, epoch = task->epoch;
+ 	int rc, completed, check;
+ 
+-	if (!fki_cpu_host_supported() || !bh_bsp_single_loan(run))
++	if (!run->control_epoch || !run->recall_limit || !epoch ||
++	    run->control_cpu == run->cpu || run->control_epoch == epoch ||
++	    task->interval.slot_cpu != run->cpu || !cpu_active(run->control_cpu) ||
++	    task->lease.binding != run->state->binding ||
++	    task->lease.generation != run->generation || !task->root || current->mm != task->root)
++		return -ESTALE;
++	if (!fki_interval_provider_ready() || !bh_bsp_single_loan(run))
+ 		return -EOPNOTSUPP;
+ 	rc = bh_monterey_late_range(run, &late);
+ 	if (!rc)
+ 		rc = bh_bsp_bind_vectors(run);
+ 	if (rc)
+ 		return rc;
++	if (!run->user_abi_bound || !run->timer_vector_entry)
++		return -ENOEXEC;
+ 	slot = (u8 *)run->ram0->va + s->args_offset + 2 * PAGE_SIZE - sizeof(anchor);
+ 	if (memchr_inv(slot, 0, sizeof(anchor)))
+ 		return -ESTALE;
+@@ -692,7 +704,9 @@
+ 	memcpy(slot, &anchor, sizeof(anchor));
+ 	bh_bsp_deadline_init(&timer, &anchor, run->cpu);
+ 	timer.expected_entry = run->timer_vector_entry;
+-	rc = xnufusion_mm_publish_first(&task->lease, &task->interval, task->epoch, c);
++	rc = fki_bsp_rpc_ready(run->generation);
++	if (!rc)
++		rc = xnufusion_mm_publish_first(&task->lease, &task->interval, epoch, c);
+ 	while (!rc) {
+ 		/* A change of CPU, generation or timekeeper ends this run. Never
+ 		 * advance the foreign epoch, even after a sleeping service. */
+@@ -764,12 +778,15 @@
+ 		 * interval independently authenticates its own service sequence.
+ 		 * Never reuse a generation, roll a revision over, or acknowledge
+ 		 * a retired view after cancellation. */
+-		switch (c->regs.rax) {
++		opcode = c->regs.rax;
++		switch (opcode) {
+ 		case BH_BSP_HALT_CALL:
+ 			/* Completion can still veto this service. A guest halt
+ 			 * report cannot prove BSD progress or a Linux drain. */
+-			if (!idle || !sealed)
++			if (!idle || !sealed || c->user_mode || !revision)
+ 				rc = -EPERM;
++			else if (c->regs.rip != high + BH_D5_HALT_RETURN)
++				rc = -EPROTO;
+ 			else if (c->regs.rdx != run->generation)
+ 				rc = -ESTALE;
+ 			else if (c->regs.rdi || c->regs.rsi)
+@@ -777,6 +794,7 @@
+ 			break;
+ 		case 0x584e5549444c4531ULL: /* XNUIDLE1 */
+ 			rc = idle ? -EALREADY :
++				c->regs.rip != high + BH_D5_IDLE_RETURN ? -EPROTO :
+ 				xnufusion_mm_replace_idle(&task->lease, &task->interval, task->epoch,
+ 							   sequence, c, c->regs.rdi, c->regs.rsi);
+ 			break;
+@@ -874,9 +892,19 @@
+ 		 * no hostcall reply and no halt decoding. */
+ 		if (!rc && c->user_mode)
+ 			continue;
+-		/* Never resume a halted machine. MM publications are resumable. */
+-		if (!rc && c->regs.rax == BH_BSP_HALT_CALL)
++		/* Only the completed service, never a register supplied by a
++		 * returning task, can terminate a successful synchronous run. */
++		if (!rc && opcode == BH_BSP_HALT_CALL) {
++			if (!sequence || task->epoch != epoch || task->lease.generation != run->generation ||
++			    c->regs.rax != opcode || c->regs.rip != high + BH_D5_HALT_RETURN) {
++				rc = -ESTALE;
++				break;
++			}
++			run->state->halt_generation = run->generation;
++			run->state->halt_epoch = epoch;
++			run->state->halt_sequence = sequence;
+ 			break;
++		}
+ 		if (!rc) {
+ 			if (c->regs.rax == 0x584e555345414c31ULL) {
+ 				if (sealed) {
+@@ -915,7 +943,9 @@
+ 	check = bh_bsp_deadline_retire(&timer);
+ 	if (!rc)
+ 		rc = check;
+-	fki_bsp_rpc_retire(run->generation);
++	check = fki_bsp_rpc_retire(run->generation);
++	if (!rc)
++		rc = check;
+ 	bh_bsp_flush_line(&log);
+ 	if (log.channel)
+ 		fki_chan_close(0);
+@@ -1016,6 +1046,10 @@
+ 				rc = -EOPNOTSUPP;
+ 		}
+ 	}
++	if (!rc && (run->entry_kind != FKI_FIRST_DIRECT_V1 ||
++		    state->halt_generation != run->generation || !state->halt_sequence ||
++		    !state->halt_epoch || state->halt_epoch != task->epoch))
++		rc = -EPROTO;
+ 	drain_rc = bh_cpu_drain_bound(run, false);
+ 	run->result = drain_rc ? drain_rc : rc;
+ }
+@@ -1052,6 +1086,7 @@
+ 	u64 watch_epoch = 0, watch_sequence = 0;
+ 	unsigned int quiet = 0;
+ 	bool expired = false;
++	int watch_err = 0;
+ #endif
+ 	int rc, release;
+ 
+@@ -1075,6 +1110,17 @@
+ 		rc = -EINTR;
+ 		goto unpin;
+ 	}
++#ifdef CONFIG_X86_FKI_INTERVAL_ENTRY
++	/* Capture the admitted finite recall window before queueing work.
++	 * A concurrent write of zero must never disarm an active loan. */
++	run->recall_limit = READ_ONCE(recall_secs);
++	if (!run->recall_limit || !fki_interval_provider_ready()) {
++		rc = -EOPNOTSUPP;
++		goto unpin;
++	}
++	run->control_cpu = ctl->cpu;
++	run->control_epoch = epoch;
++#endif
+ 	if (!kthread_queue_work(run->worker, &run->work)) {
+ 		rc = -EBUSY;
+ 		goto unpin;
+@@ -1092,14 +1138,17 @@
+ 			unsigned int limit = READ_ONCE(recall_secs);
+ 			int observed;
+ 
+-			if (!limit) {
+-				watch_epoch = watch_sequence = quiet = 0;
+-				continue;
+-			}
++			limit = min_not_zero(limit, run->recall_limit);
+ 			observed = fki_interval_watch_entry(&run->state->task.interval,
+ 						run->cpu, &watch_epoch, &watch_sequence,
+ 						quiet >= limit - 1);
+-			if (observed == -ETIMEDOUT) {
++			if (observed < 0 && observed != -ETIMEDOUT) {
++				/* A failed observation cannot authorize more entries.
++				 * Cancellation still joins the original work item. */
++				watch_err = observed;
++				interrupted = true;
++				fki_x86_cancel_first(run->generation);
++			} else if (observed == -ETIMEDOUT) {
+ 				expired = true;
+ 				fki_x86_cancel_first(run->generation);
+ 				pr_warn("fki: BSP recall cpu=%u grant=%llu epoch=%llu seq=%llu, awaiting drain\n",
+@@ -1112,6 +1161,8 @@
+ 	kthread_flush_work(&run->work);
+ 	rc = run->result;
+ #ifdef CONFIG_X86_FKI_INTERVAL_ENTRY
++	if (watch_err && (!rc || rc == -ECANCELED))
++		rc = watch_err;
+ 	if (expired && (!rc || rc == -ECANCELED))
+ 		rc = -ETIMEDOUT;
+ #endif
+--- a/linux-overlay/drivers/fki/x86_64/exec/internal.h
++++ b/linux-overlay/drivers/fki/x86_64/exec/internal.h
+@@ -34,6 +34,9 @@
+ 	struct fki_cpu *entry_cpu;
+ 	struct kthread_worker *worker;
+ 	u64 generation;
++	/* Private receipt. Written only after the claimed HALT completed.
++	 * The lender reads it after flush and both joins, never on timeout. */
++	u64 halt_generation, halt_epoch, halt_sequence;
+ 	bool clock_bound;
+ };
+ 
+--- a/linux-overlay/drivers/fki/x86_64/fki_hostcall.c
++++ b/linux-overlay/drivers/fki/x86_64/fki_hostcall.c
+@@ -387,12 +387,25 @@
+ /* The sole BSP worker calls this after its last synchronous RPC, even
+  * on a failed run. Never wait for a userspace file or close global
+  * services here. An old file still participates in final VFS drain. */
+-void fki_bsp_rpc_retire(u64 generation)
+-{
+-	spin_lock(&hc_lock);
+-	if (!generation || hc_bsp_grant != generation || hc_bsp_scope) {
+-		spin_unlock(&hc_lock);
+-		return;
++int fki_bsp_rpc_retire(u64 generation)
++{
++	int rc = 0;
++
++	spin_lock(&hc_lock);
++	if (!generation || generation <= hc_bsp_ended ||
++	    (hc_bsp_grant && hc_bsp_grant != generation)) {
++		rc = -ESTALE;
++		goto out;
++	}
++	if (hc_bsp_scope || hc_bsp_owner || hc_bsp_epoch || (!hc_bsp_grant && hc_bound)) {
++		rc = -EBUSY;
++		goto out;
++	}
++	/* An early exit can have no RPC at all. Retire that generation
++	 * too, without waiting for or touching an unrelated reader. */
++	if (!hc_bsp_grant) {
++		hc_bsp_ended = generation;
++		goto out;
+ 	}
+ 	hc_bsp_ended = generation;
+ 	hc_retired += hc_bound;
+@@ -403,6 +416,28 @@
+ 	spin_unlock(&hc_lock);
+ 	wake_up_interruptible_all(&hc_req_wait);
+ 	wake_up_all(&hc_done_wait);
++	return 0;
++out:
++	spin_unlock(&hc_lock);
++	return rc;
++}
++
++/* Admission snapshot only. Binding still occurs on the first accepted
++ * read. The ordinary scope and reader-loss checks remain authoritative. */
++int fki_bsp_rpc_ready(u64 generation)
++{
++	int rc = 0;
++
++	spin_lock(&hc_lock);
++	if (!hc_ready || !hc_has_reader())
++		rc = -ENODEV;
++	else if (hc_open - hc_retired != 1 || hc_bsp_grant || hc_bound ||
++		 hc_bsp_scope || hc_bsp_owner || hc_bsp_epoch || hc_state || hc_active_scope)
++		rc = -EBUSY;
++	else if (!generation || generation <= hc_bsp_ended)
++		rc = -ESTALE;
++	spin_unlock(&hc_lock);
++	return rc;
+ }
+ #endif
+ 
+--- a/linux-overlay/drivers/fki/x86_64/fki_internal.h
++++ b/linux-overlay/drivers/fki/x86_64/fki_internal.h
+@@ -70,7 +70,8 @@
+ struct fki_task_mm;
+ struct fki_hostcall_scope;
+ #ifdef CONFIG_X86_FKI_INTERVAL_ENTRY
+-void fki_bsp_rpc_retire(u64 generation);
++int fki_bsp_rpc_ready(u64 generation);
++int fki_bsp_rpc_retire(u64 generation);
+ int fki_bsp_rpc(struct fki_task_mm *task, u64 epoch, u64 generation, u64 sequence,
+ 		const void *request, size_t length, void *reply, size_t capacity, long *result);
+ int fki_bsp_net(struct fki_task_mm *task, u64 epoch, u64 generation, u64 sequence,
+--- a/linux-overlay/drivers/fki/x86_64/fki_x86_contig.c
++++ b/linux-overlay/drivers/fki/x86_64/fki_x86_contig.c
+@@ -422,10 +422,22 @@
+ 		return -EINVAL;
+ 	if (!start || !r || cpu < 0 || cpu >= nr_cpu_ids || !cpu_online(cpu))
+ 		return -EINVAL;
+-	/* Real timer and service delivery and the complete recall path
+-	 * still require qualification on the target provider. */
+-	if (entry_kind == FKI_FIRST_DIRECT_V1)
+-		return -EOPNOTSUPP;
++	/* This private tree pairs the normal built-in provider and v2.
++	 * Staging, external modules and test profiles confer no entry right.
++	 * The worker rechecks live platform, image, clocks and ownership. */
++	if (entry_kind == FKI_FIRST_DIRECT_V1) {
++		if (!IS_ENABLED(XNULINUX_FUSION_LOADER_V2) ||
++		    !IS_ENABLED(CONFIG_X86_FKI_INTERVAL_ENTRY) ||
++		    IS_ENABLED(CONFIG_X86_FKI_ENTRY_SELFTEST) ||
++		    IS_ENABLED(CONFIG_X86_FKI_XROOT_SELFTEST) ||
++		    !IS_ENABLED(CONFIG_STRICT_KERNEL_RWX) || !IS_ENABLED(CONFIG_STRICT_MODULE_RWX) ||
++		    !IS_ENABLED(CONFIG_MITIGATION_PAGE_TABLE_ISOLATION) ||
++		    !IS_ENABLED(CONFIG_HIGH_RES_TIMERS))
++			return -EOPNOTSUPP;
++		if (cpumask_test_cpu(cpu, current->cpus_ptr) ||
++		    cpumask_test_cpu(cpu, &current->cpus_mask))
++			return -EXDEV;
++	}
+ 	if (!in_task() || !preemptible())
+ 		return -EPERM;
+ 	err = fki_exec_services_get();
+@@ -465,6 +477,17 @@
+ 	    ((g->start.tables_begin | g->start.tables_end) & (FKI_FIRST_PAGE - 1))) {
+ 		err = -EINVAL;
+ 		goto unlock;
++	}
++	if (entry_kind == FKI_FIRST_DIRECT_V1) {
++		size_t extent;
++
++		err = fki_first_table_extent(&g->start, r->pa, r->size, &extent);
++		if (err)
++			goto unlock;
++		if (g->cpu.halt_generation || g->cpu.halt_epoch || g->cpu.halt_sequence) {
++			err = -ESTALE;
++			goto unlock;
++		}
+ 	}
+ 	cpus_read_lock();
+ 	worker = cpu_online(cpu) ? kthread_run_worker_on_cpu(cpu, 0, "fki-first/%u") : ERR_PTR(-ENODEV);
+@@ -488,7 +511,8 @@
+ 	if (!err) {
+ 		if (g->cancelled || stop_sequence != first_stop_sequence)
+ 			err = -ECANCELED;
+-		else if (entry_kind != FKI_FIRST_DIRECT_V1)
++		else if (entry_kind != FKI_FIRST_DIRECT_V1 || !g->cpu.halt_epoch ||
++			 !g->cpu.halt_sequence || g->cpu.halt_generation != g->generation)
+ 			err = -EPROTO;
+ 		else if (!drained || g->cpu.task.lease.generation ||
+ 			 g->cpu.task.interval.slot_cpu != nr_cpu_ids)

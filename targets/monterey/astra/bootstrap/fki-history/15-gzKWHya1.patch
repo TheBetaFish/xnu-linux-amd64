@@ -1,0 +1,372 @@
+--- a/linux-overlay/arch/x86/include/asm/fki_switch.h
++++ b/linux-overlay/arch/x86/include/asm/fki_switch.h
+@@ -42,6 +42,16 @@
+ #define FKI_STACK_TOP(pg)	(((pg) + 2) * PAGE_SIZE)
+ 
+ #define FKI_TGDT_OFFSET		2048
++/*
++ * XNULINUX 2026-12-14 (CPL3 boundary). Two published roots in the tail of
++ * the read-only GDT page, which every view maps: the kernel member, and the
++ * user member of a CPL3 slice (0 otherwise). Written by Linux before each
++ * slice. They let a gate leave the user member, which maps no anchor,
++ * before its first anchor access.
++ */
++#define FKI_ROOTS_OFFSET	(PAGE_SIZE - 16)
++#define FKI_A_KERNEL_ROOT	(FKI_PG_GDT * PAGE_SIZE + FKI_ROOTS_OFFSET)
++#define FKI_A_USER_ROOT		(FKI_A_KERNEL_ROOT + 8)
+ 
+ /* IST slots (1-based in the gate) that the foreign IDT uses. */
+ #define FKI_IST_EXIT		6	/* free in Linux's TSS */
+@@ -106,6 +116,8 @@
+ #define FKI_A_INJECT_RSP	0x1d0	/* its prepared frame, or 0 */
+ #define FKI_A_LINUX_LDTR	0x1d8
+ #define FKI_A_FOREIGN_LDTR	0x1da
++#define FKI_A_SPEC_KERNEL	0x1e0	/* Linux SPEC_CTRL, restored on every exit */
++#define FKI_A_SPEC_FOREIGN	0x1e8	/* IBRS_EXIT value, written before IRETQ */
+ #define FKI_A_REGS		0x200
+ 
+ /* struct fki_regs offsets: the exit stubs push this layout. */
+@@ -173,7 +185,10 @@
+ 	u64 inject_rsp;			/* set only by fki_interval_run before commit */
+ 	/* Survive the data selector resets on both sides of a user slice. */
+ 	u16 linux_ldtr, foreign_ldtr;
+-	u8 pad[FKI_A_REGS - FKI_A_FOREIGN_LDTR - sizeof(u16)];
++	u8 pad0[FKI_A_SPEC_KERNEL - FKI_A_FOREIGN_LDTR - sizeof(u16)];
++	/* Used only with X86_FEATURE_KERNEL_IBRS, set before every slice. */
++	u64 spec_ctrl_kernel, spec_ctrl_foreign;
++	u8 pad[FKI_A_REGS - FKI_A_SPEC_FOREIGN - sizeof(u64)];
+ 	struct fki_regs regs;		/* foreign state, loaded on entry, saved on exit */
+ 	/* C-only fields follow the asm-visible part. */
+ #if defined(CONFIG_X86_FKI_XROOT_SELFTEST) || defined(CONFIG_X86_FKI_ENTRY_SELFTEST)
+@@ -272,6 +287,8 @@
+ 			pgprot_t prot);
+ unsigned long fki_view_cr3(const struct fki_view *v);
+ int fki_cpu_map_into(struct fki_cpu *c, struct fki_view *view);
++/* The CPL3 member of a task pair: as fki_cpu_map_into, without the anchor. */
++int fki_cpu_map_user_into(struct fki_cpu *c, struct fki_view *view);
+ /* Under interval_lock before commit only (fki_interval_run). */
+ unsigned long fki_view_prepare_irq_frame(const struct fki_view *v,
+ 					 const struct fki_cpu *c);
+--- a/linux-overlay/arch/x86/kernel/fki_cpu.c
++++ b/linux-overlay/arch/x86/kernel/fki_cpu.c
+@@ -21,6 +21,7 @@
+ #include <linux/smp.h>
+ #include <linux/string.h>
+ #include <linux/irqflags.h>
++#include <linux/memblock.h>
+ #include <asm/apic.h>
+ #include <asm/cpu.h>
+ #include <asm/cpu_entry_area.h>
+@@ -35,6 +36,7 @@
+ #include <asm/mce.h>
+ #include <asm/mem_encrypt.h>
+ #include <asm/msr.h>
++#include <asm/nospec-branch.h>
+ #include <asm/pgalloc.h>
+ #include <asm/pkru.h>
+ #include <asm/processor.h>
+@@ -83,13 +85,15 @@
+ CHECK_OFF(inject_rsp, FKI_A_INJECT_RSP);
+ CHECK_OFF(linux_ldtr, FKI_A_LINUX_LDTR);
+ CHECK_OFF(foreign_ldtr, FKI_A_FOREIGN_LDTR);
++CHECK_OFF(spec_ctrl_kernel, FKI_A_SPEC_KERNEL);
++CHECK_OFF(spec_ctrl_foreign, FKI_A_SPEC_FOREIGN);
+ CHECK_OFF(regs, FKI_A_REGS);
+ static_assert(sizeof(struct fki_regs) == FKI_R_SIZE);
+ static_assert(offsetof(struct fki_regs, vector) == FKI_R_VECTOR);
+ static_assert(offsetof(struct fki_regs, rip) == FKI_R_RIP);
+ static_assert(offsetof(struct fki_regs, ss) == FKI_R_SS);
+ static_assert(sizeof(struct fki_cpu) <= PAGE_SIZE);
+-static_assert(FKI_TGDT_OFFSET + GDT_SIZE <= PAGE_SIZE);
++static_assert(FKI_TGDT_OFFSET + GDT_SIZE <= FKI_ROOTS_OFFSET);
+ 
+ static void *block_page(struct fki_cpu *c, unsigned int pg)
+ {
+@@ -1435,20 +1439,30 @@
+ }
+ 
+ /*
+- * CPL3 runs on the user member with Linux transition pages mapped
+- * supervisor-only, as with PTI's entry area. Refuse it where that is
+- * not a sufficient boundary: Meltdown-class CPUs, CPUs that need VERW
+- * on every return to user (the IRETQ in __fki_switch has none), and any
+- * CPU without SMEP and SMAP active, which keep the kernel member from
+- * executing or silently touching the user half it maps.
++ * CPL3 runs on the user member, which maps no anchor and no Linux data
++ * beyond what PTI's cpu_entry_area exposes; the exit to CPL3 executes VERW
++ * where Linux clears CPU buffers, and every exit restores SPEC_CTRL,
++ * untrains and clears BHB as Linux's user entry does (fki_switch_64.S).
++ * That covers Meltdown and the VERW-based classes (MDS, TAA, MMIO, RFDS,
++ * TSA) on every CPU through Linux's own feature bits.
++ *
++ * L1TF: Linux protects against user space only through PTE inversion,
++ * effective when L1TF_PTEINV is set and no RAM lies at or above
++ * MAX_PA/2 (l1tf_apply_mitigation sets the bit even under l1tf=off). The
++ * tables a CPL3 slice walks are Linux-built and immutable once published
++ * (fki_view_map refuses a published view); their only non-present
++ * entries are all-zero (import_level), the one value Linux itself leaves
++ * uninverted (pgtable-invert.h).
++ *
++ * SMEP and SMAP stay required: the kernel member maps the user half.
+  */
+ bool fki_cpu_user_entry_safe(void)
+ {
+ 	unsigned long cr4 = cr4_read_shadow();
+-
+-	return !boot_cpu_has_bug(X86_BUG_CPU_MELTDOWN) &&
+-	       !boot_cpu_has_bug(X86_BUG_L1TF) &&
+-	       !cpu_feature_enabled(X86_FEATURE_CLEAR_CPU_BUF) &&
++	bool l1tf = !boot_cpu_has_bug(X86_BUG_L1TF) ||
++		    (boot_cpu_has(X86_FEATURE_L1TF_PTEINV) && max_pfn <= l1tf_pfn_limit());
++
++	return l1tf &&
+ 	       cpu_feature_enabled(X86_FEATURE_SMEP) && cpu_feature_enabled(X86_FEATURE_SMAP) &&
+ 	       (cr4 & X86_CR4_SMEP) && (cr4 & X86_CR4_SMAP) &&
+ 	       (__read_cr4() & (X86_CR4_SMEP | X86_CR4_SMAP)) == (X86_CR4_SMEP | X86_CR4_SMAP);
+@@ -1686,7 +1700,13 @@
+  * text, the block (tables read-only, the rest read/write) and this CPU's
+  * hardware TSS, through which IST stacks are found. Nothing else of Linux.
+  */
+-int fki_cpu_map_into(struct fki_cpu *c, struct fki_view *v)
++/*
++ * The CPL3 member omits the anchor (Linux CR3, RSP, GS bases, callee-saved
++ * registers, MSRs): as with PTI's cpu_entry_area it keeps only entry text,
++ * descriptor tables, stacks and the TSS. Gates leave it through the GDT
++ * page roots before their first anchor access (fki_switch_64.S).
++ */
++static int map_transition(struct fki_cpu *c, struct fki_view *v, bool anchor)
+ {
+ 	unsigned long b = (unsigned long)c;
+ 	struct cpu_entry_area *cea = get_cpu_entry_area(c->cpu);
+@@ -1694,7 +1714,7 @@
+ 
+ 	rc = fki_view_map_kernel(v, (unsigned long)__fki_text_start,
+ 				 __fki_text_end - __fki_text_start, PAGE_KERNEL_ROX);
+-	if (!rc)
++	if (!rc && anchor)
+ 		rc = fki_view_map_kernel(v, b, PAGE_SIZE, PAGE_KERNEL);
+ 	if (!rc)
+ 		rc = fki_view_map_kernel(v, b + FKI_PG_IDT * PAGE_SIZE, 2 * PAGE_SIZE, PAGE_KERNEL_RO);
+@@ -1709,6 +1729,16 @@
+ 		rc = fki_view_map_kernel(v, (unsigned long)&cea->tss.x86_tss, sizeof(cea->tss.x86_tss),
+ 					 PAGE_KERNEL_RO);
+ 	return rc;
++}
++
++int fki_cpu_map_into(struct fki_cpu *c, struct fki_view *v)
++{
++	return map_transition(c, v, true);
++}
++
++int fki_cpu_map_user_into(struct fki_cpu *c, struct fki_view *v)
++{
++	return map_transition(c, v, false);
+ }
+ 
+ /* Linux owns the classification; the frame and CR2 stay in c for the owner. */
+@@ -2225,6 +2255,25 @@
+ 	return changed;
+ }
+ 
++/*
++ * Per slice, IRQs off on c->cpu. The GDT page roots let a gate leave the
++ * user member before touching the anchor; the user root is the one this
++ * entry loads, 0 for a CPL0 slice. SPEC_CTRL values for the boundary are
++ * Linux's own: the kernel value and its IBRS_EXIT form.
++ */
++static void fki_boundary_prepare(struct fki_cpu *c)
++{
++	u64 *roots = block_page(c, FKI_PG_GDT) + FKI_ROOTS_OFFSET;
++	u64 kernel = c->kernel_cr3 ? c->kernel_cr3 : c->foreign_cr3;
++
++	roots[0] = kernel;
++	roots[1] = c->foreign_cr3 != kernel ? c->foreign_cr3 : 0;
++	if (cpu_feature_enabled(X86_FEATURE_KERNEL_IBRS)) {
++		c->spec_ctrl_kernel = this_cpu_read(x86_spec_ctrl_current);
++		c->spec_ctrl_foreign = c->spec_ctrl_kernel & ~SPEC_CTRL_IBRS;
++	}
++}
++
+ static noinstr u64 fki_switch_irqoff(struct fki_cpu *c)
+ {
+ 	u64 reason;
+@@ -2315,6 +2364,7 @@
+ 	if (WARN_ON_ONCE(c->cpu != smp_processor_id()))
+ 		return FKI_SLICE_FAULT;
+ 	fki_policy_read(&policy);
++	fki_boundary_prepare(c);
+ 	fki_msrs_enter(c, nr_msrs);
+ 	fki_xstate_enter(c);
+ 	reason = fki_switch_irqoff(c);
+--- a/linux-overlay/arch/x86/kernel/fki_switch_64.S
++++ b/linux-overlay/arch/x86/kernel/fki_switch_64.S
+@@ -150,7 +150,9 @@
+ 	ANNOTATE_NOENDBR
+ 	xorl	%eax, %eax
+ 	movl	%eax, %ss
+-	movq	FKI_A_FOREIGN_CR3(%rbx), %rax
++	/* The kernel member maps the anchor. For CPL3 the user member is
++	 * loaded only at the end of the tail below. */
++	movq	FKI_A_KERNEL_ROOT(%rbx), %rax
+ 	movq	%rax, %cr3
+ 	/* The foreign fault address is restored only inside the commit region. */
+ 	movq	FKI_A_FOREIGN_CR2(%rbx), %rax
+@@ -169,6 +171,13 @@
+ #ifdef CONFIG_X86_FKI_ENTRY_SELFTEST
+ 	incq	FKI_A_ENTRIES(%rbx)
+ #endif
++	/* IBRS_EXIT: the entry has executed its last LRETQ above. */
++	ALTERNATIVE "jmp .Lfki_spec_foreign", "", X86_FEATURE_KERNEL_IBRS
++	movl	$MSR_IA32_SPEC_CTRL, %ecx
++	movl	FKI_A_SPEC_FOREIGN(%rbx), %eax
++	movl	FKI_A_SPEC_FOREIGN+4(%rbx), %edx
++	wrmsr
++.Lfki_spec_foreign:
+ 	movq	FKI_A_REGS+FKI_R_R15(%rbx), %r15
+ 	movq	FKI_A_REGS+FKI_R_R14(%rbx), %r14
+ 	movq	FKI_A_REGS+FKI_R_R13(%rbx), %r13
+@@ -178,12 +187,27 @@
+ 	movq	FKI_A_REGS+FKI_R_R10(%rbx), %r10
+ 	movq	FKI_A_REGS+FKI_R_R9(%rbx), %r9
+ 	movq	FKI_A_REGS+FKI_R_R8(%rbx), %r8
+-	movq	FKI_A_REGS+FKI_R_RAX(%rbx), %rax
+ 	movq	FKI_A_REGS+FKI_R_RCX(%rbx), %rcx
+ 	movq	FKI_A_REGS+FKI_R_RDX(%rbx), %rdx
+ 	movq	FKI_A_REGS+FKI_R_RSI(%rbx), %rsi
+ 	movq	FKI_A_REGS+FKI_R_RDI(%rbx), %rdi
++	/* Root and RAX travel on the entry stack, which both members map. */
++	pushq	FKI_A_FOREIGN_CR3(%rbx)
++	pushq	FKI_A_REGS+FKI_R_RAX(%rbx)
+ 	movq	FKI_A_REGS+FKI_R_RBX(%rbx), %rbx
++	movq	%cr3, %rax
++	cmpq	8(%rsp), %rax
++	je	.Lfki_root_loaded
++	movq	8(%rsp), %rax
++	movq	%rax, %cr3		/* CPL3: from here no anchor is mapped */
++.Lfki_root_loaded:
++	popq	%rax
++	leaq	8(%rsp), %rsp
++	/* As Linux's exit to user: VERW on a mapped operand, the IRET SS. */
++	testb	$3, 8(%rsp)
++	jz	.Lfki_iret
++	ALTERNATIVE "", "verw 32(%rsp)", X86_FEATURE_CLEAR_CPU_BUF
++.Lfki_iret:
+ 	iretq
+ SYM_INNER_LABEL(__fki_enter_commit_end, SYM_L_GLOBAL)
+ SYM_CODE_END(__fki_switch)
+@@ -205,9 +229,23 @@
+ 	UNWIND_HINT_UNDEFINED
+ 	ANNOTATE_NOENDBR
+ 	movq	$FKI_RECALL_CLOSED, FKI_A_RECALL(%rbx)
++	/* IBRS_ENTER before any return-type instruction, LRETQ included.
++	 * The value was saved in the anchor, so no GS is needed. */
++	ALTERNATIVE "jmp .Lfki_spec_kernel", "", X86_FEATURE_KERNEL_IBRS
++	movl	$MSR_IA32_SPEC_CTRL, %ecx
++	movl	FKI_A_SPEC_KERNEL(%rbx), %eax
++	movl	FKI_A_SPEC_KERNEL+4(%rbx), %edx
++	wrmsr
++.Lfki_spec_kernel:
+ 	lgdt	FKI_A_TRANS_GDT(%rbx)
+ 	movq	FKI_A_LINUX_CR3(%rbx), %rax
+ 	movq	%rax, %cr3
++	/* Linux CR3 and a mapped stack: untrain and clear BHB before the
++	 * LRETQ, as the user entry path does. Call depth needs GS: below.
++	 * The helpers are Linux text; fki_event holds an NMI or #MC in them
++	 * by the Linux root, as anywhere else in the transition. */
++	__UNTRAIN_RET X86_FEATURE_ENTRY_IBPB, ""
++	CLEAR_BRANCH_HISTORY
+ 	pushq	$FKI_LINUX_CS
+ 	leaq	.Lfki_linux_cs(%rip), %rax
+ 	pushq	%rax
+@@ -229,6 +267,7 @@
+ 	WRMSR_FROM MSR_GS_BASE, FKI_A_LINUX_GS
+ 	WRMSR_FROM MSR_KERNEL_GS_BASE, FKI_A_LINUX_KGS
+ 	WRMSR_FROM MSR_TSC_AUX, FKI_A_LINUX_TSC_AUX
++	ALTERNATIVE "", __stringify(RESET_CALL_DEPTH), X86_FEATURE_CALL_DEPTH
+ 	movq	FKI_A_LINUX_CR2(%rbx), %rax
+ 	movq	%rax, %cr2
+ 	LOAD_IST FKI_A_SAVED_IST
+@@ -296,6 +335,15 @@
+ 	movq	%rsp, %rbx
+ 	andq	$~(FKI_BLOCK_SIZE - 1), %rbx
+ .Lfki_have_anchor:
++	/* The observed root, before anything changes it, stays in R12 for
++	 * CR3_AT_EXIT and for a resume. The user member maps no anchor:
++	 * leave it for the published kernel member first. */
++	movq	%cr3, %r12
++	cmpq	FKI_A_USER_ROOT(%rbx), %r12
++	jne	.Lfki_root_kernel
++	movq	FKI_A_KERNEL_ROOT(%rbx), %rax
++	movq	%rax, %cr3
++.Lfki_root_kernel:
+ 	/* An NMI or MCE between SYSCALL and INT3 still has an untrusted
+ 	 * RSP. It must land via the IST, never via the LRET resume path.
+ 	 * User addresses are never eligible transition continuations. */
+@@ -309,14 +357,19 @@
+ 	cmpq	%rcx, %rax
+ 	jbe	.Lfki_foreign
+ .Lcheck_transition:
+-	/* Did it interrupt the transition itself? */
++	/* Did it interrupt the transition itself? That is __fki_text, and
++	 * any code on the Linux root: the exit calls Linux's untrain and BHB
++	 * helpers there before its LRETQ. Foreign code never runs on it. */
+ 	movq	FKI_R_RIP(%rsp), %rax
++	cmpq	FKI_A_LINUX_CR3(%rbx), %r12
++	je	.Lfki_transition
+ 	leaq	__fki_text_start(%rip), %rcx
+ 	cmpq	%rcx, %rax
+ 	jb	.Lfki_foreign
+ 	leaq	__fki_text_end(%rip), %rcx
+ 	cmpq	%rcx, %rax
+ 	jae	.Lfki_foreign
++.Lfki_transition:
+ 	movq	FKI_R_VECTOR(%rsp), %rcx
+ 	andl	$0xff, %ecx
+ 	cmpl	$2, %ecx
+@@ -337,12 +390,19 @@
+ #endif
+ 	leaq	__fki_enter_commit(%rip), %rcx
+ 	cmpq	%rcx, %rax
+-	jb	.Lfki_resume
++	jb	.Lfki_resume_root
+ 	leaq	__fki_enter_commit_end(%rip), %rcx
+ 	cmpq	%rcx, %rax
+-	jae	.Lfki_resume
++	jae	.Lfki_resume_root
+ 	leaq	fki_enter_abandon(%rip), %rcx
+ 	movq	%rcx, FKI_R_RIP(%rsp)
++	jmp	.Lfki_resume
++.Lfki_resume_root:
++	/* Resumed code continues on the root it was interrupted on. */
++	movq	%cr3, %rax
++	cmpq	%rax, %r12
++	je	.Lfki_resume
++	movq	%r12, %cr3
+ .Lfki_resume:
+ 	popq	%r15
+ 	popq	%r14
+@@ -385,8 +445,7 @@
+ 	/* First, before anything else can fault: Linux owns CR2 from here. */
+ 	movq	%cr2, %rax
+ 	movq	%rax, FKI_A_FOREIGN_CR2(%rbx)
+-	movq	%cr3, %rax
+-	movq	%rax, FKI_A_CR3_AT_EXIT(%rbx)
++	movq	%r12, FKI_A_CR3_AT_EXIT(%rbx)	/* observed, not expected */
+ 	movq	%rsp, %rsi
+ 	leaq	FKI_A_REGS(%rbx), %rdi
+ 	movl	$(FKI_R_SIZE / 8), %ecx
+--- a/linux-overlay/arch/x86/mm/xnufusion_mm.c
++++ b/linux-overlay/arch/x86/mm/xnufusion_mm.c
+@@ -869,9 +869,10 @@
+ 		rc = unext ? fki_view_import(unext, &uin) : -ENOMEM;
+ 		if (!rc)
+ 			rc = fki_view_pair_levels(klevels, ulevels, in.nr_pages);
+-		/* Linux transition pages, supervisor-only, as for the kernel member. */
++		/* Linux transition pages, supervisor-only, without the anchor:
++		 * a CPL3 gate leaves this member before touching it. */
+ 		if (!rc)
+-			rc = fki_cpu_map_into(cpu, unext);
++			rc = fki_cpu_map_user_into(cpu, unext);
+ 		/* No seal walk: the user member has no kernel half. Its leaves
+ 		 * are confined to dynamic pages above Idle (check_task_leaf),
+ 		 * which excludes the sealed image, and seal_conflict() applies. */

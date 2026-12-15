@@ -1,0 +1,2749 @@
+[
+  {
+    "group": "amd-early-455",
+    "dependency_indices": [
+      3657,
+      3658,
+      3659,
+      3660,
+      3661
+    ],
+    "files": [
+      {
+        "original": "research/m2/amd-early-455/RESULT.json",
+        "copy": "generator-recipes/amd-early-455/RESULT.json",
+        "sha256": "615122ebf9a21ee42f3d3597b50156d46317f11522a87375b3555ca83e1913e9"
+      },
+      {
+        "original": "research/m2/amd-early-455/cpu_discovery.command",
+        "copy": "generator-recipes/amd-early-455/cpu_discovery.command",
+        "sha256": "c8708e1c033495d25aa0bd00a41f255f2d1fd4ce06448e1a77691bcf25648b44"
+      },
+      {
+        "original": "research/m2/amd-early-455/cpuid.command",
+        "copy": "generator-recipes/amd-early-455/cpuid.command",
+        "sha256": "d7b71fc0642ddcf0c88a3813b1cd12293e81cec9ffffe6aba8332a0e90d0b24d"
+      },
+      {
+        "original": "research/m2/amd-early-455/link.command",
+        "copy": "generator-recipes/amd-early-455/link.command",
+        "sha256": "6861d70124260c1b694e5c07a507ada12614e4867ed153a9b9c31100b7128cc5"
+      },
+      {
+        "original": "research/m2/amd-early-455/machine_plan.command",
+        "copy": "generator-recipes/amd-early-455/machine_plan.command",
+        "sha256": "a5afe365396937dd16d2ddf427172bdd4cf78d178a4c0b3b63088548cfcfac8e"
+      },
+      {
+        "original": "research/m2/amd-early-455/xnu_cache_adapter.command",
+        "copy": "generator-recipes/amd-early-455/xnu_cache_adapter.command",
+        "sha256": "30e71e65db0f48d5dce6046f43d50653922b1f865ec9646a3d0abef28d8ed810"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "apic-integrated-482",
+    "dependency_indices": [
+      3695,
+      3696,
+      3697
+    ],
+    "files": [
+      {
+        "original": "research/m2/apic-integrated-482/RESULT.json",
+        "copy": "generator-recipes/apic-integrated-482/RESULT.json",
+        "sha256": "31ecc61ffa52c358c51afa063fe712eb26a876a26a70f207743269610bcab627"
+      },
+      {
+        "original": "research/m2/apic-integrated-482/cpuid.command",
+        "copy": "generator-recipes/apic-integrated-482/cpuid.command",
+        "sha256": "5ff2435ec7038dbae0497acd2cc059e98ffb6b8f7dcce24cb41c0dc96ebdf415"
+      },
+      {
+        "original": "research/m2/apic-integrated-482/link.command",
+        "copy": "generator-recipes/apic-integrated-482/link.command",
+        "sha256": "5a441c3e318a28411138460111257a9878da9b2f92fda667fb22902cf78fc3cd"
+      },
+      {
+        "original": "research/m2/apic-integrated-482/topology.command",
+        "copy": "generator-recipes/apic-integrated-482/topology.command",
+        "sha256": "0e757e1971747dc639fbc69bf4238f0bdd6e5e10e89810ed02130e81caa1865b"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "bearssl-origin-894",
+    "dependency_indices": [
+      3067,
+      3068,
+      3080,
+      3081,
+      3084,
+      3085,
+      3086,
+      3087,
+      3088,
+      3089,
+      3090,
+      3091,
+      3092,
+      3093,
+      3094,
+      3095,
+      3096,
+      3097,
+      3490,
+      3491,
+      3492,
+      3493,
+      3494,
+      3498,
+      3502,
+      3503,
+      3506,
+      3507,
+      3508,
+      3509,
+      3510,
+      3511,
+      3512,
+      3513,
+      3514,
+      3515,
+      3516,
+      3517,
+      3518,
+      3519,
+      3520,
+      3521,
+      3522
+    ],
+    "files": [
+      {
+        "original": "research/m2/bearssl-origin-894/RESULT.json",
+        "copy": "generator-recipes/bearssl-origin-894/RESULT.json",
+        "sha256": "3b9a2008e252ab4645bdad8fd9ee561d943d2f66d697e803db1814deb3e1ec5f"
+      },
+      {
+        "original": "research/m2/bearssl-origin-894.py",
+        "copy": "generator-recipes/bearssl-origin-894.py",
+        "sha256": "17325fa90cfe26ae861b5081c72011b50a1b5a8c67c7da29a74ef1425e55de99"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "bootstrap-origin-926",
+    "dependency_indices": [
+      2811
+    ],
+    "files": [
+      {
+        "original": "research/m2/bootstrap-origin-926/RESULT.json",
+        "copy": "generator-recipes/bootstrap-origin-926/RESULT.json",
+        "sha256": "e80a486b3bbc7649603e89d1c2c417150fcf451521f60f5ea11583588f8b06d4"
+      },
+      {
+        "original": "research/m2/bootstrap-origin-926.py",
+        "copy": "generator-recipes/bootstrap-origin-926.py",
+        "sha256": "42f560e93139aeb24c481fc75f0f23fb0ac9b4552273ad266d209059f7945a08"
+      },
+      {
+        "original": "research/m2/bootstrap-origin-926-plan.json",
+        "copy": "generator-recipes/bootstrap-origin-926-plan.json",
+        "sha256": "e64e8fff81bcb17c6c9665e01040ef223595132e33cb2de2615011153aa45b0d"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "bsd-init-origin-934",
+    "dependency_indices": [
+      628
+    ],
+    "files": [
+      {
+        "original": "research/m2/bsd-init-origin-934/RESULT.json",
+        "copy": "generator-recipes/bsd-init-origin-934/RESULT.json",
+        "sha256": "d377e7c3a1993573161d846b2c4c8333da023239fa098387e5da1135298de18a"
+      },
+      {
+        "original": "research/m2/bsd-init-origin-934.py",
+        "copy": "generator-recipes/bsd-init-origin-934.py",
+        "sha256": "44817a5b1e2a61e1bc73975cbc3809aae2eca89237fe9000c8b487cee831f29d"
+      },
+      {
+        "original": "research/m2/bsd-init-origin-934-plan.json",
+        "copy": "generator-recipes/bsd-init-origin-934-plan.json",
+        "sha256": "f5a191dc7f820722ee33a6ce92abd867deaf6522b6690e743499f163ffb8fee4"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "bsd-mig-807",
+    "dependency_indices": [
+      2296
+    ],
+    "files": [
+      {
+        "original": "research/m2/bsd-mig-807/RESULT.json",
+        "copy": "generator-recipes/bsd-mig-807/RESULT.json",
+        "sha256": "bda40c6022b111fd108f852572426bea6a557d2d5f9f7c498e42f9ec69d00ca3"
+      },
+      {
+        "original": "research/m2/bsd-mig-807.py",
+        "copy": "generator-recipes/bsd-mig-807.py",
+        "sha256": "4f33fd7cea67199ede2aa13bda75011dea215a73ec7826163408ab001ff55283"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "clock-contract-458",
+    "dependency_indices": [
+      3662,
+      3663
+    ],
+    "files": [
+      {
+        "original": "research/m2/clock-contract-458/RESULT.json",
+        "copy": "generator-recipes/clock-contract-458/RESULT.json",
+        "sha256": "acfaa335c56f72b7591731fce3d4610de01bdfa3e120f2dc36e78ca25571ce9b"
+      },
+      {
+        "original": "research/m2/clock-contract-458/clock_plan.command",
+        "copy": "generator-recipes/clock-contract-458/clock_plan.command",
+        "sha256": "6a80f3765f2df483cdf0f36be487bf8bf93bd20d548c40b165449f9f963e403f"
+      },
+      {
+        "original": "research/m2/clock-contract-458/cpuid.command",
+        "copy": "generator-recipes/clock-contract-458/cpuid.command",
+        "sha256": "92391f2766619bb98f54b91b3621e446fc2f8180cb80a7371e40c06c3281da12"
+      },
+      {
+        "original": "research/m2/clock-contract-458/link.command",
+        "copy": "generator-recipes/clock-contract-458/link.command",
+        "sha256": "15f0e0696e7af1974e62924d6709434a6d39e6752d923fc474a8d2c1026bc734"
+      },
+      {
+        "original": "research/m2/clock-contract-458/tsc.command",
+        "copy": "generator-recipes/clock-contract-458/tsc.command",
+        "sha256": "a0f5c8ff37cb7e1e9e557b011a9ec9ab76dc97710608d1066cbb85b350cef329"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "cpu-origin-941",
+    "dependency_indices": [
+      1976
+    ],
+    "files": [
+      {
+        "original": "research/m2/cpu-origin-941/RESULT.json",
+        "copy": "generator-recipes/cpu-origin-941/RESULT.json",
+        "sha256": "ff691b01939b81207e6bafd6442df80d0623c3fe9561454ca6bbed68020c3242"
+      },
+      {
+        "original": "research/m2/cpu-origin-941.py",
+        "copy": "generator-recipes/cpu-origin-941.py",
+        "sha256": "fe314df1727b39219f60ae2ae17474407cc513d20f966e5b126e6e1757acf4b9"
+      },
+      {
+        "original": "research/m2/cpu-origin-941-plan.json",
+        "copy": "generator-recipes/cpu-origin-941-plan.json",
+        "sha256": "db269e2fc6184f43a9d119ec0e61eb007c870ceb31ca3d3a0e314f72623a9212"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "crypto-glue-origin-906",
+    "dependency_indices": [
+      3489,
+      3495,
+      3496,
+      3497,
+      3499,
+      3500,
+      3501,
+      3504,
+      3505
+    ],
+    "files": [
+      {
+        "original": "research/m2/crypto-glue-origin-906/RESULT.json",
+        "copy": "generator-recipes/crypto-glue-origin-906/RESULT.json",
+        "sha256": "094152206ea54984cd7631e0dbb45a34f8bf7505449cf3a37e87b084ca6931a4"
+      },
+      {
+        "original": "research/m2/crypto-glue-origin-906.py",
+        "copy": "generator-recipes/crypto-glue-origin-906.py",
+        "sha256": "cea47392b091214db9493f9789205cc8e067767997408a9bb37afc005459f854"
+      },
+      {
+        "original": "research/m2/crypto-glue-origin-906-plan.json",
+        "copy": "generator-recipes/crypto-glue-origin-906-plan.json",
+        "sha256": "af79c5e06dcc19334521257adc63d67ede6a9e0fbb0f6b23c80222b88ea94a17"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "crypto-tail-origin-907",
+    "dependency_indices": [
+      3523,
+      3524,
+      3525,
+      3526
+    ],
+    "files": [
+      {
+        "original": "research/m2/crypto-tail-origin-907/RESULT.json",
+        "copy": "generator-recipes/crypto-tail-origin-907/RESULT.json",
+        "sha256": "eb2876ffce0fcebfaa84c01b9c94e255711291b3dd923475e59103f981236944"
+      },
+      {
+        "original": "research/m2/crypto-tail-origin-907.py",
+        "copy": "generator-recipes/crypto-tail-origin-907.py",
+        "sha256": "085f37e67c14de8f21645a20217a10e680b01294c5538d6b533d6f986eedc139"
+      },
+      {
+        "original": "research/m2/crypto-tail-origin-907-plan.json",
+        "copy": "generator-recipes/crypto-tail-origin-907-plan.json",
+        "sha256": "f46795275596efc5f5c56337a2271af60b752e779567f44ddf3981aa9e49a42e"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "cxx-mig-812",
+    "dependency_indices": [
+      2643,
+      2646,
+      2650
+    ],
+    "files": [
+      {
+        "original": "research/m2/cxx-mig-812/RESULT.json",
+        "copy": "generator-recipes/cxx-mig-812/RESULT.json",
+        "sha256": "c111d56b399e6901511c720027180f6ab29b02aed7d67c998cc970282215ffb9"
+      },
+      {
+        "original": "research/m2/cxx-mig-812.py",
+        "copy": "generator-recipes/cxx-mig-812.py",
+        "sha256": "267815668363914e542b13231824b22ff543ade4e2e3ba7797cb572756a8d273"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "cxx-mig-815",
+    "dependency_indices": [
+      2936
+    ],
+    "files": [
+      {
+        "original": "research/m2/cxx-mig-815/RESULT.json",
+        "copy": "generator-recipes/cxx-mig-815/RESULT.json",
+        "sha256": "60833b9f74ae705b44a9e509656175ad5a651fd594570048576f1b0ace1c5ade"
+      },
+      {
+        "original": "research/m2/cxx-mig-815-plan.json",
+        "copy": "generator-recipes/cxx-mig-815-plan.json",
+        "sha256": "0bf9ee599a26553cddf3a6c29a7967e2c9f733e5ad545fab246b52b69743a0cd"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "direct-mig-828",
+    "dependency_indices": [
+      2087,
+      2092
+    ],
+    "files": [
+      {
+        "original": "research/m2/direct-mig-828/RESULT.json",
+        "copy": "generator-recipes/direct-mig-828/RESULT.json",
+        "sha256": "0706786e29afcddb6b4cc84cd63adc693d50ecb917bb61daad82e9ef7f7f05d5"
+      },
+      {
+        "original": "research/m2/direct-mig-828-plan.json",
+        "copy": "generator-recipes/direct-mig-828-plan.json",
+        "sha256": "91935a839c072cb14690fdd25ec0f7a967c6a86d1ac10478cab2fb6c3bc9c459"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "effective-type-508",
+    "dependency_indices": [
+      3735,
+      3736
+    ],
+    "files": [
+      {
+        "original": "research/m2/effective-type-508/RESULT.json",
+        "copy": "generator-recipes/effective-type-508/RESULT.json",
+        "sha256": "78fdf17a759a889fba7a17275a5a255fb6c58a413fcccdd235c086ffc047dbc1"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "export-mig-834-v2",
+    "dependency_indices": [
+      2326,
+      2729
+    ],
+    "files": [
+      {
+        "original": "research/m2/export-mig-834-v2/RESULT.json",
+        "copy": "generator-recipes/export-mig-834-v2/RESULT.json",
+        "sha256": "2a1cf5ffd95a63341458a6a5c70233a83a01e8a6b60b7186bbfd8cd3527a5d95"
+      },
+      {
+        "original": "research/m2/export-mig-834-v2.py",
+        "copy": "generator-recipes/export-mig-834-v2.py",
+        "sha256": "c1af1281a69d19befbf5a71c7deb928422218eae499a32bcb30cc116527eca5f"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "generated-exports-666",
+    "dependency_indices": [],
+    "files": [
+      {
+        "original": "research/m2/generated-exports-666/RESULT.json",
+        "copy": "generator-recipes/generated-exports-666/RESULT.json",
+        "sha256": "ee318820722be2e7ff4545e3d6eeda56449047fb9ad5b028cc534f0ec809f79e"
+      },
+      {
+        "original": "research/m2/generated-exports-666.py",
+        "copy": "generator-recipes/generated-exports-666.py",
+        "sha256": "18d9528b394b68f6d4e75370cc4115515e266f55ef5b1224b364ab8faa2ab288"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "gss-origin-913",
+    "dependency_indices": [
+      2695
+    ],
+    "files": [
+      {
+        "original": "research/m2/gss-origin-913/RESULT.json",
+        "copy": "generator-recipes/gss-origin-913/RESULT.json",
+        "sha256": "000231a1c17969236d8f4978911de48ada14d4667433f508dcdf811df1214d79"
+      },
+      {
+        "original": "research/m2/gss-origin-913.py",
+        "copy": "generator-recipes/gss-origin-913.py",
+        "sha256": "a82ca65c22febd5eb76b2eae90692eaaab515c9ebf9840406830cb11ee568992"
+      },
+      {
+        "original": "research/m2/gss-origin-913-plan.json",
+        "copy": "generator-recipes/gss-origin-913-plan.json",
+        "sha256": "c14dbe2865b5eb0d98edc5997ec168191e88b5a837ccc0576fc9ec0767cf5854"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iig-headers-840",
+    "dependency_indices": [
+      2745,
+      2802,
+      2803,
+      2808,
+      2845,
+      2846,
+      2847,
+      2865,
+      2940,
+      2941,
+      2942,
+      2943,
+      2945,
+      2946,
+      2947,
+      2949,
+      2951,
+      2955,
+      2956,
+      2960,
+      2962,
+      2965,
+      2969,
+      2971,
+      2973,
+      3004
+    ],
+    "files": [
+      {
+        "original": "research/m2/iig-headers-840/RESULT.json",
+        "copy": "generator-recipes/iig-headers-840/RESULT.json",
+        "sha256": "371d70bff808732315ee4b709c255a26e9227a795b5232b849031082f2901212"
+      },
+      {
+        "original": "research/m2/iig-headers-840.py",
+        "copy": "generator-recipes/iig-headers-840.py",
+        "sha256": "f88983a9f8669aac313f663624a71e97295bb3a8d7ecd4691f803f9fdbba1d93"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iig-project-headers-937",
+    "dependency_indices": [
+      2957,
+      2967
+    ],
+    "files": [
+      {
+        "original": "research/m2/iig-project-headers-937/RESULT.json",
+        "copy": "generator-recipes/iig-project-headers-937/RESULT.json",
+        "sha256": "b630ee014212c017f49478ac172995f14684a81f0cb0a663820963b24e8927f8"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-bsd-prestage-904",
+    "dependency_indices": [
+      2995,
+      3007
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-bsd-prestage-904/RESULT.json",
+        "copy": "generator-recipes/iokit-bsd-prestage-904/RESULT.json",
+        "sha256": "f7b7070e9fd92b03d87a06f6ae3ccde58d0fa21e780023afd7a112ba441c8b33"
+      },
+      {
+        "original": "research/m2/iokit-bsd-prestage-904.py",
+        "copy": "generator-recipes/iokit-bsd-prestage-904.py",
+        "sha256": "c26dbbb4d59773f516363f3b45db0bc8ec61fcb29f8583bd98edb552cb4cd265"
+      },
+      {
+        "original": "research/m2/iokit-bsd-prestage-904-plan.json",
+        "copy": "generator-recipes/iokit-bsd-prestage-904-plan.json",
+        "sha256": "5b2600666123f2f7c462fb55367de72ec6c814ef4e6393f476305b3e2dc0518d"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-callback-prestage-898",
+    "dependency_indices": [
+      3010,
+      3013,
+      3014,
+      3015,
+      3016,
+      3037
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-callback-prestage-898/RESULT.json",
+        "copy": "generator-recipes/iokit-callback-prestage-898/RESULT.json",
+        "sha256": "5463dbaa4f9368ebbca6dcfb9d8f9824209f10c79b0b7b365e400084ea6d85b4"
+      },
+      {
+        "original": "research/m2/iokit-callback-prestage-898.py",
+        "copy": "generator-recipes/iokit-callback-prestage-898.py",
+        "sha256": "78d2b7350351746e69d125d13d2588f0e21f32f336cad66cfcde6e623be311d8"
+      },
+      {
+        "original": "research/m2/iokit-callback-prestage-898-plan.json",
+        "copy": "generator-recipes/iokit-callback-prestage-898-plan.json",
+        "sha256": "dba156bb9e4fdaae1616f0965f8d66f754fd5ee3a3253fc607d501b59b69e285"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-catalog-prestage-905",
+    "dependency_indices": [
+      2738,
+      3000
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-catalog-prestage-905/RESULT.json",
+        "copy": "generator-recipes/iokit-catalog-prestage-905/RESULT.json",
+        "sha256": "4f891891efce732e15239a32f65227db74385904d037e9122fc591b8b36ca6a8"
+      },
+      {
+        "original": "research/m2/iokit-catalog-prestage-905.py",
+        "copy": "generator-recipes/iokit-catalog-prestage-905.py",
+        "sha256": "901a74f1d01ae25cad15a90cbd4f9004fb1b4a58d6aeee268a98fa64c7c17523"
+      },
+      {
+        "original": "research/m2/iokit-catalog-prestage-905-plan.json",
+        "copy": "generator-recipes/iokit-catalog-prestage-905-plan.json",
+        "sha256": "71474d442c8bd8b191c7536f5609509f14b92231d52911e8cb4334d1b855c7f1"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-event-prestage-902",
+    "dependency_indices": [
+      3009,
+      3020,
+      3023,
+      3034,
+      3035,
+      3038
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-event-prestage-902/RESULT.json",
+        "copy": "generator-recipes/iokit-event-prestage-902/RESULT.json",
+        "sha256": "e956619490d6335fd6d92378e848ed641dccc47580fd42f4aa3fdba3ed4c4baf"
+      },
+      {
+        "original": "research/m2/iokit-event-prestage-902.py",
+        "copy": "generator-recipes/iokit-event-prestage-902.py",
+        "sha256": "77c26e50e6fbc416be7ed45479cc57e3de13bc908f5d0b60593ea24f4c45eeba"
+      },
+      {
+        "original": "research/m2/iokit-event-prestage-902-plan.json",
+        "copy": "generator-recipes/iokit-event-prestage-902-plan.json",
+        "sha256": "14007de94d2367a12ebf775ec35f7862430846042ac9aa2d3c3fc4b0e7cb9652"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-header-prestage-896",
+    "dependency_indices": [
+      2952,
+      2997,
+      2999,
+      3002,
+      3019,
+      3027
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-header-prestage-896/RESULT.json",
+        "copy": "generator-recipes/iokit-header-prestage-896/RESULT.json",
+        "sha256": "eecb119ef5de9ae6254894ebdd07ba9ab9532680adda0faf4a12cc9f64f3a25d"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-hibernate-prestage-918",
+    "dependency_indices": [
+      3039
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-hibernate-prestage-918/RESULT.json",
+        "copy": "generator-recipes/iokit-hibernate-prestage-918/RESULT.json",
+        "sha256": "77efcdc02b9b711c0d0b385ca355a5868794e6243fbe0484bec66e49f25dbd89"
+      },
+      {
+        "original": "research/m2/iokit-hibernate-prestage-918.py",
+        "copy": "generator-recipes/iokit-hibernate-prestage-918.py",
+        "sha256": "2dc6af4e8830acaedca3522ea7fe6f43b2ae97788cedbc78662915fe21f35a0a"
+      },
+      {
+        "original": "research/m2/iokit-hibernate-prestage-918-plan.json",
+        "copy": "generator-recipes/iokit-hibernate-prestage-918-plan.json",
+        "sha256": "8c9e36179ed4d060f18657ab646fa9109d490fb95dbf9384973850bd39f1479f"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-nvram-prestage-916",
+    "dependency_indices": [
+      3028,
+      3032,
+      3033
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-nvram-prestage-916/RESULT.json",
+        "copy": "generator-recipes/iokit-nvram-prestage-916/RESULT.json",
+        "sha256": "7ee6ebbd7a7f86aeb2aa02984a32b348fb165d5a05b878ef5b217d0e6eca37b5"
+      },
+      {
+        "original": "research/m2/iokit-nvram-prestage-916.py",
+        "copy": "generator-recipes/iokit-nvram-prestage-916.py",
+        "sha256": "5e8e0955d90b59f83053f577a5ee9fb2d9dcc0060b7e8b7ce802b4554753dfbb"
+      },
+      {
+        "original": "research/m2/iokit-nvram-prestage-916-plan.json",
+        "copy": "generator-recipes/iokit-nvram-prestage-916-plan.json",
+        "sha256": "419bb4aba135e6e30e169dcfef68e140b4535329fb25d4f016554e24efe84485"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-platform-prestage-917",
+    "dependency_indices": [
+      2950
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-platform-prestage-917/RESULT.json",
+        "copy": "generator-recipes/iokit-platform-prestage-917/RESULT.json",
+        "sha256": "66b4781266fb67276a098a5c49880ae15b81485325b61cdac4eab89b0f3b22a6"
+      },
+      {
+        "original": "research/m2/iokit-platform-prestage-917.py",
+        "copy": "generator-recipes/iokit-platform-prestage-917.py",
+        "sha256": "1cb5e395c8329df3cc9c661bc578e2d0b435eb49c67225314e34cd4171ede1c3"
+      },
+      {
+        "original": "research/m2/iokit-platform-prestage-917-plan.json",
+        "copy": "generator-recipes/iokit-platform-prestage-917-plan.json",
+        "sha256": "fd1cfa0c7f585f3e1d983f083200d8c0f94fd556552813dcfa1ef22a33428b1a"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "iokit-userclient-prestage-921",
+    "dependency_indices": [
+      3003
+    ],
+    "files": [
+      {
+        "original": "research/m2/iokit-userclient-prestage-921/RESULT.json",
+        "copy": "generator-recipes/iokit-userclient-prestage-921/RESULT.json",
+        "sha256": "cb36dcf5f2c910e3c30bf92827d6628c524f7f48206250db9290a5e51da4fe7d"
+      },
+      {
+        "original": "research/m2/iokit-userclient-prestage-921.py",
+        "copy": "generator-recipes/iokit-userclient-prestage-921.py",
+        "sha256": "c24e8335dcd1036f08d3b013153b064e7d79aca9c05f5afab72f5b322c4d7df4"
+      },
+      {
+        "original": "research/m2/iokit-userclient-prestage-921-plan.json",
+        "copy": "generator-recipes/iokit-userclient-prestage-921-plan.json",
+        "sha256": "03a04978784962a5f031a29a69fcae7cdc40560c010470689e0c610121467077"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "kalloc-origin-923",
+    "dependency_indices": [
+      2109
+    ],
+    "files": [
+      {
+        "original": "research/m2/kalloc-origin-923/RESULT.json",
+        "copy": "generator-recipes/kalloc-origin-923/RESULT.json",
+        "sha256": "c4e9902fe6e67b3f04c24c5b7d6fd33eff4306d5e5fffb4548bff46af0034e92"
+      },
+      {
+        "original": "research/m2/kalloc-origin-923.py",
+        "copy": "generator-recipes/kalloc-origin-923.py",
+        "sha256": "344db7f76d8df5557077e8b3b12d9066c35d7e8a72ad9f0f32288a675cc60263"
+      },
+      {
+        "original": "research/m2/kalloc-origin-923-plan.json",
+        "copy": "generator-recipes/kalloc-origin-923-plan.json",
+        "sha256": "13ecce0aa1163c0590a6b6d45ca15821da7f485bb3c9a3ffae13389650c3c7a6"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "kalloc-stage-842",
+    "dependency_indices": [
+      2741
+    ],
+    "files": [
+      {
+        "original": "research/m2/kalloc-stage-842/RESULT.json",
+        "copy": "generator-recipes/kalloc-stage-842/RESULT.json",
+        "sha256": "cb9406355f7861d3dfb6a4850a40b6b6dd795b05f4039b41c597052e5380f060"
+      },
+      {
+        "original": "research/m2/kalloc-stage-842.py",
+        "copy": "generator-recipes/kalloc-stage-842.py",
+        "sha256": "418605f926f9187eddb4c3c573f2270c4a419d605ab458ebd89b17c64285dbba"
+      },
+      {
+        "original": "research/m2/kalloc-stage-842-plan.json",
+        "copy": "generator-recipes/kalloc-stage-842-plan.json",
+        "sha256": "85f380569fd25f2a0e721d982a1de04c4df2f30017f6421c0f0951aa72455340"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "kpc-origin-928",
+    "dependency_indices": [
+      2141
+    ],
+    "files": [
+      {
+        "original": "research/m2/kpc-origin-928/RESULT.json",
+        "copy": "generator-recipes/kpc-origin-928/RESULT.json",
+        "sha256": "ddd883b5f3904ecc3333c3d57776be71dda0126a7d1fcb75ff462ff4f91f0512"
+      },
+      {
+        "original": "research/m2/kpc-origin-928.py",
+        "copy": "generator-recipes/kpc-origin-928.py",
+        "sha256": "a091fbf47e0d2ae043c39d1787130cfb7c8f070744c0604704e55519ab541eca"
+      },
+      {
+        "original": "research/m2/kpc-origin-928-plan.json",
+        "copy": "generator-recipes/kpc-origin-928-plan.json",
+        "sha256": "31da058b5386f19a5be46bfba757a4a00bca05b87d7469b860e5ca0263d9de81"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "libdispatch-header-816",
+    "dependency_indices": [
+      2715,
+      3051,
+      3052,
+      3053,
+      3054
+    ],
+    "files": [
+      {
+        "original": "research/m2/libdispatch-header-816/RESULT.json",
+        "copy": "generator-recipes/libdispatch-header-816/RESULT.json",
+        "sha256": "78f826a19e7df93a74659b8653d351b7cbf168d5bd655fd5ce99803323866360"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "libkern-config-811",
+    "dependency_indices": [],
+    "files": [
+      {
+        "original": "research/m2/libkern-config-811/RESULT.json",
+        "copy": "generator-recipes/libkern-config-811/RESULT.json",
+        "sha256": "09083944534e64ca8714e5ca27d5c23bfbc8c041de92031d05fcdfe8fae216f9"
+      },
+      {
+        "original": "research/m2/libkern-config-811.py",
+        "copy": "generator-recipes/libkern-config-811.py",
+        "sha256": "85c0f3dd1240ec7e14011c0ccb1b02d167a4b19f7efc44fb19640c5899786939"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "libkern-xts-origin-910",
+    "dependency_indices": [
+      1630
+    ],
+    "files": [
+      {
+        "original": "research/m2/libkern-xts-origin-910/RESULT.json",
+        "copy": "generator-recipes/libkern-xts-origin-910/RESULT.json",
+        "sha256": "313f5425e0b644d27bf394817a08d98103a9d4787f5be8c86fe685bcb4d0b20b"
+      },
+      {
+        "original": "research/m2/libkern-xts-origin-910.py",
+        "copy": "generator-recipes/libkern-xts-origin-910.py",
+        "sha256": "4043f79d9651f7b971cda2074f99e4691638b9b982d53e45c754f3ee3c73b69e"
+      },
+      {
+        "original": "research/m2/libkern-xts-origin-910-plan.json",
+        "copy": "generator-recipes/libkern-xts-origin-910-plan.json",
+        "sha256": "96c258e8088d2c5bbdfe2f669b37caafabdd719d2f3d6344f46665cd7325e61e"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "llc-integrated-484",
+    "dependency_indices": [
+      3698,
+      3699
+    ],
+    "files": [
+      {
+        "original": "research/m2/llc-integrated-484/RESULT.json",
+        "copy": "generator-recipes/llc-integrated-484/RESULT.json",
+        "sha256": "1587c079de0a1fd38f67f2bdc4800ed186774f57ca6f41f0cfbf21ec809df47a"
+      },
+      {
+        "original": "research/m2/llc-integrated-484/cpu_threads.command",
+        "copy": "generator-recipes/llc-integrated-484/cpu_threads.command",
+        "sha256": "6498d54a2019f6c355d3639e3f52fbe2de93c08a77ff6c5423951006f49e5852"
+      },
+      {
+        "original": "research/m2/llc-integrated-484/cpuid.command",
+        "copy": "generator-recipes/llc-integrated-484/cpuid.command",
+        "sha256": "1354a435e36e6bae88b38905e6f0c719cfe3ad5a829e4c8466b728afafcbe6f8"
+      },
+      {
+        "original": "research/m2/llc-integrated-484/link.command",
+        "copy": "generator-recipes/llc-integrated-484/link.command",
+        "sha256": "3a8050e5d40d3a8f15a884d75618b1a0b8072af255330bbd553c21a4e3cb64b8"
+      },
+      {
+        "original": "research/m2/llc-integrated-484/llc_group.command",
+        "copy": "generator-recipes/llc-integrated-484/llc_group.command",
+        "sha256": "16715f808b46740d168221e3e4480bbc25fe0c4c2081f9275153559ec021b0ef"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mach-headers-798",
+    "dependency_indices": [
+      664,
+      2648
+    ],
+    "files": [
+      {
+        "original": "research/m2/mach-headers-798/RESULT.json",
+        "copy": "generator-recipes/mach-headers-798/RESULT.json",
+        "sha256": "2abaca1ff68118b1cdc19fcc28131de7665d82bb90accf8451d6a76ff6630c73"
+      },
+      {
+        "original": "research/m2/mach-headers-798.py",
+        "copy": "generator-recipes/mach-headers-798.py",
+        "sha256": "2efae6f18c3a42bcbbc94544b5614f1c09ced721a1690b82a28600f217ee71b2"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mach-headers-799",
+    "dependency_indices": [],
+    "files": [
+      {
+        "original": "research/m2/mach-headers-799/RESULT.json",
+        "copy": "generator-recipes/mach-headers-799/RESULT.json",
+        "sha256": "66372f1fffed547f9f0798379984b2344e24ba734efe99f4868f4484381961f9"
+      },
+      {
+        "original": "research/m2/mach-headers-799.py",
+        "copy": "generator-recipes/mach-headers-799.py",
+        "sha256": "11f756f5c114cb1965d326a7a39d8dfcdf69c769b7eabe64ff40469cd75bd864"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mbed-glue-origin-893",
+    "dependency_indices": [
+      3476,
+      3481,
+      3487,
+      3488
+    ],
+    "files": [
+      {
+        "original": "research/m2/mbed-glue-origin-893/RESULT.json",
+        "copy": "generator-recipes/mbed-glue-origin-893/RESULT.json",
+        "sha256": "4817afdf4fe2676c88af39b82292a15666c6efc2ab6f9afd035377b7facc5d26"
+      },
+      {
+        "original": "research/m2/mbed-glue-origin-893.py",
+        "copy": "generator-recipes/mbed-glue-origin-893.py",
+        "sha256": "6e32b5187eb2c55d55cb42cf6812496f9d5d88a71d5f42a054e2b3ebbddb04b6"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mbed-origin-892",
+    "dependency_indices": [
+      3439,
+      3442,
+      3443,
+      3444,
+      3445,
+      3446,
+      3447,
+      3448,
+      3449,
+      3452,
+      3453,
+      3454,
+      3455,
+      3456,
+      3457,
+      3458,
+      3459,
+      3460,
+      3461,
+      3462,
+      3463,
+      3464,
+      3465,
+      3466,
+      3467,
+      3468,
+      3469,
+      3470,
+      3471,
+      3472,
+      3473,
+      3474,
+      3475,
+      3477,
+      3478,
+      3479,
+      3480,
+      3482,
+      3483,
+      3484,
+      3485,
+      3486
+    ],
+    "files": [
+      {
+        "original": "research/m2/mbed-origin-892/RESULT.json",
+        "copy": "generator-recipes/mbed-origin-892/RESULT.json",
+        "sha256": "ee3266159e1aba5f93b086e186f6de7db1c4c6343d455fbd741524d200401494"
+      },
+      {
+        "original": "research/m2/mbed-origin-892.py",
+        "copy": "generator-recipes/mbed-origin-892.py",
+        "sha256": "3e8910379706b785de4b23fbc33c49ff517ddae392af3649b727887c91b2734a"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mca-contract-463",
+    "dependency_indices": [
+      3667,
+      3668,
+      3669
+    ],
+    "files": [
+      {
+        "original": "research/m2/mca-contract-463/RESULT.json",
+        "copy": "generator-recipes/mca-contract-463/RESULT.json",
+        "sha256": "4b172281dc2661c3ce10325a521c891bbc391f090d436bd43e1035f0bd4d7d99"
+      },
+      {
+        "original": "research/m2/mca-contract-463/cpuid.command",
+        "copy": "generator-recipes/mca-contract-463/cpuid.command",
+        "sha256": "f4109f16c9c0b4d61a7bca6fc1b9e9cedbb73fdd8523a25b21ec0102a140b41f"
+      },
+      {
+        "original": "research/m2/mca-contract-463/link.command",
+        "copy": "generator-recipes/mca-contract-463/link.command",
+        "sha256": "f5f613ea91a61e7f708be6c34a6d07b0ecbdfc2d4803bccb3a2c801d6f64ea86"
+      },
+      {
+        "original": "research/m2/mca-contract-463/mca_plan.command",
+        "copy": "generator-recipes/mca-contract-463/mca_plan.command",
+        "sha256": "27b4b688748f1d749f543ab82712c97d991984bee26c4fb3f9626fe7fc34169a"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mca-lifecycle-505",
+    "dependency_indices": [
+      3724,
+      3725,
+      3726,
+      3727,
+      3728
+    ],
+    "files": [
+      {
+        "original": "research/m2/mca-lifecycle-505/RESULT.json",
+        "copy": "generator-recipes/mca-lifecycle-505/RESULT.json",
+        "sha256": "dcee8707b483674dce52606f4cee628621f2a546532729d8e2c5494146db4c27"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mca-snapshot-471",
+    "dependency_indices": [
+      3680,
+      3681,
+      3682,
+      3683
+    ],
+    "files": [
+      {
+        "original": "research/m2/mca-snapshot-471/RESULT.json",
+        "copy": "generator-recipes/mca-snapshot-471/RESULT.json",
+        "sha256": "ae637f8ef1e1783b74b188a3db1f73c700df020c2f7fdf9101ff42d23163a4c5"
+      },
+      {
+        "original": "research/m2/mca-snapshot-471/banks.command",
+        "copy": "generator-recipes/mca-snapshot-471/banks.command",
+        "sha256": "a3c6da0e8568df854f555b030ec7717b18e0d5a6770a228188db9950cbcec189"
+      },
+      {
+        "original": "research/m2/mca-snapshot-471/cpuid.command",
+        "copy": "generator-recipes/mca-snapshot-471/cpuid.command",
+        "sha256": "8f5363b199cc1428cd5c1176d693de0e84dc1f574747ef109aff9e53cb73579c"
+      },
+      {
+        "original": "research/m2/mca-snapshot-471/link.command",
+        "copy": "generator-recipes/mca-snapshot-471/link.command",
+        "sha256": "cf69fce07545e605565c462aece5aa3a2615ffeb542c08555679900649104a22"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "membership-489",
+    "dependency_indices": [
+      3700,
+      3701,
+      3702,
+      3703,
+      3704,
+      3705
+    ],
+    "files": [
+      {
+        "original": "research/m2/membership-489/RESULT.json",
+        "copy": "generator-recipes/membership-489/RESULT.json",
+        "sha256": "27d3293b222ca7dc7c60e79aee2600e0cecb96308ac6027a9831ed5bf5e686c2"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "memory-entry-header-887",
+    "dependency_indices": [
+      2994
+    ],
+    "files": [
+      {
+        "original": "research/m2/memory-entry-header-887/RESULT.json",
+        "copy": "generator-recipes/memory-entry-header-887/RESULT.json",
+        "sha256": "4fd9dfa73b543085213de2455af8016fcf9ece2306e6ff6714c9320804a420b8"
+      },
+      {
+        "original": "research/m2/memory-entry-header-887.py",
+        "copy": "generator-recipes/memory-entry-header-887.py",
+        "sha256": "889f0616e2b2c12fa87b3827b75573d6e330141c418e514090583f8c4a316ec9"
+      },
+      {
+        "original": "research/m2/memory-entry-header-887/mig.command",
+        "copy": "generator-recipes/memory-entry-header-887/mig.command",
+        "sha256": "b2c9905fe5028f4943b1126f174a51c2d7df05d9f3cb0ecc7c700d41a0184525"
+      },
+      {
+        "original": "research/m2/memory-entry-header-887/preprocess.command",
+        "copy": "generator-recipes/memory-entry-header-887/preprocess.command",
+        "sha256": "12d4e75a49f55ceea9df4387dfecb1e756b1638215b1a6d0855f35e642e003a0"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "memtype-integrated-466",
+    "dependency_indices": [
+      3670,
+      3671,
+      3672
+    ],
+    "files": [
+      {
+        "original": "research/m2/memtype-integrated-466/RESULT.json",
+        "copy": "generator-recipes/memtype-integrated-466/RESULT.json",
+        "sha256": "35c6360852c6b0f1121b5ad71266def7c418ea3e6540a0c506a23c6e798b29f6"
+      },
+      {
+        "original": "research/m2/memtype-integrated-466/cpuid.command",
+        "copy": "generator-recipes/memtype-integrated-466/cpuid.command",
+        "sha256": "2942f5dd3c84e651be1803cf51fcd401eda5eaef6b3e5339f58031e10f28351a"
+      },
+      {
+        "original": "research/m2/memtype-integrated-466/link.command",
+        "copy": "generator-recipes/memtype-integrated-466/link.command",
+        "sha256": "797ddb72f850acd12e88bb6524a2fa4bc7d9d03ad4ffc42ddb8388169bf79be1"
+      },
+      {
+        "original": "research/m2/memtype-integrated-466/memtype.command",
+        "copy": "generator-recipes/memtype-integrated-466/memtype.command",
+        "sha256": "132dcc90ef9a50a16f6c1d8313d10fef778e27a172320dda0aace0600e11344d"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "memtype-snapshot-468",
+    "dependency_indices": [
+      3676,
+      3677,
+      3678,
+      3679
+    ],
+    "files": [
+      {
+        "original": "research/m2/memtype-snapshot-468/RESULT.json",
+        "copy": "generator-recipes/memtype-snapshot-468/RESULT.json",
+        "sha256": "b4556e24ccb5b443a6f09d1af255577670d7adc019a2fbd3f651af3cc1403027"
+      },
+      {
+        "original": "research/m2/memtype-snapshot-468/cpuid.command",
+        "copy": "generator-recipes/memtype-snapshot-468/cpuid.command",
+        "sha256": "5ef474202fde75d6fa9e5f1ed4500478e6164cb4479371d677abb549c074d3e1"
+      },
+      {
+        "original": "research/m2/memtype-snapshot-468/link.command",
+        "copy": "generator-recipes/memtype-snapshot-468/link.command",
+        "sha256": "15ae45999f6ee197ee96d5cbf38732de45c424315f730601acd1a7dccde4caa9"
+      },
+      {
+        "original": "research/m2/memtype-snapshot-468/snapshot.command",
+        "copy": "generator-recipes/memtype-snapshot-468/snapshot.command",
+        "sha256": "54552578caf1566807b22a723e665a1aada10d314ce952d20cc96c40b4c80fd1"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "microcode-report-480",
+    "dependency_indices": [
+      3693,
+      3694
+    ],
+    "files": [
+      {
+        "original": "research/m2/microcode-report-480/RESULT.json",
+        "copy": "generator-recipes/microcode-report-480/RESULT.json",
+        "sha256": "d7439c203cd3750f322ed32f503effcc363f278acbbea07ac0eafb2eec0cab87"
+      },
+      {
+        "original": "research/m2/microcode-report-480/cpuid.command",
+        "copy": "generator-recipes/microcode-report-480/cpuid.command",
+        "sha256": "805ccef32f96a95043d089e4b4d8401781ad9109b87ee556be4ecbe3f1db2971"
+      },
+      {
+        "original": "research/m2/microcode-report-480/link.command",
+        "copy": "generator-recipes/microcode-report-480/link.command",
+        "sha256": "9f377d5b5de85f5b5ff1dba9ce1ca6fb5442b5afaef712b2891d9b4404808f58"
+      },
+      {
+        "original": "research/m2/microcode-report-480/patch_report.command",
+        "copy": "generator-recipes/microcode-report-480/patch_report.command",
+        "sha256": "ac48a093e5f9e6f8743e0612335950935de24aca04d1dfdc4aff281d0f254535"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mig-c-comment-876",
+    "dependency_indices": [
+      1836,
+      1837,
+      1875,
+      1883,
+      1886,
+      1957,
+      1961,
+      2000,
+      2007,
+      2015,
+      2017,
+      2136,
+      2151,
+      2161,
+      2177,
+      2189,
+      2192,
+      2265,
+      2293,
+      2295,
+      2305,
+      2325
+    ],
+    "files": [
+      {
+        "original": "research/m2/mig-c-comment-876/RESULT.json",
+        "copy": "generator-recipes/mig-c-comment-876/RESULT.json",
+        "sha256": "1e211e1630bd12e6db5d3cd2a032aeda379bcab1dd9d8f5ec389840a688daf1d"
+      },
+      {
+        "original": "research/m2/mig-c-comment-876.py",
+        "copy": "generator-recipes/mig-c-comment-876.py",
+        "sha256": "09d0f7d55535d1be91a2fc125569b1d7d337653b7e3c0c5266fadabc431f4a31"
+      },
+      {
+        "original": "research/m2/mig-c-comment-876-plan.json",
+        "copy": "generator-recipes/mig-c-comment-876-plan.json",
+        "sha256": "6f1d338751d22cd339c86d314db6c635580ee8542a30d152a4e256dc5398380b"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mig-c-comment-882",
+    "dependency_indices": [
+      1874,
+      1956,
+      1958,
+      2005,
+      2037,
+      2175,
+      2176,
+      2191,
+      2196,
+      2206,
+      2210,
+      2262,
+      2263,
+      2267,
+      2320,
+      2332
+    ],
+    "files": [
+      {
+        "original": "research/m2/mig-c-comment-882/RESULT.json",
+        "copy": "generator-recipes/mig-c-comment-882/RESULT.json",
+        "sha256": "bda24564e8cf8fa1f7667c25832d94abb6f2df068ab3e2b359bb188b1be66d24"
+      },
+      {
+        "original": "research/m2/mig-c-comment-882.py",
+        "copy": "generator-recipes/mig-c-comment-882.py",
+        "sha256": "269ad8eadcc0d6160446be4afebdf6526afca4683331412f4417b1a81f5a46db"
+      },
+      {
+        "original": "research/m2/mig-c-comment-882-plan.json",
+        "copy": "generator-recipes/mig-c-comment-882-plan.json",
+        "sha256": "2e2e906c7d0a33d99cefefdd9f1e401d557a20593d803de32426aba70d0a1ee1"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mig-c-source-876",
+    "dependency_indices": [
+      1884,
+      1887,
+      1962,
+      2001,
+      2008,
+      2018,
+      2137,
+      2162,
+      2193,
+      2306
+    ],
+    "files": [
+      {
+        "original": "research/m2/mig-c-source-876/RESULT.json",
+        "copy": "generator-recipes/mig-c-source-876/RESULT.json",
+        "sha256": "d79048f0d56eb19f39c0adad71313f5b624d6d4db05d5b8f80f791aec6c790d5"
+      },
+      {
+        "original": "research/m2/mig-c-source-876.py",
+        "copy": "generator-recipes/mig-c-source-876.py",
+        "sha256": "be3c690e586353390f1932ba04b29378da680e6bf812296aa2d36268c1b2605d"
+      },
+      {
+        "original": "research/m2/mig-c-source-876-plan.json",
+        "copy": "generator-recipes/mig-c-source-876-plan.json",
+        "sha256": "27dde86d9b6f10a5443aba77bcfc110324343b162b277a8d1556a2c65af9ebfb"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mig-c-source-882",
+    "dependency_indices": [
+      2006,
+      2321
+    ],
+    "files": [
+      {
+        "original": "research/m2/mig-c-source-882/RESULT.json",
+        "copy": "generator-recipes/mig-c-source-882/RESULT.json",
+        "sha256": "003951ac96db43a247815bfef75d60a03cdca61497a8f1bf31cb41835f3fb41d"
+      },
+      {
+        "original": "research/m2/mig-c-source-882.py",
+        "copy": "generator-recipes/mig-c-source-882.py",
+        "sha256": "53904b5ac293a7b6c9d83facf12f3068226fad4e46b6c550c5acffab98595fd2"
+      },
+      {
+        "original": "research/m2/mig-c-source-882-plan.json",
+        "copy": "generator-recipes/mig-c-source-882-plan.json",
+        "sha256": "9269bc8295cd7f75e2cae65c6ceb908d493fbe48f0204d37eaeb11dbd0604994"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mig-export-657",
+    "dependency_indices": [],
+    "files": [
+      {
+        "original": "research/m2/mig-export-657/RESULT.json",
+        "copy": "generator-recipes/mig-export-657/RESULT.json",
+        "sha256": "95af379d26740c71441431f0bbe5f8d1e44611980aefdf0576466e81a37f6a21"
+      },
+      {
+        "original": "research/m2/mig-export-657.py",
+        "copy": "generator-recipes/mig-export-657.py",
+        "sha256": "e0e01b427190c3278e8eec92c06906b0efd59639bd30bf7617ad045a9d79ef2a"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mig-kernel-comment-903",
+    "dependency_indices": [
+      2178,
+      2194,
+      2197,
+      2301,
+      2308
+    ],
+    "files": [
+      {
+        "original": "research/m2/mig-kernel-comment-903/RESULT.json",
+        "copy": "generator-recipes/mig-kernel-comment-903/RESULT.json",
+        "sha256": "bbab8baae900ae558d4c592e4b32e85f254ab5f9bffb70b72bb56341eeff3bc1"
+      },
+      {
+        "original": "research/m2/mig-kernel-comment-903.py",
+        "copy": "generator-recipes/mig-kernel-comment-903.py",
+        "sha256": "5c93fd7487a46ae4bc1488a7ab34b0192588d992336bc05b876b310806efdb2e"
+      },
+      {
+        "original": "research/m2/mig-kernel-comment-903-plan.json",
+        "copy": "generator-recipes/mig-kernel-comment-903-plan.json",
+        "sha256": "cc400740bae7e4ddc7647c4c1b7bd9368aa860303afe0e210ee86510062a125a"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mig-kernel-source-903",
+    "dependency_indices": [
+      2179,
+      2195,
+      2198,
+      2302,
+      2309
+    ],
+    "files": [
+      {
+        "original": "research/m2/mig-kernel-source-903/RESULT.json",
+        "copy": "generator-recipes/mig-kernel-source-903/RESULT.json",
+        "sha256": "dc5d1220546f0b7e024a8b82cee312f930689f76efe7fd922734271e909e6570"
+      },
+      {
+        "original": "research/m2/mig-kernel-source-903.py",
+        "copy": "generator-recipes/mig-kernel-source-903.py",
+        "sha256": "72bdeafdee9bd61fc2b639492cf9d601e89967d3f8203991718365d616b33b53"
+      },
+      {
+        "original": "research/m2/mig-kernel-source-903-plan.json",
+        "copy": "generator-recipes/mig-kernel-source-903-plan.json",
+        "sha256": "7000dfeab40d73db3dffc34ad650e99daab4cb21b96e95aedf792211dac6535d"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "monitor-integrated-477",
+    "dependency_indices": [
+      3690,
+      3691,
+      3692
+    ],
+    "files": [
+      {
+        "original": "research/m2/monitor-integrated-477/RESULT.json",
+        "copy": "generator-recipes/monitor-integrated-477/RESULT.json",
+        "sha256": "22a368dab6c5d05fbcfa0690b83f155351880917b25c75e683650d5a333eb96e"
+      },
+      {
+        "original": "research/m2/monitor-integrated-477/cpuid.command",
+        "copy": "generator-recipes/monitor-integrated-477/cpuid.command",
+        "sha256": "b561e8972dc2bc2eabf06db24ffcb3fbf4099e3d4ca15f826b90cbfc29b27593"
+      },
+      {
+        "original": "research/m2/monitor-integrated-477/link.command",
+        "copy": "generator-recipes/monitor-integrated-477/link.command",
+        "sha256": "cfe802ab4a5ca6c3c029ba8dcb2ed1fc4265ee4ecef6ecbd4724b88f4044d4df"
+      },
+      {
+        "original": "research/m2/monitor-integrated-477/monitor_plan.command",
+        "copy": "generator-recipes/monitor-integrated-477/monitor_plan.command",
+        "sha256": "7a03ed47aabad898b7e6f9499a0e26b7b5950b185c33c89f5321009bc846b5d2"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mtrr-lookup-469",
+    "dependency_indices": [
+      3715,
+      3716,
+      3717,
+      3718,
+      3719
+    ],
+    "files": [
+      {
+        "original": "research/m2/mtrr-lookup-469/RESULT.json",
+        "copy": "generator-recipes/mtrr-lookup-469/RESULT.json",
+        "sha256": "84eb78ea17154ee3896e363a8ee2e9646f80072148c4105c51139079808c1b84"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "mtrr-origin-935",
+    "dependency_indices": [
+      2224
+    ],
+    "files": [
+      {
+        "original": "research/m2/mtrr-origin-935/RESULT.json",
+        "copy": "generator-recipes/mtrr-origin-935/RESULT.json",
+        "sha256": "de83f81d1459c5b7f48aece3235523a2fa259666bb87126d370704f1f1b2fd3b"
+      },
+      {
+        "original": "research/m2/mtrr-origin-935.py",
+        "copy": "generator-recipes/mtrr-origin-935.py",
+        "sha256": "9aa0e61270541d4d5a845338ea00a6567d35c33895706a1c7cae269da9a92290"
+      },
+      {
+        "original": "research/m2/mtrr-origin-935-plan.json",
+        "copy": "generator-recipes/mtrr-origin-935-plan.json",
+        "sha256": "ee5695505c1f681a5cd72ee2b32524f147519eadb9b8db8a917743b9d5226c8e"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "netbsd-origin-908-lf",
+    "dependency_indices": [
+      3098,
+      3099,
+      3108
+    ],
+    "files": [
+      {
+        "original": "research/m2/netbsd-origin-908-lf/RESULT.json",
+        "copy": "generator-recipes/netbsd-origin-908-lf/RESULT.json",
+        "sha256": "1a91baf7fca3de992628b033b8b8cdd6f296a95f45292540449230a7fb1734a1"
+      },
+      {
+        "original": "research/m2/netbsd-origin-908-lf.py",
+        "copy": "generator-recipes/netbsd-origin-908-lf.py",
+        "sha256": "e416629912643b28f6991c8c3cabd28a05eb1fa9ed7b8cb6e887dd42c9ca82db"
+      },
+      {
+        "original": "research/m2/netbsd-origin-908-lf-plan.json",
+        "copy": "generator-recipes/netbsd-origin-908-lf-plan.json",
+        "sha256": "58ed5ef5c499b43b5a795b854f17871e600f0cc029adaf30bed75f062c32ab10"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "nfs-generated-776",
+    "dependency_indices": [],
+    "files": [
+      {
+        "original": "research/m2/nfs-generated-776/RESULT.json",
+        "copy": "generator-recipes/nfs-generated-776/RESULT.json",
+        "sha256": "e23e3969240165dfb1e2d9d342bf62fad39af5626e83b49c0f6de6fd44feafe6"
+      },
+      {
+        "original": "research/m2/nfs-generated-776.py",
+        "copy": "generator-recipes/nfs-generated-776.py",
+        "sha256": "162f96d220cb0e27ebc89fc0649c3e17d53d37a90a70bfdc3c041fcfcace9273"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "osfmk-config-793",
+    "dependency_indices": [
+      2631,
+      2633,
+      2634,
+      2635,
+      2636
+    ],
+    "files": [
+      {
+        "original": "research/m2/osfmk-config-793/RESULT.json",
+        "copy": "generator-recipes/osfmk-config-793/RESULT.json",
+        "sha256": "b367a1e58663272a1bf820f0dac8061ac385fbed4602e71e7d96869f76947bbc"
+      },
+      {
+        "original": "research/m2/osfmk-config-793.py",
+        "copy": "generator-recipes/osfmk-config-793.py",
+        "sha256": "94975e0dd142794f48b7d5e020ed893edd8f8451cbf267e502e88360e1385545"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "osfmk-strict-433",
+    "dependency_indices": [
+      2180,
+      2181,
+      2182,
+      2183,
+      2349
+    ],
+    "files": [
+      {
+        "original": "research/m2/osfmk-strict-433/RESULT.json",
+        "copy": "generator-recipes/osfmk-strict-433/RESULT.json",
+        "sha256": "aaf5132fbc63683038967704b245d393928bdf364e1573c316caf7a3a69bac7c"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "pat-init-589",
+    "dependency_indices": [
+      2226,
+      2227,
+      2228,
+      2229,
+      2230,
+      2231
+    ],
+    "files": [
+      {
+        "original": "research/m2/pat-init-589/RESULT.json",
+        "copy": "generator-recipes/pat-init-589/RESULT.json",
+        "sha256": "d710200fca93bd5d30a02432c0b17eeed5f6f58db04ea4312ca529d0b024460d"
+      },
+      {
+        "original": "research/m2/pat-init-589/cpuid.command",
+        "copy": "generator-recipes/pat-init-589/cpuid.command",
+        "sha256": "847a284fb84136fb0b1dbbeadff4af615a839191377f9b6324a5038fe3bff91e"
+      },
+      {
+        "original": "research/m2/pat-init-589/link.command",
+        "copy": "generator-recipes/pat-init-589/link.command",
+        "sha256": "14714dcf90339b42d71c97b857fe0af42cf12e19fc033fd6a0b5275f6a2e58b0"
+      },
+      {
+        "original": "research/m2/pat-init-589/mtrr.command",
+        "copy": "generator-recipes/pat-init-589/mtrr.command",
+        "sha256": "cb895d9513eda62d6d741dce461fb38b8d20de5a2e226d1f69bae0d4b56a4809"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "pat-plan-502",
+    "dependency_indices": [
+      3720,
+      3721,
+      3722,
+      3723
+    ],
+    "files": [
+      {
+        "original": "research/m2/pat-plan-502/RESULT.json",
+        "copy": "generator-recipes/pat-plan-502/RESULT.json",
+        "sha256": "98bfb8e76ea698d4c90e2a20aef8230f4ead55d32a5c221071c5f77c32086022"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "pcb-origin-929",
+    "dependency_indices": [
+      2251
+    ],
+    "files": [
+      {
+        "original": "research/m2/pcb-origin-929/RESULT.json",
+        "copy": "generator-recipes/pcb-origin-929/RESULT.json",
+        "sha256": "57b928fb24df248af4efd2ffaede9fcb7d94d76f017ac3769e04c9553fa5d2f1"
+      },
+      {
+        "original": "research/m2/pcb-origin-929.py",
+        "copy": "generator-recipes/pcb-origin-929.py",
+        "sha256": "eb3fbc704d4ab065e5b3672c1849b9cd9972e9939e9827a790ed33d88e3113c5"
+      },
+      {
+        "original": "research/m2/pcb-origin-929-plan.json",
+        "copy": "generator-recipes/pcb-origin-929-plan.json",
+        "sha256": "382e805472100d62537c6a75c4837a84eab1510373e2233bb7b8de08ef5d1d84"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "perf-services-462",
+    "dependency_indices": [
+      2142
+    ],
+    "files": [
+      {
+        "original": "research/m2/perf-services-462/RESULT.json",
+        "copy": "generator-recipes/perf-services-462/RESULT.json",
+        "sha256": "c9c9c783b2116f9fc1c7f9e60507cf5449028fcfa5f9498955105e75db80dafc"
+      },
+      {
+        "original": "research/m2/perf-services-462/cpuid.command",
+        "copy": "generator-recipes/perf-services-462/cpuid.command",
+        "sha256": "cb5c924317bc32ce770a15eb8ef623161c0b368280cb5b94a1d871245543b319"
+      },
+      {
+        "original": "research/m2/perf-services-462/kpc_x86.command",
+        "copy": "generator-recipes/perf-services-462/kpc_x86.command",
+        "sha256": "b09ef5523a64bb67c5ca0d80776b698d2a4a137bdb520488dddb570f1c1d416a"
+      },
+      {
+        "original": "research/m2/perf-services-462/link.command",
+        "copy": "generator-recipes/perf-services-462/link.command",
+        "sha256": "e8627556dde9dc5eb120ba882a89e0f5b0bf04227630b6c9ae269d92d1896fb0"
+      },
+      {
+        "original": "research/m2/perf-services-462/pcb_native.command",
+        "copy": "generator-recipes/perf-services-462/pcb_native.command",
+        "sha256": "ee449931d20fbfd3645e2ddd74eff5a8fe0272347f8d22e9123861f110d1c41c"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "pexpert-config-792",
+    "dependency_indices": [
+      2812,
+      2813
+    ],
+    "files": [
+      {
+        "original": "research/m2/pexpert-config-792/RESULT.json",
+        "copy": "generator-recipes/pexpert-config-792/RESULT.json",
+        "sha256": "ae9645a88121804085f4e5a1bff49ee5c399afb30c9ef4df2f10674bb5f07194"
+      },
+      {
+        "original": "research/m2/pexpert-config-792.py",
+        "copy": "generator-recipes/pexpert-config-792.py",
+        "sha256": "848150353127d875c7e6a0b2086ff1262fa429b31db234441edf246bb7f52122"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "pm-source-prestage-960",
+    "dependency_indices": [
+      3041,
+      3045
+    ],
+    "files": [
+      {
+        "original": "research/m2/pm-source-prestage-960/RESULT.json",
+        "copy": "generator-recipes/pm-source-prestage-960/RESULT.json",
+        "sha256": "1c491819ec1327654d8d754ae1515ae5ca305da54a4806ecfa619dba18bf1304"
+      },
+      {
+        "original": "research/m2/pm-source-prestage-960.py",
+        "copy": "generator-recipes/pm-source-prestage-960.py",
+        "sha256": "e13f3bb315044fcaae0d774e50e51f49696ed15b9cb4b122d55e475e802087fd"
+      },
+      {
+        "original": "research/m2/pm-source-prestage-960-plan.json",
+        "copy": "generator-recipes/pm-source-prestage-960-plan.json",
+        "sha256": "9ed9d09fc5035cb0b73e7563d72a97794f444509fa5d088b62b062026e78a273"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "pmu-contract-459",
+    "dependency_indices": [
+      3664,
+      3665,
+      3666
+    ],
+    "files": [
+      {
+        "original": "research/m2/pmu-contract-459/RESULT.json",
+        "copy": "generator-recipes/pmu-contract-459/RESULT.json",
+        "sha256": "208728596da8c8e38f3791f59a1d4b7f24cf221f7f1565fdfaac2aa7a46c3749"
+      },
+      {
+        "original": "research/m2/pmu-contract-459/cpuid.command",
+        "copy": "generator-recipes/pmu-contract-459/cpuid.command",
+        "sha256": "c5921b60a8ce086483241390d272df9fc95a73359cfbda24a2a86481d8e223d6"
+      },
+      {
+        "original": "research/m2/pmu-contract-459/link.command",
+        "copy": "generator-recipes/pmu-contract-459/link.command",
+        "sha256": "43abcf1d6539fba67c53455fba46ac8ad5ca9a17cf1f204d84ccdb149b4b3f6d"
+      },
+      {
+        "original": "research/m2/pmu-contract-459/perf_plan.command",
+        "copy": "generator-recipes/pmu-contract-459/perf_plan.command",
+        "sha256": "b3114a3d45de09f04bf4587a72c08e3cc64cf35b675c5bba2312249c3f630800"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "preprocessed-mig-803",
+    "dependency_indices": [
+      2640,
+      2641,
+      2642,
+      2644,
+      2645,
+      2647,
+      2649
+    ],
+    "files": [
+      {
+        "original": "research/m2/preprocessed-mig-803/RESULT.json",
+        "copy": "generator-recipes/preprocessed-mig-803/RESULT.json",
+        "sha256": "52654b7fb2c90db420a8c8a9657184b60968a42c6c282fce4c4d2af2c48e6cca"
+      },
+      {
+        "original": "research/m2/preprocessed-mig-803.py",
+        "copy": "generator-recipes/preprocessed-mig-803.py",
+        "sha256": "3c6adfe87c39bc9b08bcf6555b24932e68629299c98132689245b8103c305899"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "profile-origin-891",
+    "dependency_indices": [
+      3055,
+      3056,
+      3057,
+      3058,
+      3059,
+      3060,
+      3061,
+      3062
+    ],
+    "files": [
+      {
+        "original": "research/m2/profile-origin-891/RESULT.json",
+        "copy": "generator-recipes/profile-origin-891/RESULT.json",
+        "sha256": "33b9f226305a6e42a505735413a6d324e237b4c542c3842842229dda3db7fd9d"
+      },
+      {
+        "original": "research/m2/profile-origin-891.py",
+        "copy": "generator-recipes/profile-origin-891.py",
+        "sha256": "d713abd4d7ae1829c9ff4a55bf8902f195f62b88df4c9214bc0a6a7c13307e1f"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "range-check-509",
+    "dependency_indices": [
+      3729,
+      3730,
+      3731,
+      3732,
+      3733,
+      3734
+    ],
+    "files": [
+      {
+        "original": "research/m2/range-check-509/RESULT.json",
+        "copy": "generator-recipes/range-check-509/RESULT.json",
+        "sha256": "3bdded036c910dea01f7bb9a7744b7d22da0273f8498660bb6b86c1c74aa4313"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "security-config-808",
+    "dependency_indices": [],
+    "files": [
+      {
+        "original": "research/m2/security-config-808/RESULT.json",
+        "copy": "generator-recipes/security-config-808/RESULT.json",
+        "sha256": "710bcb44a3b982fc0d4b6471b5b5f7ee1a3c83db5288c18ee1077b6e28b020aa"
+      },
+      {
+        "original": "research/m2/security-config-808.py",
+        "copy": "generator-recipes/security-config-808.py",
+        "sha256": "e0c841c479f6b431acbecb307931e5faadb26d4d456e070c93ee2ef031f2f16d"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "smp-origin-932",
+    "dependency_indices": [
+      2217
+    ],
+    "files": [
+      {
+        "original": "research/m2/smp-origin-932/RESULT.json",
+        "copy": "generator-recipes/smp-origin-932/RESULT.json",
+        "sha256": "6ae92779b530f84a49cba5f9523f96199fe81801169678443fd265062963d115"
+      },
+      {
+        "original": "research/m2/smp-origin-932.py",
+        "copy": "generator-recipes/smp-origin-932.py",
+        "sha256": "bce20e70530d7736a70a2c3265ec6200fef0d245d2136cd8f124473b5f80e047"
+      },
+      {
+        "original": "research/m2/smp-origin-932-plan.json",
+        "copy": "generator-recipes/smp-origin-932-plan.json",
+        "sha256": "fece9fb68b37143b7ae4efa899964f027299a28f323ed41cce1923f689a4a79e"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "source-stage-802",
+    "dependency_indices": [
+      2083,
+      2091
+    ],
+    "files": [
+      {
+        "original": "research/m2/source-stage-802/RESULT.json",
+        "copy": "generator-recipes/source-stage-802/RESULT.json",
+        "sha256": "e0afdb7147769896d5204a4e91d7c83574ccee1746fde0c1267e10a7bca80e46"
+      },
+      {
+        "original": "research/m2/source-stage-802.py",
+        "copy": "generator-recipes/source-stage-802.py",
+        "sha256": "75c29f3480b6aebaac768939bdacd5ea5fda1d58eb2334789b12647f949bab97"
+      },
+      {
+        "original": "research/m2/source-stage-802/host.command",
+        "copy": "generator-recipes/source-stage-802/host.command",
+        "sha256": "1989dad396b3770d1bdc5d8847a7bbf8b6eadea908f714c1075c975edab3d4b6"
+      },
+      {
+        "original": "research/m2/source-stage-802/ipc_host.command",
+        "copy": "generator-recipes/source-stage-802/ipc_host.command",
+        "sha256": "37e3de6ec214f3b2af2835ae9d710b891e1dd795f7b0eeb27cc4c54cce52324a"
+      },
+      {
+        "original": "research/m2/source-stage-802/kext_alloc.command",
+        "copy": "generator-recipes/source-stage-802/kext_alloc.command",
+        "sha256": "58063df9d9827a23762392c339dbdfe96fb64dfd71b6595e60587702fddb44ac"
+      },
+      {
+        "original": "research/m2/source-stage-802/kmod.command",
+        "copy": "generator-recipes/source-stage-802/kmod.command",
+        "sha256": "84e4a38c8da2e853d0d8431a2817453c999b656b392bf28ef341d63cac60bb40"
+      },
+      {
+        "original": "research/m2/source-stage-802/lock_group.command",
+        "copy": "generator-recipes/source-stage-802/lock_group.command",
+        "sha256": "9c210fb345772c5f726683f0d14dcf3699c2454bf84747094143eec9c9328a29"
+      },
+      {
+        "original": "research/m2/source-stage-802/mach_debug.command",
+        "copy": "generator-recipes/source-stage-802/mach_debug.command",
+        "sha256": "a9dbf80c643a1e81648aba3f623fd83288958f9b6306be6dd10a13902a2cf8e2"
+      },
+      {
+        "original": "research/m2/source-stage-802/mach_port.command",
+        "copy": "generator-recipes/source-stage-802/mach_port.command",
+        "sha256": "bfa568509ce3add7566c57c69ab18cb64247dca21173425d276ef95dc7c8332b"
+      },
+      {
+        "original": "research/m2/source-stage-802/mk_sp.command",
+        "copy": "generator-recipes/source-stage-802/mk_sp.command",
+        "sha256": "42280e626aa77671baee0eb97ac196d3f02c1a3c08f788079162ae0aa7be621d"
+      },
+      {
+        "original": "research/m2/source-stage-802/mk_timer.command",
+        "copy": "generator-recipes/source-stage-802/mk_timer.command",
+        "sha256": "29a791631002f1fc898fe38d6dd7313b47d2f975fe45ed94034b3efdc049b6c7"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-host.command",
+        "copy": "generator-recipes/source-stage-802/retained-host.command",
+        "sha256": "d95c3ba916a8049961798d9fc68061abfac24c26e88bc045712d8128c1351192"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-ipc_host.command",
+        "copy": "generator-recipes/source-stage-802/retained-ipc_host.command",
+        "sha256": "993940cc6eaf92a4ae4296168804e8875a5ab8bc8c78a386530e53c2070713c4"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-kext_alloc.command",
+        "copy": "generator-recipes/source-stage-802/retained-kext_alloc.command",
+        "sha256": "00330799a4792ad737111993b913b3958543a3d89987b041f387ab0a4ed94d74"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-kmod.command",
+        "copy": "generator-recipes/source-stage-802/retained-kmod.command",
+        "sha256": "aef2538ad7738431cb591baf3f4b0f59d1686ebab19760bbd496fa4aa0e7d5eb"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-lock_group.command",
+        "copy": "generator-recipes/source-stage-802/retained-lock_group.command",
+        "sha256": "adb2187971696b2773b52fcfdad630ea746e1b7d12cde0780d000ebb670d22c7"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-mach_debug.command",
+        "copy": "generator-recipes/source-stage-802/retained-mach_debug.command",
+        "sha256": "efb09d762cbb932f6f2c99438eb7c7a53588f79b2c2d78c0d76aafc0b8c0cc2f"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-mach_port.command",
+        "copy": "generator-recipes/source-stage-802/retained-mach_port.command",
+        "sha256": "26a01d623921bf11e2a048d6e1edff015eea772986aa15ba7e28d86d2df6b328"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-mk_sp.command",
+        "copy": "generator-recipes/source-stage-802/retained-mk_sp.command",
+        "sha256": "01fdf09bd013ba565f460391aca811e23134b2beb7e08ba8f446cca99d651208"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-mk_timer.command",
+        "copy": "generator-recipes/source-stage-802/retained-mk_timer.command",
+        "sha256": "50d2effb7ebff04b09f90b7104136d9ece0498c90473cb89f4a15dde10155b84"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-syscall_subr.command",
+        "copy": "generator-recipes/source-stage-802/retained-syscall_subr.command",
+        "sha256": "50081691e16c4a77958082a0f82a0c55c04b4268ef9bca7cab320ccf897b1b48"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-thread_act.command",
+        "copy": "generator-recipes/source-stage-802/retained-thread_act.command",
+        "sha256": "d742c8444f7691434c5f48c15b44f9ccf3c587977eab271d8e1dce5c0e0a8c91"
+      },
+      {
+        "original": "research/m2/source-stage-802/retained-thread_policy.command",
+        "copy": "generator-recipes/source-stage-802/retained-thread_policy.command",
+        "sha256": "7b0ec730e5c8f8a25c04d8c058215cbd4382c9ccdb9d3f3ce1a7ea17d7d584ad"
+      },
+      {
+        "original": "research/m2/source-stage-802/syscall_subr.command",
+        "copy": "generator-recipes/source-stage-802/syscall_subr.command",
+        "sha256": "08577f891337fc41c7e1ec68e5f0267210686b914a946a4041ce54e175312270"
+      },
+      {
+        "original": "research/m2/source-stage-802/thread_act.command",
+        "copy": "generator-recipes/source-stage-802/thread_act.command",
+        "sha256": "2035ab9c31e7355879e0d3afcb8f39cb2cf88a688ff8e6f0576504ac917aa1d9"
+      },
+      {
+        "original": "research/m2/source-stage-802/thread_policy.command",
+        "copy": "generator-recipes/source-stage-802/thread_policy.command",
+        "sha256": "85d53ec60a436a959d56445066c6ff0894fb34f9c5ec82ce1fcf2f34718535a3"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "source-stage-804",
+    "dependency_indices": [
+      2081
+    ],
+    "files": [
+      {
+        "original": "research/m2/source-stage-804/RESULT.json",
+        "copy": "generator-recipes/source-stage-804/RESULT.json",
+        "sha256": "fb36f76c6246b61859580637023471850b315a10c51112a6b68a4a4562209dac"
+      },
+      {
+        "original": "research/m2/source-stage-804.py",
+        "copy": "generator-recipes/source-stage-804.py",
+        "sha256": "b424817e17bce044b9c2215d24d236140dea977f5eb12834692659f9e171dbd4"
+      },
+      {
+        "original": "research/m2/source-stage-804/exception.command",
+        "copy": "generator-recipes/source-stage-804/exception.command",
+        "sha256": "efceaa75a33300ed6613b15410d850dae7f989155d6b09427953c1699e8162dc"
+      },
+      {
+        "original": "research/m2/source-stage-804/host_notify.command",
+        "copy": "generator-recipes/source-stage-804/host_notify.command",
+        "sha256": "69dc9f9db8ab2000fe79baf5661ab6361c5ab7563ba4d2e5d581dbf6e39a2182"
+      },
+      {
+        "original": "research/m2/source-stage-804/ipc_notify.command",
+        "copy": "generator-recipes/source-stage-804/ipc_notify.command",
+        "sha256": "5dae7c03eb84b74e3de0c5d1c294387ce8f8e70018109cc46df89dca5391014d"
+      },
+      {
+        "original": "research/m2/source-stage-804/retained-exception.command",
+        "copy": "generator-recipes/source-stage-804/retained-exception.command",
+        "sha256": "6c9880b883116921716df2a360aaf3e6435607a31ab24dd550815fb8b5d6b3af"
+      },
+      {
+        "original": "research/m2/source-stage-804/retained-host_notify.command",
+        "copy": "generator-recipes/source-stage-804/retained-host_notify.command",
+        "sha256": "196bc28f1ceff7dc947c94216fce01fdb9eb6685167b64ca22d44096abcbb41d"
+      },
+      {
+        "original": "research/m2/source-stage-804/retained-ipc_notify.command",
+        "copy": "generator-recipes/source-stage-804/retained-ipc_notify.command",
+        "sha256": "aa8744df7071028bf57513bacd6ffcba6d481113360682f56163fcc938129e53"
+      },
+      {
+        "original": "research/m2/source-stage-804/retained-sysdiagnose.command",
+        "copy": "generator-recipes/source-stage-804/retained-sysdiagnose.command",
+        "sha256": "21d8ec69d1c96c6ef7d5d9aef27a056e1ca08e983f72fdb147998396971bdcdf"
+      },
+      {
+        "original": "research/m2/source-stage-804/retained-vm_fault.command",
+        "copy": "generator-recipes/source-stage-804/retained-vm_fault.command",
+        "sha256": "b1a1753f30443a9fb349a5e24e095b353110d671457e2cfd2df17b4f0ef320fe"
+      },
+      {
+        "original": "research/m2/source-stage-804/sysdiagnose.command",
+        "copy": "generator-recipes/source-stage-804/sysdiagnose.command",
+        "sha256": "7c963503b631f4a859e3ce8b6d1d8efa5db17758c1f12e7889511739ed15f237"
+      },
+      {
+        "original": "research/m2/source-stage-804/vm_fault.command",
+        "copy": "generator-recipes/source-stage-804/vm_fault.command",
+        "sha256": "80c485bf20044e74e6f05db5daefc5c58b1198a372dfb47760204bbcef3c9a65"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "source-stage-805",
+    "dependency_indices": [
+      2082,
+      2084,
+      2085,
+      2086,
+      2088,
+      2089,
+      2090
+    ],
+    "files": [
+      {
+        "original": "research/m2/source-stage-805/RESULT.json",
+        "copy": "generator-recipes/source-stage-805/RESULT.json",
+        "sha256": "33b06096abf17c8d9349c71ed966fa7620960738e62b942a99be536e56290bb1"
+      },
+      {
+        "original": "research/m2/source-stage-805.py",
+        "copy": "generator-recipes/source-stage-805.py",
+        "sha256": "a5fc90f53425d12d067126e002ca20bdadbb8ec9033f48715bb3f9cf659a3945"
+      },
+      {
+        "original": "research/m2/source-stage-805/arcade.command",
+        "copy": "generator-recipes/source-stage-805/arcade.command",
+        "sha256": "1c55d29ae88b9b1ead233eae6abec5fbd46e6c615ae0e8042c9b6423453a25eb"
+      },
+      {
+        "original": "research/m2/source-stage-805/clock_oldops.command",
+        "copy": "generator-recipes/source-stage-805/clock_oldops.command",
+        "sha256": "6107f1db4b1a8b65190e1381e2d6b4332df4f83bb7785d81501d49e7a38e9a8b"
+      },
+      {
+        "original": "research/m2/source-stage-805/corpse.command",
+        "copy": "generator-recipes/source-stage-805/corpse.command",
+        "sha256": "b5d1821028a9e9700d1b76264217824405f4678a99054403943e26ac10969b00"
+      },
+      {
+        "original": "research/m2/source-stage-805/ipc_eventlink.command",
+        "copy": "generator-recipes/source-stage-805/ipc_eventlink.command",
+        "sha256": "ced0200a15a5a667579ad47d56a990c1cfa1a980677f8ddde54996a63514160b"
+      },
+      {
+        "original": "research/m2/source-stage-805/ipc_tt.command",
+        "copy": "generator-recipes/source-stage-805/ipc_tt.command",
+        "sha256": "0c5caa6ddebbe499cf111e32a8810ac0a568c1f9dfd6240ff64fc1faf3ff75cf"
+      },
+      {
+        "original": "research/m2/source-stage-805/ipc_voucher.command",
+        "copy": "generator-recipes/source-stage-805/ipc_voucher.command",
+        "sha256": "264fd8bf3ca2cb2cb69fdf20dbc71c8ab802661943492e8eb484a556cd7f03e6"
+      },
+      {
+        "original": "research/m2/source-stage-805/kdp_core.command",
+        "copy": "generator-recipes/source-stage-805/kdp_core.command",
+        "sha256": "aad34082bc0555678ce59904585e33d2379b53f3c87e5b3dec8665c714be92ed"
+      },
+      {
+        "original": "research/m2/source-stage-805/machine.command",
+        "copy": "generator-recipes/source-stage-805/machine.command",
+        "sha256": "d834b900d59119210b0c7b6eab2d1ddfcec88b7a7256a90ae54fced6db38f7ad"
+      },
+      {
+        "original": "research/m2/source-stage-805/memory_object.command",
+        "copy": "generator-recipes/source-stage-805/memory_object.command",
+        "sha256": "1076c83143f5d2bbce2950153aea8a4829768fe71cf625c31c855fcbc8909379"
+      },
+      {
+        "original": "research/m2/source-stage-805/out_aea.command",
+        "copy": "generator-recipes/source-stage-805/out_aea.command",
+        "sha256": "6b97beb6f4d2ebaa03ca22dc550af7ad06c2339c6f9451525edf8f2fc1da8ec8"
+      },
+      {
+        "original": "research/m2/source-stage-805/out_buffer.command",
+        "copy": "generator-recipes/source-stage-805/out_buffer.command",
+        "sha256": "c8b5573c21bff02b98ba95da5657b22c254d86a620046ac69212bb1e09c70b1c"
+      },
+      {
+        "original": "research/m2/source-stage-805/out_disk.command",
+        "copy": "generator-recipes/source-stage-805/out_disk.command",
+        "sha256": "922dd4783ca09b4d1da56a6c0ef61f8f6999cf72427183b68fab1a241a0a5421"
+      },
+      {
+        "original": "research/m2/source-stage-805/out_net.command",
+        "copy": "generator-recipes/source-stage-805/out_net.command",
+        "sha256": "6a5c3829f3b52d8567137916dfd491bb025e50d9f765ac4d6ec3973cf6872a60"
+      },
+      {
+        "original": "research/m2/source-stage-805/out_progress_notify.command",
+        "copy": "generator-recipes/source-stage-805/out_progress_notify.command",
+        "sha256": "337bafe728c697cbee8f8a61aa1b4641312448e9c7b7089610be1704154e9eb3"
+      },
+      {
+        "original": "research/m2/source-stage-805/out_zlib.command",
+        "copy": "generator-recipes/source-stage-805/out_zlib.command",
+        "sha256": "5530032c7b0381b8d4ebabdff41561889aadc9d8f3aee84aa9e8b1fe6d8893fb"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-arcade.command",
+        "copy": "generator-recipes/source-stage-805/retained-arcade.command",
+        "sha256": "c8bbf21bcec8cc611bc4d4c4bf230d4803baa20fc23dafb653465bf384291db6"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-clock_oldops.command",
+        "copy": "generator-recipes/source-stage-805/retained-clock_oldops.command",
+        "sha256": "d9bcb37ddb9adcbf558dd3c8f75f462977f7623e70e46a8f49ca8a549639a167"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-corpse.command",
+        "copy": "generator-recipes/source-stage-805/retained-corpse.command",
+        "sha256": "84f77fc6f04c75529ba4f7569cdba21452694993a41300887672c0706d486320"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-ipc_eventlink.command",
+        "copy": "generator-recipes/source-stage-805/retained-ipc_eventlink.command",
+        "sha256": "0b2af602c91f80f024e97688538832514325b56b03720dfa859a6668a07b102e"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-ipc_tt.command",
+        "copy": "generator-recipes/source-stage-805/retained-ipc_tt.command",
+        "sha256": "55e8dba76464d60abe9c26cb979ad138921f61d6f852a292ecf1a2fc8263d989"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-ipc_voucher.command",
+        "copy": "generator-recipes/source-stage-805/retained-ipc_voucher.command",
+        "sha256": "0cbc1fe9fd88ca8efdc2c5f2acd5ee93615edb4826ff09fd1ef1b9d292e61d2d"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-kdp_core.command",
+        "copy": "generator-recipes/source-stage-805/retained-kdp_core.command",
+        "sha256": "2fa94bab89a84a039d02153ab8a7dd93ad00651a39532fdd4630d5befe29cbab"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-machine.command",
+        "copy": "generator-recipes/source-stage-805/retained-machine.command",
+        "sha256": "78b937882e85ca2c39d782e0c6f61c98bee291b1c5b6deb7d86a945a79ada2f8"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-memory_object.command",
+        "copy": "generator-recipes/source-stage-805/retained-memory_object.command",
+        "sha256": "c7743e3258b50fd45e9bdb2218fd3f4eae51fcb0d6a2a0eda417c668889ea1c4"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-out_aea.command",
+        "copy": "generator-recipes/source-stage-805/retained-out_aea.command",
+        "sha256": "bb9e25462b4898a788f85190741013fa6b4d1f20690e62e47483b94be124dd8d"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-out_buffer.command",
+        "copy": "generator-recipes/source-stage-805/retained-out_buffer.command",
+        "sha256": "5d4448c1ab47e22df3b148cd09e8d590e855f42d87f24a411577e2d10c1aac47"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-out_disk.command",
+        "copy": "generator-recipes/source-stage-805/retained-out_disk.command",
+        "sha256": "2611496d62ccc1f2407f067d40448f677d0aada45d407381e77bd701b5ae43b3"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-out_net.command",
+        "copy": "generator-recipes/source-stage-805/retained-out_net.command",
+        "sha256": "8ee668ac205133d4dda305503a6ecc697b4f04aafb81465b34de6ea3c4eddf56"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-out_progress_notify.command",
+        "copy": "generator-recipes/source-stage-805/retained-out_progress_notify.command",
+        "sha256": "d6fb3d8cdf3a787c68823baca0b2ac56a528b083c3f4d940243387ed73d9b2e8"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-out_zlib.command",
+        "copy": "generator-recipes/source-stage-805/retained-out_zlib.command",
+        "sha256": "5e895acb4dcbce2e272e4e62c1aca1b9cc098fafd5d2974eaaaa54202a55df65"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-task_policy.command",
+        "copy": "generator-recipes/source-stage-805/retained-task_policy.command",
+        "sha256": "157804c73d0085cbb498a1d363267d4eda6e9f8d7fd4ff91f48620354479eb7c"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-ux_handler.command",
+        "copy": "generator-recipes/source-stage-805/retained-ux_handler.command",
+        "sha256": "6a212981881d4e7e6b622621ff52c2e0a5493e08a578f81078a5386e2f8fe5d5"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-vm_debug.command",
+        "copy": "generator-recipes/source-stage-805/retained-vm_debug.command",
+        "sha256": "ed1dc7b0b4d2c7ed81f914be8acf09fd9a71cf6209646f9b12c629aa96047787"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-vm_pageout.command",
+        "copy": "generator-recipes/source-stage-805/retained-vm_pageout.command",
+        "sha256": "75f83bd1a7f5224cbd6fbf1a86d103498cc95614c3ae34054d75b9a6d8e4b565"
+      },
+      {
+        "original": "research/m2/source-stage-805/retained-vm_user.command",
+        "copy": "generator-recipes/source-stage-805/retained-vm_user.command",
+        "sha256": "bb7d89a4d69d2764fa61bda76579890217a1872d520e804f09ce6495de26ed96"
+      },
+      {
+        "original": "research/m2/source-stage-805/task_policy.command",
+        "copy": "generator-recipes/source-stage-805/task_policy.command",
+        "sha256": "1efce5f52428a1ffcab1afd559dcd719ba006ef26c5cd94e9c54bc2ac1291b53"
+      },
+      {
+        "original": "research/m2/source-stage-805/ux_handler.command",
+        "copy": "generator-recipes/source-stage-805/ux_handler.command",
+        "sha256": "345fe6a40051418d3a7a15491a03197d4a9786597be4d2bc4e7d819af72a5b7c"
+      },
+      {
+        "original": "research/m2/source-stage-805/vm_debug.command",
+        "copy": "generator-recipes/source-stage-805/vm_debug.command",
+        "sha256": "fd4148f17cc6546f4fcde29ebfaac353bf0c340fe395fadaefe2aa602d00902b"
+      },
+      {
+        "original": "research/m2/source-stage-805/vm_pageout.command",
+        "copy": "generator-recipes/source-stage-805/vm_pageout.command",
+        "sha256": "f82a55c9dbba6445d26c2538539e9396fad94d07533b379c17990daa2935debe"
+      },
+      {
+        "original": "research/m2/source-stage-805/vm_user.command",
+        "copy": "generator-recipes/source-stage-805/vm_user.command",
+        "sha256": "f84b44260abd67b60dbba672923cc651dd0fff983b858c01ca573096a0e35a5f"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "source-stage-810",
+    "dependency_indices": [
+      2629,
+      2630,
+      2632
+    ],
+    "files": [
+      {
+        "original": "research/m2/source-stage-810/RESULT.json",
+        "copy": "generator-recipes/source-stage-810/RESULT.json",
+        "sha256": "bf8e17b7f40e67c8d7239e727c1fb77c77caf42b439e0d17dd9c9ecd646f2c90"
+      },
+      {
+        "original": "research/m2/source-stage-810.py",
+        "copy": "generator-recipes/source-stage-810.py",
+        "sha256": "40a25a61a4bb7e28ff5794fe32e27463282d03d1d5f993b966090e6d90b4d9a0"
+      },
+      {
+        "original": "research/m2/source-stage-810/compile.command",
+        "copy": "generator-recipes/source-stage-810/compile.command",
+        "sha256": "4202124efb30581722edad8f005666bd299a210fb538906de3bdba28b64cf77a"
+      },
+      {
+        "original": "research/m2/source-stage-810/config.command",
+        "copy": "generator-recipes/source-stage-810/config.command",
+        "sha256": "93ac8855aba4bac24d30e7a30ef2cc178d9e6199b36048c5d807c0ce607fef7b"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "subtype-origin-919",
+    "dependency_indices": [
+      1200
+    ],
+    "files": [
+      {
+        "original": "research/m2/subtype-origin-919/RESULT.json",
+        "copy": "generator-recipes/subtype-origin-919/RESULT.json",
+        "sha256": "69463c3ed2f7d701df4080b5c19b63f01f5f52aed870f1e8c477c8aa5e21e151"
+      },
+      {
+        "original": "research/m2/subtype-origin-919.py",
+        "copy": "generator-recipes/subtype-origin-919.py",
+        "sha256": "09fd76a4f44e2ddb51c078c16747bdf26dd6ddbfc91b1e1b4f106a8b61af23c3"
+      },
+      {
+        "original": "research/m2/subtype-origin-919-plan.json",
+        "copy": "generator-recipes/subtype-origin-919-plan.json",
+        "sha256": "12c8f845040c6d3d91ab6da4dea69fcca702d517453735188a1077f9e2e024b6"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "syscall-generated-836-v2",
+    "dependency_indices": [
+      2691,
+      2692,
+      2693,
+      2694
+    ],
+    "files": [
+      {
+        "original": "research/m2/syscall-generated-836-v2/RESULT.json",
+        "copy": "generator-recipes/syscall-generated-836-v2/RESULT.json",
+        "sha256": "830d12880ff2315ad3b1e8f28a12239cbe24997192529ea0bf81f4590a209c8d"
+      },
+      {
+        "original": "research/m2/syscall-generated-836-v2.py",
+        "copy": "generator-recipes/syscall-generated-836-v2.py",
+        "sha256": "eaa72e71cbd9b74c618e0143e13823df0e6a3fc2e6af2d7d63ef2e59d8edd233"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "sysproto-export-837",
+    "dependency_indices": [],
+    "files": [
+      {
+        "original": "research/m2/sysproto-export-837/RESULT.json",
+        "copy": "generator-recipes/sysproto-export-837/RESULT.json",
+        "sha256": "bcb91446e6badc19532c5a96b8c75cdf6e4a0452a221ca2bd9bb5e609bfac6bf"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "tlb-integrated-474",
+    "dependency_indices": [
+      3684,
+      3685,
+      3686
+    ],
+    "files": [
+      {
+        "original": "research/m2/tlb-integrated-474/RESULT.json",
+        "copy": "generator-recipes/tlb-integrated-474/RESULT.json",
+        "sha256": "fd8860ced570d089463e3a2aa1ee507df8b9fabfcd95650f88d75fb5e0bb78ee"
+      },
+      {
+        "original": "research/m2/tlb-integrated-474/cpuid.command",
+        "copy": "generator-recipes/tlb-integrated-474/cpuid.command",
+        "sha256": "759f833d58370baa0ce889e2ef205f53c5c5de515d0da4cf823e2859d6bf321d"
+      },
+      {
+        "original": "research/m2/tlb-integrated-474/link.command",
+        "copy": "generator-recipes/tlb-integrated-474/link.command",
+        "sha256": "983865ef6468138cfb38d88c8c787a82d6f86e3f42480ed2d395f6e544ffbfd5"
+      },
+      {
+        "original": "research/m2/tlb-integrated-474/tlb_plan.command",
+        "copy": "generator-recipes/tlb-integrated-474/tlb_plan.command",
+        "sha256": "272dcfd913c73774ab3094a7c3bad881e402b3e58125dd12804ab1aa9f6e48be"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "topology-input-581",
+    "dependency_indices": [
+      1981,
+      1982
+    ],
+    "files": [
+      {
+        "original": "research/m2/topology-input-581/RESULT.json",
+        "copy": "generator-recipes/topology-input-581/RESULT.json",
+        "sha256": "dfa6acf319b01b92c88e01d339184799dc1fa53c273e6cca4447eed536aeb66b"
+      },
+      {
+        "original": "research/m2/topology-input-581/cpu_threads.command",
+        "copy": "generator-recipes/topology-input-581/cpu_threads.command",
+        "sha256": "7d93956a910123cc3070eb22e1dfcb127ea2d805aaf49aaa97a5f19aa3486359"
+      },
+      {
+        "original": "research/m2/topology-input-581/cpuid.command",
+        "copy": "generator-recipes/topology-input-581/cpuid.command",
+        "sha256": "e934c885205adb9bf6ed750bcd337a6ed989bed7c7b53dc8a03d2a131c5e6d1c"
+      },
+      {
+        "original": "research/m2/topology-input-581/link.command",
+        "copy": "generator-recipes/topology-input-581/link.command",
+        "sha256": "14714dcf90339b42d71c97b857fe0af42cf12e19fc033fd6a0b5275f6a2e58b0"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "topology-origin-922",
+    "dependency_indices": [
+      1979
+    ],
+    "files": [
+      {
+        "original": "research/m2/topology-origin-922/RESULT.json",
+        "copy": "generator-recipes/topology-origin-922/RESULT.json",
+        "sha256": "13cb5acca5c3b2bb4603ddf465a7e7e279feb0787ef56d980e59d1e2e1032cd1"
+      },
+      {
+        "original": "research/m2/topology-origin-922.py",
+        "copy": "generator-recipes/topology-origin-922.py",
+        "sha256": "6eb37d477087cd4d1f4e6358d903dcc7f551299d9d809d0f1e9909280920cbf4"
+      },
+      {
+        "original": "research/m2/topology-origin-922-plan.json",
+        "copy": "generator-recipes/topology-origin-922-plan.json",
+        "sha256": "5c162ebf31a5f5a53d9d8d70578146e1b30b65074cc076b6cc90bbf96f35f448"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "tsc-feature-475",
+    "dependency_indices": [
+      3687,
+      3688,
+      3689
+    ],
+    "files": [
+      {
+        "original": "research/m2/tsc-feature-475/RESULT.json",
+        "copy": "generator-recipes/tsc-feature-475/RESULT.json",
+        "sha256": "5aa0b4bc2ec15a9af2683df03b27898f5b8b463e991f02e762537bf74fca60a2"
+      },
+      {
+        "original": "research/m2/tsc-feature-475/cpuid.command",
+        "copy": "generator-recipes/tsc-feature-475/cpuid.command",
+        "sha256": "66f5bc7a36d603572e7a2051ce7f8db13aa940a959b85730ef3bb23d80b3ce74"
+      },
+      {
+        "original": "research/m2/tsc-feature-475/link.command",
+        "copy": "generator-recipes/tsc-feature-475/link.command",
+        "sha256": "bd0bcc86f19df67a51983f09c61b1451c7d1f86a76460286ae7932648b47e464"
+      },
+      {
+        "original": "research/m2/tsc-feature-475/tsc_feature.command",
+        "copy": "generator-recipes/tsc-feature-475/tsc_feature.command",
+        "sha256": "048e4399568f573447416f7a19e4e1335f44465b4df045804c4013f326673be4"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "typed-startup-source-prestage-895",
+    "dependency_indices": [
+      3011,
+      3017,
+      3018,
+      3026
+    ],
+    "files": [
+      {
+        "original": "research/m2/typed-startup-source-prestage-895/RESULT.json",
+        "copy": "generator-recipes/typed-startup-source-prestage-895/RESULT.json",
+        "sha256": "fd3a2c00fc6bf536ab218d0c720561a89aceced37c6633d346fafe74067265d1"
+      },
+      {
+        "original": "research/m2/typed-startup-source-prestage-895.py",
+        "copy": "generator-recipes/typed-startup-source-prestage-895.py",
+        "sha256": "8153414e09007418e8069ed4597fbeecf0e8c6bde4ca11b6ed639bde1a440491"
+      },
+      {
+        "original": "research/m2/typed-startup-source-prestage-895-plan.json",
+        "copy": "generator-recipes/typed-startup-source-prestage-895-plan.json",
+        "sha256": "c4c9bf85cee31f79afb026440f47aea3e1019dad3b77ac62fe2722817ea35188"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "uio-source-832",
+    "dependency_indices": [
+      2708,
+      2709,
+      2710,
+      2711,
+      2716,
+      2719,
+      2720,
+      2721,
+      2724,
+      2733,
+      2735,
+      2736
+    ],
+    "files": [
+      {
+        "original": "research/m2/uio-source-832/RESULT.json",
+        "copy": "generator-recipes/uio-source-832/RESULT.json",
+        "sha256": "0e3fbccfa8fe38d27be916066ef390836669677e6cb4f84e3f2976fcad195769"
+      },
+      {
+        "original": "research/m2/uio-source-832.py",
+        "copy": "generator-recipes/uio-source-832.py",
+        "sha256": "382317791929c914fda4d54484da8fd7122878da4ef5a770555a2a67854d8edd"
+      },
+      {
+        "original": "research/m2/uio-source-832-plan.json",
+        "copy": "generator-recipes/uio-source-832-plan.json",
+        "sha256": "06998f92a2a216c5041d2e7c3bb8f561b56aabb479661377702aff5f9a2dc2d6"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "version-header-801",
+    "dependency_indices": [],
+    "files": [
+      {
+        "original": "research/m2/version-header-801/RESULT.json",
+        "copy": "generator-recipes/version-header-801/RESULT.json",
+        "sha256": "29a4f67e009d8e39d586502e389bd2391832a212b13c915288ba6b32bbebf6a5"
+      },
+      {
+        "original": "research/m2/version-header-801.py",
+        "copy": "generator-recipes/version-header-801.py",
+        "sha256": "a1cb36684691713a50704c9cad348b7c9ff338dbfc3b741aba1de45e2dc96a22"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "vfs-origin-915",
+    "dependency_indices": [
+      2722
+    ],
+    "files": [
+      {
+        "original": "research/m2/vfs-origin-915/RESULT.json",
+        "copy": "generator-recipes/vfs-origin-915/RESULT.json",
+        "sha256": "ca0e9b018470a0d93e588e9ae7c40b20f5980cb6e351b0de7b7aba90b0fe4da9"
+      },
+      {
+        "original": "research/m2/vfs-origin-915.py",
+        "copy": "generator-recipes/vfs-origin-915.py",
+        "sha256": "0bc180980e32ffbba208083b497300789ae658940346f6a3954d67b48e0efbfd"
+      },
+      {
+        "original": "research/m2/vfs-origin-915-plan.json",
+        "copy": "generator-recipes/vfs-origin-915-plan.json",
+        "sha256": "43c58dd94c8985ea8101faf8a9d208748770005293ec16c9d4185e30edeb08b6"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "vmx-origin-943",
+    "dependency_indices": [
+      2364
+    ],
+    "files": [
+      {
+        "original": "research/m2/vmx-origin-943/RESULT.json",
+        "copy": "generator-recipes/vmx-origin-943/RESULT.json",
+        "sha256": "1d8b3bf7fa9d0742ba3264e272573a02fb90e27432f93ffa823091b7c257b299"
+      },
+      {
+        "original": "research/m2/vmx-origin-943.py",
+        "copy": "generator-recipes/vmx-origin-943.py",
+        "sha256": "a3edd4398cf64639f272a6cc11a805c261c455c29945af88188fb5c6de091e13"
+      },
+      {
+        "original": "research/m2/vmx-origin-943-plan.json",
+        "copy": "generator-recipes/vmx-origin-943-plan.json",
+        "sha256": "65c166347ecbe644392b1fd34467a94f495f05461327c826e7e1381c8d86062a"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "xstate-contract-467",
+    "dependency_indices": [
+      3673,
+      3674,
+      3675
+    ],
+    "files": [
+      {
+        "original": "research/m2/xstate-contract-467/RESULT.json",
+        "copy": "generator-recipes/xstate-contract-467/RESULT.json",
+        "sha256": "a63d3810dded5210b0026abc376d9c63cc65f5cb6f43852b9748611f3547be64"
+      },
+      {
+        "original": "research/m2/xstate-contract-467/cpuid.command",
+        "copy": "generator-recipes/xstate-contract-467/cpuid.command",
+        "sha256": "e1d6dc0dbf007ea809b2f9f0999d85decbe7f4e86037f34046eebd0cc34f8f75"
+      },
+      {
+        "original": "research/m2/xstate-contract-467/link.command",
+        "copy": "generator-recipes/xstate-contract-467/link.command",
+        "sha256": "ad1e1653b7ed4899cd60dcb62027aaa08748c3c13e96a3b9851ec944a7519d5b"
+      },
+      {
+        "original": "research/m2/xstate-contract-467/xstate_plan.command",
+        "copy": "generator-recipes/xstate-contract-467/xstate_plan.command",
+        "sha256": "7a82ae795fde320009a746101f2147a0e6aec836237d39a1c4c5a6346ceefa30"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "xstate-live-492",
+    "dependency_indices": [
+      3706,
+      3707,
+      3708,
+      3709
+    ],
+    "files": [
+      {
+        "original": "research/m2/xstate-live-492/RESULT.json",
+        "copy": "generator-recipes/xstate-live-492/RESULT.json",
+        "sha256": "dd398e7b3db25b8e05eb2b67f93ffb17d4a74adc28b57fcea8b122988281e0c0"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  },
+  {
+    "group": "xstate-refresh-494",
+    "dependency_indices": [
+      3710,
+      3711,
+      3712,
+      3713,
+      3714
+    ],
+    "files": [
+      {
+        "original": "research/m2/xstate-refresh-494/RESULT.json",
+        "copy": "generator-recipes/xstate-refresh-494/RESULT.json",
+        "sha256": "3a59969281552af4359d6616b7db38b47660bb0dd1b8e0490b59529f26dd5c81"
+      }
+    ],
+    "scope": "Historical evidence/recipe reference; source license and generator portability not established by copying."
+  }
+]

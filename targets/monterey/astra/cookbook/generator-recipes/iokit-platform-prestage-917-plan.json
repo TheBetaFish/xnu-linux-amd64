@@ -1,0 +1,23 @@
+{
+  "headers": [],
+  "pin": "27b03b360a988dfd3dfdf34262bb0042026747cc",
+  "scope": "Historical bool-return correction and standalone UP platform matching adapter; exact source identity only, not hosted or production platform qualification.",
+  "units": [
+    {
+      "expected_source_sha256": "79eb310d060d8a1739cde493d79cbaa125380012552b692af4cfc4f79403db4e",
+      "index": "934",
+      "original_sha256": "eb4c8a9de3c6fcb3216fc82415cee4c9ef18c4303a826df89aed12334e27d064",
+      "patch": "--- original.cpp\n+++ reconstructed.cpp\n@@ -332,7 +332,7 @@\n \t\t\t    KMA_GUARD_LAST | KMA_ZERO);\n \n \t\t\tif (((uint32_t) alignment) != alignment) {\n-\t\t\t\treturn NULL;\n+\t\t\t\treturn false;\n \t\t\t}\n \t\t\tif (kheap == KHEAP_DATA_BUFFERS) {\n \t\t\t\tkma_flags = (kma_flags_t) (kma_flags | KMA_DATA);\n",
+      "patch_sha256": "3c74991d67258e6ba3c96ea96dfe5bbc850db690ef7b1d638f41d87f833545e4",
+      "source": "iokit/Kernel/IOBufferMemoryDescriptor.cpp"
+    },
+    {
+      "expected_source_sha256": "797275d7e1414adf9318df5bfed56ebc386afe1cd3bf3825aaef5dd16d161fe4",
+      "index": "960",
+      "original_sha256": "6b41483b97d3f454bcc57276aa5620dd8f83946140583fcd592917c24f9f5525",
+      "patch": "--- original.cpp\n+++ reconstructed.cpp\n@@ -520,7 +520,7 @@\n \n \tkprintf(\"pm%u %p %.30s %d %lx %lx\\n\",\n \t    nowus, OBFUSCATE(current_thread()), who,            // Identity\n-\t    (int) event, (long)OBFUSCATE(param1), (long)OBFUSCATE(param2));                     // Args\n+\t    (int) event, (unsigned long)OBFUSCATE(param1), (unsigned long)OBFUSCATE(param2));                     // Args\n }\n \n \n@@ -2315,3 +2315,55 @@\n \n \treturn false;\n }\n+\n+\n+#if defined(__x86_64__)\n+#include <pexpert/i386/boot.h>\n+extern \"C\" {\n+extern unsigned int max_cpus_from_firmware;\n+}\n+\n+/* Standalone Legacy BSP platform, restricted to the verified UP handoff.\n+ * This provides real platform matching and base platform initialization.\n+ * It does not implement ACPI AML, PCI, IOAPIC, IOCPU or sleep/restart.\n+ */\n+class XNULegacyPlatform : public IOPlatformExpert\n+{\n+    OSDeclareDefaultStructors(XNULegacyPlatform);\n+public:\n+    IOService *probe(IOService *provider, SInt32 *score) APPLE_KEXT_OVERRIDE;\n+    bool configure(IOService *provider) APPLE_KEXT_OVERRIDE;\n+};\n+\n+OSDefineMetaClassAndStructors(XNULegacyPlatform, IOPlatformExpert);\n+\n+static bool\n+xnul_legacy_up_platform(void)\n+{\n+    const boot_args *args = (const boot_args *)PE_state.bootArgs;\n+    return args && args->efiMode == 0 && max_cpus_from_firmware == 1;\n+}\n+\n+IOService *\n+XNULegacyPlatform::probe(IOService *provider, SInt32 *score)\n+{\n+    if (!xnul_legacy_up_platform()) {\n+        return NULL;\n+    }\n+    return IOPlatformExpert::probe(provider, score);\n+}\n+\n+bool\n+XNULegacyPlatform::configure(IOService *provider)\n+{\n+    if (!xnul_legacy_up_platform() || !IOPlatformExpert::configure(provider)) {\n+        return false;\n+    }\n+    /* Native BSP is already executing. Publish validated firmware capacity\n+     * through the normal lock/wakeup API; do not manufacture CPU objects.\n+     */\n+    ml_set_max_cpus(max_cpus_from_firmware);\n+    registerService();\n+    return true;\n+}\n+#endif\n",
+      "patch_sha256": "a77332bb672c1e0cb82b01fc19db0e191ea03c4019b18d27381e19a332e6275b",
+      "source": "iokit/Kernel/IOPlatformExpert.cpp"
+    }
+  ]
+}
