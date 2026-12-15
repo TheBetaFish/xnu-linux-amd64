@@ -12,13 +12,38 @@
 
 A PC is a perfectly good computer. Why make it pretend to be a Mac? XNULINUX x86_64 is an independent project derived from [AFK-surf/xnulinux](https://github.com/AFK-surf/xnulinux). We adapt XNU and Darwin to ordinary Intel and AMD PCs. Linux owns the physical devices and provides drivers. The Foreign Kernel Interface (FKI) connects it to a separate XNU kernel, where Mach and BSD belong.
 
-**[Current status](#current-status) · [Architecture](docs/architecture.md) · [Hardware](docs/hardware-compatibility.md) · [Public tests](tests/README.md) · [Distribution policy](LICENSES/README.md) · [Project portal](https://xnulinux.mikorist.com/)**
+**[Start building](#astra-from-a-clone-to-the-recovery-iso) · [Current status](#current-status) · [Architecture](docs/architecture.md) · [Hardware](docs/hardware-compatibility.md) · [Public tests](tests/README.md) · [Distribution policy](LICENSES/README.md) · [Project portal](https://xnulinux.mikorist.com/)**
 
 <a id="current-development-status"></a>
 
-## Astra source snapshot
+## Astra: from a clone to the Recovery ISO
 
-Start with [the sources behind each boot milestone](targets/monterey/astra/HISTORY.md) or [the next Recovery task](targets/monterey/astra/NEXT.md). For the Monterey Recovery work, see the [offline checks and stage guide](targets/monterey/astra/STAGES.md), [source map](targets/monterey/astra/FILES.md) and [experiment handoff](targets/monterey/astra/EXPERIMENTS.md). The previous reports below record earlier milestones. The graphical Recovery session remains unfinished.
+**Start here if you want to continue the development, not just read the reports.** You do not need the original maintainer's disk to inspect the sources and run the public component checks. You do need additional locally reconstructed inputs before you can reproduce the last ISO.
+
+On Linux, use Git, Python 3.11+, Bash, GNU patch, GCC, binutils, Perl, make, GCC sanitizer runtimes, OpenSSL and zlib development headers. Clone into a new directory.
+
+```sh
+git clone https://github.com/mikorist/xnulinux-x86_64.git
+cd xnulinux-x86_64/targets/monterey/astra
+python3 -IB check-clone.py
+python3 -IB restore.py --out "$HOME/astra-src"
+python3 -IB build.py --tree "$HOME/astra-src" --check
+```
+
+Choose an unused path for `astra-src`. These commands restore the source and check the recorded build plan. They do not produce a bootable ISO.
+
+| Step | Source and instructions | Result or required input |
+| --- | --- | --- |
+| 1. Kernel | [History and profiles](targets/monterey/astra/HISTORY.md), [compiler inputs](targets/monterey/astra/tools), [build](targets/monterey/astra/build.py), [link](targets/monterey/astra/link.py) | Restore and reproduce the common Monterey 8020.140.41 XNU, including all 1,118 R112 inputs. |
+| 2. Linux | [Exact Liquorix packages](targets/monterey/astra/bootstrap/liquorix/packages.json), [FKI stages](targets/monterey/astra/bootstrap/fki-history/README.md), [Linux overlay](targets/monterey/astra/linux-overlay) | Start from the recorded MX AHS kernel and headers. Reconstruct the matched built-in FKI; do not replace it with an arbitrary Linux kernel. |
+| 3. Pair | [Loader](targets/monterey/astra/loader), [binding](targets/monterey/astra/binding), [module recipe](targets/monterey/astra/fusion/recipes/astra-xnu-module.sh) | One verified XNU, loader, built-in FKI and module set. |
+| 4. Parent media | [Runtime bootstrap](targets/monterey/astra/bootstrap/README.md), [terminal recipe](targets/monterey/astra/bootstrap/media/terminal/boot/pack.py), [host reader and display](targets/monterey/astra/host) | Reconstruct the verified terminal runtime and parent ISO from local inputs. |
+| 5. Astra ISO | [Media packer](targets/monterey/astra/fusion/recipes/make-astra-media.py), [MAPS changes](targets/monterey/astra/diagnostics/maps), [last owner recipe](targets/monterey/astra/bootstrap/owner-templates/maps-review/owner-monterey.sh.in) | Assemble and verify the matched development media, `xnu-fusion-astra1-monterey-x86_64.iso`. The historical owner recipe still needs its prior build and media inputs. |
+| 6. Continue | [Latest boot and next task](targets/monterey/astra/NEXT.md), [experiment record](targets/monterey/astra/EXPERIMENTS.md) | Original launchd observed; EINVAL in XNUURET1, not a completed graphical Recovery. |
+
+[**Full clone-to-ISO reconstruction guide**](docs/astra-reproduction.md) gives exact commands, the input checklist and the original order of the owner recipes. [Stage guide](targets/monterey/astra/STAGES.md) · [Every recipe and source by role](targets/monterey/astra/FILES.md) · [Offline restore and build history](targets/monterey/astra/HISTORY.md).
+
+**What is still missing?** No complete independent fresh-clone rebuild has passed. Two IIG headers block three slots, toolchain reconstruction is incomplete, and the historical incremental recipes still require verified earlier outputs. Private media and proprietary Apple software are excluded. Do not remove the identity or protection checks to fill those gaps. There is no one-command installer or finished Recovery desktop in this repository.
 
 ## Current Status
 
