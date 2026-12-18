@@ -4,7 +4,7 @@
   <img src="docs/assets/Linux-XNU-AMD64.png" alt="XNU LINUX AMD64 mascot" width="128">
 </p>
 
-**Trying to get a macOS desktop running on Linux without emulation or virtual machines.**
+**Cuz Hackintosh is dead.**
 
 ## What is this?
 
