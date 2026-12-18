@@ -21,9 +21,9 @@ Make sure you have Git, Python 3.11+, Bash, GCC, binutils, Perl, Make, OpenSSL, 
 
 ```sh
 git clone https://github.com/TheBetaFish/xnu-linux-amd64
-cd TheBetaFish/xnu-linux-amd64/targets/monterey/astra
+cd xnu-linux-amd64/targets/monterey/astra
 python3 -IB check-clone.py
-python3 -IB restore.py --out "\$HOME/astra-src"
+python3 -IB restore.py --out "$HOME/astra-src"
 python3 -IB build.py --tree "\$HOME/astra-src" --check
 ```
 
