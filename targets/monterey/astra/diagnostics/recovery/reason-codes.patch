@@ -1,6 +1,6 @@
 --- a/arch/x86/kernel/fki_cpu.c
 +++ b/arch/x86/kernel/fki_cpu.c
-@@ -1636,2 +1636,9 @@
+@@ -1636,2 +1636,10 @@
  	return -EPERM;
  }
 +
@@ -12,7 +12,7 @@
 +}
 +
 
-@@ -1655,8 +1662,20 @@
+@@ -1655,8 +1663,20 @@
  	lockdep_assert_irqs_disabled();
 -	if (!user_pair_current(c, kview) || c->user_mode || c->user_window ||
 -	    c->foreign_cr3 != c->kernel_cr3 || c->regs.cs != FKI_FOREIGN_CS ||
