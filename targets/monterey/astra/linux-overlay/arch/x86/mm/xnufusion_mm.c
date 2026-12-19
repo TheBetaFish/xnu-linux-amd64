@@ -1048,12 +1048,20 @@ int xnufusion_mm_revoke(struct xnufusion_mm_binding *b, u64 generation)
 	if (!b)
 		return -EINVAL;
 	mutex_lock(&b->lock);
-	if (b->generation != generation)
+	if (b->generation != generation) {
 		err = -ESTALE;
-	else {
+	} else if (!b->revoked) {
+		/*
+		 * Revocation is idempotent. The first revoke may be followed by
+		 * fki_task_mm_close(), which releases the interval slot. Final
+		 * allocator cleanup can then call revoke again after that slot
+		 * has gone away; do not turn an already completed revoke into
+		 * -ESTALE and strand the binding before destroy().
+		 */
 		if (b->cpu_interval)
 			err = fki_interval_revoke(b->cpu_interval, b->cpu_epoch);
-		b->revoked = true;
+		if (!err)
+			b->revoked = true;
 	}
 	mutex_unlock(&b->lock);
 	return err;
