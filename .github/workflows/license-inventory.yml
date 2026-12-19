@@ -15,8 +15,28 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Report license clues (not clearance)
+      - name: Check inventory script syntax
+        run: python3 -m py_compile tools/license_inventory.py
+      - name: Generate tracked-file license-marker inventory
+        run: python3 tools/license_inventory.py > license-inventory.json
+      - name: Validate inventory structure
         run: |
-          python3 tools/license_inventory.py > license-inventory.json
-          python3 -c 'import json; d=json.load(open("license-inventory.json")); print(d["scope"]); print(d["counts"])'
-          echo "Inventory completion is not license compliance or release approval."
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("license-inventory.json").read_text())
+          assert report["scope"] == "tracked working-tree files; not dependency SBOM or legal clearance"
+          files = report["files"]
+          counts = report["counts"]
+          assert isinstance(files, list)
+          assert isinstance(counts, dict)
+          assert sum(counts.values()) == len(files)
+          assert all(row.get("status") in {
+              "MARKER_REVIEW_REQUIRED", "NO_MARKER_REVIEW_REQUIRED", "REVIEW_NONREGULAR"
+          } for row in files)
+          print(report["scope"])
+          print(counts)
+          print(f"Validated {len(files)} tracked-file records.")
+          PY
+          echo "Inventory completion is not license compliance, legal clearance, or release approval."
