@@ -7,8 +7,6 @@
 
 <p align="center"><b>Cuz Hackintosh is dead.</b></p>
 
-*** Mascot: Tux in Charles Darwin's hat, a nod to the Darwin kernel at XNU's core.***
-
 <p align="center">
   <img alt="status: early research" src="https://img.shields.io/badge/status-early%20research-orange">
   <img alt="arch: x86_64" src="https://img.shields.io/badge/arch-x86__64-blue">
