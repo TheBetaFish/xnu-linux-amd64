@@ -1,10 +1,13 @@
 <p align="center">
-  <img src="docs/assets/Linux-XNU-AMD64.png" alt="XNU LINUX AMD64 mascot" width="128">
+  <img src="docs/assets/Linux-XNU-AMD64.png" alt="XNU LINUX AMD64 mascot: Tux in Charles Darwin's hat" width="128">
+  <br>
+  <sub><i>Mascot: Tux in Charles Darwin's hat, a nod to the Darwin kernel at XNU's core.</i></sub>
 </p>
-
 <h1 align="center">XNU LINUX AMD64</h1>
 
 <p align="center"><b>Cuz Hackintosh is dead.</b></p>
+
+*** Mascot: Tux in Charles Darwin's hat, a nod to the Darwin kernel at XNU's core.***
 
 <p align="center">
   <img alt="status: early research" src="https://img.shields.io/badge/status-early%20research-orange">
