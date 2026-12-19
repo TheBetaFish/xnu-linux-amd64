@@ -56,6 +56,17 @@ The active `BH_BSP_MAPS_CALL` dispatcher has a direct generation check before ca
 
 The retained `maps-reason.patch` distinguishes the dispatcher's direct generation rejection from a call into the MM switch and records useful read-only interval/CPU predicates. It does **not** identify which nested `commit_kernel_view()` or `fki_interval_replace_view()` stale predicate returned `-ESTALE`. A service check that returns zero after the failure only says the service sequence remained valid; it does not prove the view commit was valid.
 
+### Interval replacement: source-level stale predicate split
+
+The current `fki_interval_replace_view()` implementation has two distinct ways to return `-ESTALE`:
+
+1. **Slot/epoch admission via `owner_locked()`:** the handle does not resolve to a live slot, the slot is free, the supplied epoch is zero, or the slot generation differs. Owner mismatch and wrong-CPU execution are separate `-EPERM` and `-EXDEV` outcomes, respectively.
+2. **Committed-view identity predicate:** any of the following is true: the servicing sequence differs; the flush receipt does not equal that sequence; the lease pointer, binding pointer, map generation, or task-MM pointer differs; the currently published kernel/user pair differs from the supplied old pair; the recorded view CPU differs; the CPU is in user mode or still marked in a user window; or the CPU's foreign/kernel/user CR3 fields do not describe the supplied old pair.
+
+These should not be collapsed into one diagnostic boolean. If a follow-up owner run still reports only the nested replacement's `-ESTALE`, use a compact first-failure reason code for (a) slot/epoch resolution, (b) sequence, (c) flush receipt, (d) lease/binding/map-generation/task-MM tuple, (e) old view-pair identity, (f) view-CPU identity, (g) user-mode/window state, and (h) each CR3 relationship. Record the relevant sequence values and boolean match results, not pointer values, physical/virtual addresses, or page contents. Keep the original return code and control flow unchanged.
+
+This is a static decomposition of the current source, not evidence that any particular predicate failed in the December 15 run. The MM-side `commit_kernel_view()` checks remain a separate earlier/later diagnostic stage and must retain their own reason codes; do not infer an interval-replacement reason from a generic `-ESTALE` returned by the enclosing operation.
+
 Next diagnostic, if the existing receipt is insufficient: add stage-specific, failure-only reason codes at the exact `-ESTALE` exits in the MM commit and interval replacement. Keep logs address-free; do not change return values, ordering, locks, sequence handling, or admission. Re-run only with the exact owner-paired artifacts and preserve the first failure plus preceding transition.
 
 ## Decision
