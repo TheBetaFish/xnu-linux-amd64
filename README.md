@@ -89,7 +89,7 @@ python3 -IB restore.py --out "$HOME/astra-src-tests" --test
 
 - `check-clone.py` checks pinned inputs and repository fixtures, reconstructs source in a temporary directory, and runs host-side validation scripts. It does **not** boot a guest.
 - `restore.py` reconstructs the pinned XNU/HFS source trees from the repository's recorded inputs, verifies source hashes, and invokes the recipe, display, and link checks. It is not a clean full-kernel build.
-- `build.py --check` validates the recorded translation-unit recipe and dependency inventory. It explicitly does not compile, link, bind, create boot media, or verify guest execution.
+- `build.py --tree "$HOME/astra-src" --check` validates the recorded translation-unit recipe and dependency inventory against the reconstructed tree. It does not compile, link, bind, create boot media, or verify guest execution.
 
 The exact host dependencies vary by check; the scripts invoke standard tools including Python 3, Git, Bash, `sha256sum`, `patch`, and the source/build utilities used by the selected validation path. Read each script before running it. Use a disposable VM for experimental kernel work. Loading an experimental kernel module can crash or hang the host.
 
