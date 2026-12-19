@@ -495,6 +495,8 @@ Only the host checks in the stage guide are clean-checkout commands. Earlier rec
 | [diagnostics/maps/media.patch](diagnostics/maps/media.patch) | Packaging delta for the diagnostic FKI. Applies to a copy of fusion with -p1. Requires matching local owner receipts. |
 | [diagnostics/maps/test.sh](diagnostics/maps/test.sh) | Check the exact CPU patch in temporary storage and run four synthetic dispatch cases. |
 | [diagnostics/uret/active-stack.patch](diagnostics/uret/active-stack.patch) | Separate unadmitted FKI active-stack proof and URET diagnostic proposal. Dry-run and Kbuild syntax only. |
+| [diagnostics/recovery/reason-codes.patch](diagnostics/recovery/reason-codes.patch) | Read-only URET, MM commit and interval replacement rejection reasons. Unadmitted; exact-context dry-run and owner Kbuild still required. |
+| [diagnostics/recovery/test-patch.sh](diagnostics/recovery/test-patch.sh) | Exact-context dry-run of the recovery predicate diagnostic patch; does not edit source or build a kernel. |
 
 ## 08 Tests
 
