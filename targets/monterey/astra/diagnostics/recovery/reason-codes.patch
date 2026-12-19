@@ -27,6 +27,21 @@
 +	if (state_va != state)
 +		return uret_invalid("state-identity");
  	/* The whole save area must be dynamic loan RAM, not only the words read. */
+--- a/arch/x86/kernel/fki_cpu.c
++++ b/arch/x86/kernel/fki_cpu.c
+@@ -1676,6 +1676,13 @@
+ 	return -EPERM;
+ }
+ 
++static noinline int uret_invalid(const char *reason)
++{
++	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++		pr_info("fki: uret state rejected reason=%s\n", reason);
++	return -EINVAL;
++}
++
+ /*
+  * XNUURET1. Replaces Monterey's CR3 switch, SWAPGS and IRETQ/SYSRET in
 --- a/arch/x86/kernel/fki_interval.c
 +++ b/arch/x86/kernel/fki_interval.c
 @@ -111,6 +111,15 @@
