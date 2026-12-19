@@ -1048,15 +1048,9 @@ int xnufusion_mm_revoke(struct xnufusion_mm_binding *b, u64 generation)
 	if (!b)
 		return -EINVAL;
 	mutex_lock(&b->lock);
-	if (b->generation != generation) {
+	if (b->generation != generation)
 		err = -ESTALE;
-	} else {
-		/*
-		 * Fail closed even if the interval veto reports an error: acquire()
-		 * must not admit a new borrower once teardown has started. Keep
-		 * retrying the exact interval while it remains attached; release()
-		 * clears cpu_interval only after the owner has drained and retired it.
-		 */
+	else {
 		if (b->cpu_interval)
 			err = fki_interval_revoke(b->cpu_interval, b->cpu_epoch);
 		b->revoked = true;
