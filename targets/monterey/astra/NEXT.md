@@ -6,6 +6,10 @@ Start in `targets/monterey/astra`. Keep the existing R112 kernel line. Read [STA
 
 The latest matching MAPS diagnostic owner boot ran original Apple launchd and reported SIP engaged. It then stopped before the mount phase in XNUURET1 dispatch, -EINVAL at sequence 51590. No MAPS reason marker was emitted. The previous data-protection milestone is still the best observed progress. The [separate URET patch](diagnostics/uret/README.md) is syntax-checked, not admitted. Determine which URET predicate failed and review the shared-pmap active-stack hypothesis. Prove positive and negative window-lifetime cases before any owner relink. Do not weaken or suppress the rejection.
 
+### Next diagnostic-only candidate
+
+PR [#3](https://github.com/TheBetaFish/xnu-linux-amd64/pull/3) adds an unadmitted read-only reason-code patch at `diagnostics/recovery/reason-codes.patch`. It distinguishes the early URET -EINVAL predicates and the pre-import, post-import and interval-replacement -ESTALE gates. It does not fix the failure or change admission. Review the patch, then run `bash diagnostics/recovery/test-patch.sh` from this directory before applying it to a separate owner source copy. Build and test only with the matching Linux/XNU/module identities under QEMU/KVM. Keep the prior working pair intact. No owner build or guest result exists for this candidate.
+
 ### Previous MAPS failure (retained evidence)
 
 Original 21G83 launchd reached the mount task and announced data protection. The HFS-corrected owner run stopped in FKI dispatch, grant 1, epoch 2, sequence 120043, opcode XNUMAPS1, error -116. The earlier shared-region message did not stop launchd. Neither message establishes the cause of the rejection.
