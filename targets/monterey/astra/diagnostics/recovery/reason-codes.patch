@@ -1,0 +1,127 @@
+--- a/arch/x86/kernel/fki_cpu.c
++++ b/arch/x86/kernel/fki_cpu.c
+@@ -1702,10 +1702,23 @@
+ 	lockdep_assert_irqs_disabled();
+-	if (!user_pair_current(c, kview) || c->user_mode || c->user_window ||
+-	    c->foreign_cr3 != c->kernel_cr3 || c->regs.cs != FKI_FOREIGN_CS ||
+-	    c->foreign_gs != c->irq_cpu_data || (state_va & 15) || !a->r64_size ||
+-	    state_va > ULONG_MAX - a->r64_size ||
+-	    !current_user_state(kview, c, &state, &top) || state_va != state)
+-		return -EINVAL;
++	if (!user_pair_current(c, kview))
++		return uret_invalid("pair");
++	if (c->user_mode)
++		return uret_invalid("mode");
++	if (c->user_window)
++		return uret_invalid("window");
++	if (c->foreign_cr3 != c->kernel_cr3)
++		return uret_invalid("cr3");
++	if (c->regs.cs != FKI_FOREIGN_CS)
++		return uret_invalid("kernel-cs");
++	if (c->foreign_gs != c->irq_cpu_data)
++		return uret_invalid("gs");
++	if ((state_va & 15) || !a->r64_size || state_va > ULONG_MAX - a->r64_size)
++		return uret_invalid("state-range");
++	if (!current_user_state(kview, c, &state, &top))
++		return uret_invalid("current-state");
++	if (state_va != state)
++		return uret_invalid("state-identity");
+ 	/* The whole save area must be dynamic loan RAM, not only the words read. */
+--- a/arch/x86/kernel/fki_interval.c
++++ b/arch/x86/kernel/fki_interval.c
+@@ -111,6 +111,15 @@
+ int fki_interval_replace_view(struct fki_interval *handle, u64 epoch, u64 sequence,
+ 			      const struct xnufusion_mm_lease *lease, struct mm_struct *mm,
+ 			      struct fki_view *first, struct fki_view *next,
+ 			      struct fki_view *ufirst, struct fki_view *unext,
+ 			      struct fki_cpu *cpu)
+ {
+ 	struct fki_slot *slot;
+ 	unsigned long flags;
+-	int rc;
++	int rc;
++	u32 stale = 0;
+@@ -133,13 +142,30 @@
+ 	raw_spin_lock_irqsave(&interval_lock, flags);
+ 	slot = slot_locked(handle);
+ 	rc = owner_locked(slot, epoch, true);
++	if (rc == -ESTALE && IS_ENABLED(CONFIG_DEBUG_ENTRY))
++		pr_info("fki: replace rejected stage=owner rc=%d\n", rc);
+ 	if (!rc && slot->revoked)
+ 		rc = -ECANCELED;
+-	if (!rc && (slot->sequence != sequence || slot->flushed_sequence != sequence ||
+-		    !mm_matches(slot, lease, mm) ||
+-		    slot->view != first || slot->user_view != ufirst || slot->view_cpu != cpu ||
+-		    cpu->user_mode || cpu->user_window ||
+-		    cpu->foreign_cr3 != fki_view_cr3(first) || cpu->kernel_cr3 != fki_view_cr3(first) ||
+-		    cpu->user_cr3 != (ufirst ? fki_view_cr3(ufirst) : 0)))
+-		rc = -ESTALE;
++	if (!rc) {
++		stale |= slot->sequence != sequence ? BIT(0) : 0;
++		stale |= slot->flushed_sequence != sequence ? BIT(1) : 0;
++		stale |= !mm_matches(slot, lease, mm) ? BIT(2) : 0;
++		stale |= slot->view != first ? BIT(3) : 0;
++		stale |= slot->user_view != ufirst ? BIT(4) : 0;
++		stale |= slot->view_cpu != cpu ? BIT(5) : 0;
++		stale |= cpu->user_mode ? BIT(6) : 0;
++		stale |= cpu->user_window ? BIT(7) : 0;
++		stale |= cpu->foreign_cr3 != fki_view_cr3(first) ? BIT(8) : 0;
++		stale |= cpu->kernel_cr3 != fki_view_cr3(first) ? BIT(9) : 0;
++		stale |= cpu->user_cr3 != (ufirst ? fki_view_cr3(ufirst) : 0) ? BIT(10) : 0;
++		if (stale) {
++			if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++				pr_info("fki: replace rejected stage=identity bits=%#x\n", stale);
++			rc = -ESTALE;
++		}
++	}
+ 	if (!rc && (!x86_fki_linux_mm_current(mm) || cpu->cpu != slot->cpu))
+ 		rc = -EXDEV;
+--- a/arch/x86/mm/xnufusion_mm.c
++++ b/arch/x86/mm/xnufusion_mm.c
+@@ -414,6 +414,7 @@
+ 	unsigned long off, args_pa;
+ 	int rc;
++	u32 stale;
+@@ -443,10 +444,19 @@
+-	if (b->active != lease || b->generation != lease->generation ||
+-	    b->cpu_epoch != epoch || b->cpu_interval != interval ||
+-	    sequence <= b->view_sequence) {
++	stale = 0;
++	stale |= b->active != lease ? BIT(0) : 0;
++	stale |= b->generation != lease->generation ? BIT(1) : 0;
++	stale |= b->cpu_epoch != epoch ? BIT(2) : 0;
++	stale |= b->cpu_interval != interval ? BIT(3) : 0;
++	stale |= sequence <= b->view_sequence ? BIT(4) : 0;
++	if (stale) {
++		if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++			pr_info("fki: view rejected stage=pre-import bits=%#x\n", stale);
+ 		rc = -ESTALE;
+ 		goto unlock;
+ 	}
+@@ -535,9 +545,19 @@
+ 	mutex_lock(&b->lock);
+ 	if (!rc && b->revoked)
+ 		rc = -ECANCELED;
+-	if (!rc && (b->active != lease || b->view != prev || b->uview != uprev ||
+-		    b->holder != current ||
+-		    b->generation != lease->generation || b->cpu_interval != interval ||
+-		    b->cpu_epoch != epoch || sequence <= b->view_sequence))
+-		rc = -ESTALE;
++	if (!rc) {
++		stale = 0;
++		stale |= b->active != lease ? BIT(0) : 0;
++		stale |= b->view != prev ? BIT(1) : 0;
++		stale |= b->uview != uprev ? BIT(2) : 0;
++		stale |= b->holder != current ? BIT(3) : 0;
++		stale |= b->generation != lease->generation ? BIT(4) : 0;
++		stale |= b->cpu_interval != interval ? BIT(5) : 0;
++		stale |= b->cpu_epoch != epoch ? BIT(6) : 0;
++		stale |= sequence <= b->view_sequence ? BIT(7) : 0;
++		if (stale) {
++			if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
++				pr_info("fki: view rejected stage=post-import bits=%#x\n", stale);
++			rc = -ESTALE;
++		}
++	}
+ 	/* This checks the exact servicing slot, CPU, MM, old CR3, epoch,
+ 	 * sequence and flush receipt under the interval lock before commit. */
