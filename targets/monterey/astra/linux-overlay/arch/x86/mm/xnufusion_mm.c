@@ -1050,17 +1050,16 @@ int xnufusion_mm_revoke(struct xnufusion_mm_binding *b, u64 generation)
 	mutex_lock(&b->lock);
 	if (b->generation != generation) {
 		err = -ESTALE;
-	} else if (!b->revoked) {
+	} else {
 		/*
-		 * Multiple cleanup layers may converge on the same binding.
-		 * Once revocation succeeds, later calls are harmless no-ops.
-		 * If the interval revoke fails, leave revoked clear so the
-		 * lifecycle owner can retry rather than masking that failure.
+		 * Fail closed even if the interval veto reports an error: acquire()
+		 * must not admit a new borrower once teardown has started. Keep
+		 * retrying the exact interval while it remains attached; release()
+		 * clears cpu_interval only after the owner has drained and retired it.
 		 */
 		if (b->cpu_interval)
 			err = fki_interval_revoke(b->cpu_interval, b->cpu_epoch);
-		if (!err)
-			b->revoked = true;
+		b->revoked = true;
 	}
 	mutex_unlock(&b->lock);
 	return err;
