@@ -1,16 +1,13 @@
 --- a/arch/x86/kernel/fki_cpu.c
 +++ b/arch/x86/kernel/fki_cpu.c
-@@ -1636,5 +1636,12 @@
+@@ -1636,2 +1636,9 @@
  	return -EPERM;
  }
- 
- /*
-  * XNUURET1. Replaces Monterey's CR3 switch, SWAPGS and IRETQ/SYSRET in
 +
 +static noinline int uret_invalid(const char *reason)
 +{
 +	if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
-+		pr_info("fki: uret state rejected reason=%s\\n", reason);
++		pr_info("fki: uret state rejected reason=%s\n", reason);
 +	return -EINVAL;
 +}
 +
@@ -62,7 +59,7 @@
  	slot = slot_locked(handle);
  	rc = owner_locked(slot, epoch, true);
 +	if (rc == -ESTALE && IS_ENABLED(CONFIG_DEBUG_ENTRY))
-+		pr_info("fki: replace rejected stage=owner rc=%d\\n", rc);
++		pr_info("fki: replace rejected stage=owner rc=%d\n", rc);
  	if (!rc && slot->revoked)
  		rc = -ECANCELED;
 -	if (!rc && (slot->sequence != sequence || slot->flushed_sequence != sequence ||
@@ -86,7 +83,7 @@
 +		stale |= cpu->user_cr3 != (ufirst ? fki_view_cr3(ufirst) : 0) ? BIT(10) : 0;
 +		if (stale) {
 +			if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
-+				pr_info("fki: replace rejected stage=identity bits=%#x\\n", stale);
++				pr_info("fki: replace rejected stage=identity bits=%#x\n", stale);
 +			rc = -ESTALE;
 +		}
 +	}
@@ -111,7 +108,7 @@
 +	stale |= sequence <= b->view_sequence ? BIT(4) : 0;
 +	if (stale) {
 +		if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
-+			pr_info("fki: view rejected stage=pre-import bits=%#x\\n", stale);
++			pr_info("fki: view rejected stage=pre-import bits=%#x\n", stale);
  		rc = -ESTALE;
  		goto unlock;
  	}
@@ -136,7 +133,7 @@
 +		stale |= sequence <= b->view_sequence ? BIT(7) : 0;
 +		if (stale) {
 +			if (IS_ENABLED(CONFIG_DEBUG_ENTRY))
-+				pr_info("fki: view rejected stage=post-import bits=%#x\\n", stale);
++				pr_info("fki: view rejected stage=post-import bits=%#x\n", stale);
 +			rc = -ESTALE;
 +		}
 +	}
