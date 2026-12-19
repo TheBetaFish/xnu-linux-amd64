@@ -95,7 +95,7 @@ The exact host dependencies vary by check; the scripts invoke standard tools inc
 
 ## CI
 
-The current GitHub Actions workflow, **License inventory (review required)**, runs a read-only tracked-file license-marker inventory. It is triage only: it is not an SBOM, legal review, license clearance, kernel build, or boot test.
+The current GitHub Actions workflow, **License inventory (review required)**, runs the offline Astra source-acceptance checks and a tracked-file license-marker inventory. The source checks validate pinned inputs and host-side fixtures; they do not build or boot the kernel. The license inventory is triage only: it is not an SBOM, legal review, or license clearance.
 
 [View the workflow](.github/workflows/license-inventory.yml).
 
