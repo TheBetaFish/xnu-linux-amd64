@@ -1,7 +1,7 @@
 <p align="center">
   <img src="docs/assets/Linux-XNU-AMD64.png" alt="XNU LINUX AMD64 mascot: Tux in Charles Darwin's hat" width="128">
   <br>
-  <sub><i>Mascot: Tux in Charles Darwin's hat, a nod to the Darwin kernel at XNU's core.</i></sub>
+  <sub><i>Mascot: Tux in Charles Darwin's hat, since MACOS is built off of darwin.</i></sub>
 </p>
 <h1 align="center">XNU LINUX AMD64</h1>
 
