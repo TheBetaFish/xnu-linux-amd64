@@ -4,7 +4,7 @@ Start in `targets/monterey/astra`. Keep the existing R112 kernel line. Read [STA
 
 ## First unfinished transition
 
-The latest matching MAPS diagnostic owner boot ran original Apple launchd and reported SIP engaged. It then stopped before the mount phase in XNUURET1 dispatch, -EINVAL at sequence 51590. No MAPS reason marker was emitted. The previous data-protection milestone is still the best observed progress. The [separate URET patch](diagnostics/uret/README.md) is syntax-checked, not admitted. Determine which URET predicate failed and review the shared-pmap active-stack hypothesis. Prove positive and negative window-lifetime cases before any owner relink. Do not weaken or suppress the rejection.
+See [the December 19 static rejection review](diagnostics/recovery-fki-review-2026-12-19.md) for the URET active-stack hypothesis, the full MAPS stale-return sites, and the required positive/negative evidence. This is source reasoning only; it does not change the owner evidence. The latest matching MAPS diagnostic owner boot ran original Apple launchd and reported SIP engaged. It then stopped before the mount phase in XNUURET1 dispatch, -EINVAL at sequence 51590. No MAPS reason marker was emitted. The previous data-protection milestone is still the best observed progress. The [separate URET patch](diagnostics/uret/README.md) is syntax-checked, not admitted. Determine which URET predicate failed and review the shared-pmap active-stack hypothesis. Prove positive and negative window-lifetime cases before any owner relink. Do not weaken or suppress the rejection.
 
 ### Previous MAPS failure (retained evidence)
 
