@@ -1,6 +1,6 @@
 --- a/arch/x86/kernel/fki_cpu.c
 +++ b/arch/x86/kernel/fki_cpu.c
-@@ -1702,10 +1702,23 @@
+@@ -1636,8 +1636,20 @@
  	lockdep_assert_irqs_disabled();
 -	if (!user_pair_current(c, kview) || c->user_mode || c->user_window ||
 -	    c->foreign_cr3 != c->kernel_cr3 || c->regs.cs != FKI_FOREIGN_CS ||
@@ -27,9 +27,10 @@
 +	if (state_va != state)
 +		return uret_invalid("state-identity");
  	/* The whole save area must be dynamic loan RAM, not only the words read. */
+
 --- a/arch/x86/kernel/fki_cpu.c
 +++ b/arch/x86/kernel/fki_cpu.c
-@@ -1676,6 +1676,13 @@
+@@ -1636,5 +1636,12 @@
  	return -EPERM;
  }
  
@@ -42,9 +43,10 @@
 +
  /*
   * XNUURET1. Replaces Monterey's CR3 switch, SWAPGS and IRETQ/SYSRET in
+
 --- a/arch/x86/kernel/fki_interval.c
 +++ b/arch/x86/kernel/fki_interval.c
-@@ -111,6 +111,15 @@
+@@ -372,9 +372,10 @@
  int fki_interval_replace_view(struct fki_interval *handle, u64 epoch, u64 sequence,
  			      const struct xnufusion_mm_lease *lease, struct mm_struct *mm,
  			      struct fki_view *first, struct fki_view *next,
@@ -56,7 +58,7 @@
 -	int rc;
 +	int rc;
 +	u32 stale = 0;
-@@ -133,13 +142,30 @@
+@@ -388,14 +389,27 @@
  	raw_spin_lock_irqsave(&interval_lock, flags);
  	slot = slot_locked(handle);
  	rc = owner_locked(slot, epoch, true);
@@ -91,13 +93,14 @@
 +	}
  	if (!rc && (!x86_fki_linux_mm_current(mm) || cpu->cpu != slot->cpu))
  		rc = -EXDEV;
+
 --- a/arch/x86/mm/xnufusion_mm.c
 +++ b/arch/x86/mm/xnufusion_mm.c
-@@ -414,6 +414,7 @@
+@@ -728,2 +728,3 @@
  	unsigned long off, args_pa;
  	int rc;
 +	u32 stale;
-@@ -443,10 +444,19 @@
+@@ -746,6 +747,12 @@
 -	if (b->active != lease || b->generation != lease->generation ||
 -	    b->cpu_epoch != epoch || b->cpu_interval != interval ||
 -	    sequence <= b->view_sequence) {
@@ -113,7 +116,7 @@
  		rc = -ESTALE;
  		goto unlock;
  	}
-@@ -535,9 +545,19 @@
+@@ -894,10 +901,21 @@
  	mutex_lock(&b->lock);
  	if (!rc && b->revoked)
  		rc = -ECANCELED;
@@ -140,3 +143,4 @@
 +	}
  	/* This checks the exact servicing slot, CPU, MM, old CR3, epoch,
  	 * sequence and flush receipt under the interval lock before commit. */
+
